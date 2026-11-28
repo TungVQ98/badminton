@@ -16,6 +16,7 @@ import { ResultEditorModal } from './components/modals/ResultEditorModal.jsx';
 import { NodeDetailModal } from './components/modals/NodeDetailModal.jsx';
 import { DrawLotteryModal } from './components/modals/DrawLotteryModal.jsx';
 import { RoundRosterModal } from './components/modals/RoundRosterModal.jsx';
+import { DeleteTournamentModal } from './components/modals/DeleteTournamentModal.jsx';
 import { LiveViewer } from './components/viewer/LiveViewer.jsx';
 
 export default function App() {
@@ -271,6 +272,8 @@ function OrganizerConsole({ user, onLogout }) {
           {store.page === 'run' && (
             <OperationsPage
               state={x}
+              mode={store.mode}
+              eventId={store.eventId}
               onGoSetup={() => store.setPage('setup')}
               onGoCourts={() => store.setPage('courts')}
               onStart={store.startMatch}
@@ -282,6 +285,7 @@ function OrganizerConsole({ user, onLogout }) {
                 store.setRotationDraft(null);
                 openNodeDetail(nodeId);
               }}
+              onRequestDelete={() => store.setDeleteModalOpen(true)}
             />
           )}
         </div>
@@ -318,6 +322,13 @@ function OrganizerConsole({ user, onLogout }) {
         roundIndex={store.roundRosterIndex}
         onClose={() => store.setRoundRosterIndex(null)}
         onConfirmDraw={store.confirmRoundDraw}
+      />
+
+      <DeleteTournamentModal
+        open={store.deleteModalOpen}
+        eventId={store.eventId}
+        onClose={() => store.setDeleteModalOpen(false)}
+        onConfirmDelete={store.deleteRealTournament}
       />
     </>
   );

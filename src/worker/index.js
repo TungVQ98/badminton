@@ -186,6 +186,63 @@ app.delete('/api/btc/tournament', requireAuth, async (c) => {
   return c.json({ ok: true });
 });
 
+app.post('/api/btc/tournament/delete', requireAuth, async (c) => {
+  try {
+    const body = await c.req.json();
+    const eventId = String(body?.eventId ?? '').trim();
+    const password = String(body?.password ?? '');
+    if (!['nam', 'mixed', 'nữ'].includes(eventId)) {
+      return c.json({ error: 'Nội dung thi đấu không hợp lệ.' }, 400);
+    }
+    if (!password) {
+      return c.json({ error: 'Vui lòng nhập mật khẩu BTC để xác nhận xoá.' }, 400);
+    }
+
+    const sessionUser = c.get('user');
+    const dbUser = await c.env.DB.prepare('SELECT id, username, password_hash FROM users WHERE id = ?')
+      .bind(sessionUser.id)
+      .first();
+
+    if (!dbUser || !(await verifyPassword(password, dbUser.password_hash))) {
+      return c.json({ error: 'Mật khẩu xác thực không đúng.' }, 403);
+    }
+
+    const now = Math.floor(Date.now() / 1000);
+    const row = await c.env.DB.prepare('SELECT payload FROM tournaments WHERE id = ?').bind('default').first();
+    if (row?.payload) {
+      const data = JSON.parse(row.payload);
+      if (data && data[eventId]) {
+        data[eventId] = { ...data[eventId], real: null };
+        await c.env.DB.prepare(
+          `INSERT INTO tournaments (id, payload, updated_at, updated_by)
+           VALUES ('default', ?, ?, ?)
+           ON CONFLICT(id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at, updated_by = excluded.updated_by`
+        )
+          .bind(JSON.stringify(data), now, sessionUser.username)
+          .run();
+      }
+    }
+
+    // Also remove the deleted event from the public live snapshot
+    const liveRaw = await c.env.AUTH_KV.get(LIVE_KV_KEY);
+    if (liveRaw) {
+      const liveData = JSON.parse(liveRaw);
+      if (liveData?.events && Object.hasOwn(liveData.events, eventId)) {
+        delete liveData.events[eventId];
+        const etag = `"${crypto.randomUUID()}"`;
+        await Promise.all([
+          c.env.AUTH_KV.put(LIVE_KV_KEY, JSON.stringify(liveData)),
+          c.env.AUTH_KV.put(LIVE_ETAG_KEY, etag),
+        ]);
+      }
+    }
+
+    return c.json({ ok: true, eventId, deletedAt: now });
+  } catch (err) {
+    return c.json({ error: err.message || 'Không thể xoá giải.' }, 500);
+  }
+});
+
 // Publish live snapshot: accepts BTC JWT OR legacy PUBLISH_KEY Bearer token
 app.put('/api/live', async (c) => {
   const auth = c.req.header('Authorization') ?? '';

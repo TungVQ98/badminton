@@ -338,6 +338,45 @@ def handler_for(publisher, page, origin, qa=False):
                 ]
                 self.reply_json(200, {"ok": True}, cookies=cookies)
                 return
+            if self.path == "/api/btc/tournament/delete":
+                user = self.current_user()
+                if not user:
+                    self.reply_json(401, {"error": "Chưa đăng nhập hoặc token hết hạn."})
+                    return
+                try:
+                    data = json.loads(self.read_body() or b"{}")
+                    event_id = str(data.get("eventId") or "").strip()
+                    password = str(data.get("password") or "")
+                    if event_id not in ("nam", "mixed", "nữ"):
+                        self.reply_json(400, {"error": "Nội dung thi đấu không hợp lệ."})
+                        return
+                    if not password:
+                        self.reply_json(400, {"error": "Vui lòng nhập mật khẩu BTC để xác nhận xoá."})
+                        return
+                    with publisher.connect() as db:
+                        urow = db.execute("SELECT password_hash FROM users WHERE id = ?", (user["id"],)).fetchone()
+                        if not urow or not _verify_pbkdf2(password, urow[0]):
+                            self.reply_json(403, {"error": "Mật khẩu xác thực không đúng."})
+                            return
+                        trow = db.execute("SELECT payload FROM tournaments WHERE id = 'default'").fetchone()
+                        if trow and trow[0]:
+                            tdata = json.loads(trow[0])
+                            if isinstance(tdata, dict) and event_id in tdata and isinstance(tdata[event_id], dict):
+                                tdata[event_id]["real"] = None
+                                db.execute(
+                                    "UPDATE tournaments SET payload = ?, updated_at = ?, updated_by = ? WHERE id = 'default'",
+                                    (json.dumps(tdata), int(time.time()), user["username"]),
+                                )
+                    snap_raw = publisher.snapshot()
+                    if snap_raw and snap_raw != b"null":
+                        snap = json.loads(snap_raw)
+                        if isinstance(snap, dict) and isinstance(snap.get("events"), dict) and event_id in snap["events"]:
+                            del snap["events"][event_id]
+                            publisher.enqueue(json.dumps(snap).encode("utf-8"))
+                    self.reply_json(200, {"ok": True, "eventId": event_id})
+                except Exception as exc:
+                    self.reply_json(400, {"error": str(exc)})
+                return
             if self.path != "/admin/sync":
                 self.reply(404, b"{}")
                 return

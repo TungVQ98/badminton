@@ -1,5 +1,6 @@
 import React from 'react';
-import { Calendar, Dices, RotateCcw } from 'lucide-react';
+import { Calendar, Dices, RotateCcw, Trash2 } from 'lucide-react';
+import { EVENT_NAMES } from '../../engine/constants.js';
 import { pending, stats, waitingRotations } from '../../engine/tournamentEngine.js';
 import { courtNumber, nodeTitle, roundDrawName } from '../../utils/formatters.js';
 import { LatestResult } from '../common/LatestResult.jsx';
@@ -28,7 +29,7 @@ export function SummaryBar({ state }) {
   );
 }
 
-export function OperationsPage({ state, onGoSetup, onGoCourts, onStart, onWin, onEdit, onResolveRule, onRoundRoster, onOpenRotate }) {
+export function OperationsPage({ state, mode, eventId, onGoSetup, onGoCourts, onStart, onWin, onEdit, onResolveRule, onRoundRoster, onOpenRotate, onRequestDelete }) {
   if (!state) {
     return (
       <section>
@@ -43,6 +44,21 @@ export function OperationsPage({ state, onGoSetup, onGoCourts, onStart, onWin, o
     );
   }
 
+  const dangerZone =
+    mode === 'real' && onRequestDelete ? (
+      <div className="danger-zone">
+        <div>
+          <strong>Vùng nguy hiểm · Giải thật {EVENT_NAMES[eventId]}</strong>
+          <p style={{ margin: '2px 0 0', fontSize: 13 }}>
+            Xoá toàn bộ dữ liệu giải {EVENT_NAMES[eventId]} hiện tại (yêu cầu nhập lại mật khẩu BTC).
+          </p>
+        </div>
+        <button type="button" className="btn-danger" onClick={onRequestDelete}>
+          <Trash2 size={15} /> Xoá toàn bộ giải {EVENT_NAMES[eventId]}
+        </button>
+      </div>
+    ) : null;
+
   if (state.phase === 'DONE') {
     return (
       <section>
@@ -50,6 +66,7 @@ export function OperationsPage({ state, onGoSetup, onGoCourts, onStart, onWin, o
         <SummaryBar state={state} />
         <Podium state={state} />
         <LatestResult state={state} onEdit={onEdit} onViewCourts={onGoCourts} />
+        {dangerZone}
       </section>
     );
   }
@@ -166,6 +183,7 @@ export function OperationsPage({ state, onGoSetup, onGoCourts, onStart, onWin, o
 
       <LatestResult state={state} onEdit={onEdit} onViewCourts={onGoCourts} />
       <RoundStandings state={state} round={activeRound} />
+      {dangerZone}
     </section>
   );
 }

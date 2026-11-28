@@ -101,3 +101,16 @@ export async function loadBtcTournamentRemote() {
   const data = await res.json().catch(() => null);
   return data?.data ?? null;
 }
+
+export async function deleteBtcTournamentRemote(eventId, password) {
+  const res = await authFetch('/api/btc/tournament/delete', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ eventId, password }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data?.error || 'Không thể xoá giải đấu.');
+  }
+  return data;
+}

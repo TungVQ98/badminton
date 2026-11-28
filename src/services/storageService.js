@@ -113,3 +113,17 @@ export function readPersistedState(mode, eventId) {
 export function persistCourtSettings(eventId, courts, courtInput) {
   localStorage.setItem(STORAGE_KEYS.courtSettingsKey(eventId), JSON.stringify({ courts, input: courtInput }));
 }
+
+export function clearTournamentState(mode, eventId) {
+  localStorage.removeItem(STORAGE_KEYS.stateKey(mode, eventId));
+  localStorage.removeItem(`${STORAGE_KEYS.stateKey(mode, eventId)}_before_rotation_recovery`);
+  const legacyRaw = localStorage.getItem(STORAGE_KEYS.stateKey(mode));
+  if (legacyRaw) {
+    try {
+      const legacy = JSON.parse(legacyRaw);
+      if (legacy?.state?.c?.mode === eventId) {
+        localStorage.removeItem(STORAGE_KEYS.stateKey(mode));
+      }
+    } catch {}
+  }
+}

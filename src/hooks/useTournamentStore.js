@@ -22,6 +22,7 @@ import {
   verify,
 } from '../engine/tournamentEngine.js';
 import {
+  clearTournamentState,
   loadInitialEventData,
   loadSetupForEvent,
   persistCourtSettings,
@@ -42,7 +43,7 @@ import {
   saveStoredLiveKey,
 } from '../services/liveSyncService.js';
 import { buildMatchesCsv, downloadTextFile, parseCourtIds } from '../utils/formatters.js';
-import { getAccessToken, saveBtcTournamentRemote } from '../services/authService.js';
+import { deleteBtcTournamentRemote, getAccessToken, saveBtcTournamentRemote } from '../services/authService.js';
 
 export function useTournamentStore({ localPublisher, qaLocal }) {
   const initialRef = useRef(null);
@@ -95,6 +96,7 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
   const [nodeDetailModal, setNodeDetailModal] = useState(null); // { nodeId, branch }
   const [lotteryDraws, setLotteryDraws] = useState(null); // array of draws
   const [roundRosterIndex, setRoundRosterIndex] = useState(null);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
 
   // Live sync refs & state
   const liveKeyRef = useRef(init.initialLiveKey);
@@ -555,6 +557,29 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     }
   }, [currentBucket, mode, saveState]);
 
+  const deleteRealTournament = useCallback(
+    async (password) => {
+      const targetEventId = eventIdRef.current;
+      await deleteBtcTournamentRemote(targetEventId, password);
+      clearTournamentState('real', targetEventId);
+      const updated = {
+        ...eventDataRef.current,
+        [targetEventId]: {
+          ...eventDataRef.current[targetEventId],
+          real: null,
+        },
+      };
+      eventDataRef.current = updated;
+      setEventData(updated);
+      setViewRound(null);
+      setPickedPlayer(null);
+      setOverviewPlayer(null);
+      setCollapsed(new Set());
+      setNotice(`Đã xoá toàn bộ giải thật ${EVENT_NAMES[targetEventId]}.`);
+    },
+    []
+  );
+
   const confirmRoundDraw = useCallback(
     (roundIndex) => {
       try {
@@ -796,6 +821,7 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     nodeDetailModal,
     lotteryDraws,
     roundRosterIndex,
+    deleteModalOpen,
     // Setters & Actions
     setPage,
     setNotice,
@@ -810,6 +836,7 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     setNodeDetailModal,
     setLotteryDraws,
     setRoundRosterIndex,
+    setDeleteModalOpen,
     setRotationDraft,
     selectEvent,
     updateConfigField,
@@ -825,6 +852,7 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     startMatch,
     submitResult,
     undoLast,
+    deleteRealTournament,
     confirmRoundDraw,
     resolveRule,
     previewRotation,
