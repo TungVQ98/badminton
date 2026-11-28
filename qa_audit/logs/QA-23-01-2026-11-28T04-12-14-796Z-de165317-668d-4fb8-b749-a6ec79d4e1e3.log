@@ -1,0 +1,26 @@
+{
+  "id": "QA-23-01",
+  "at": "2026-11-28T04:12:14.796Z",
+  "source": "ca98bbdf9e17-2bbd7a1c9eb8",
+  "commit": "ca98bbdf9e17c149c51d26c65e89b7afd46c3b29",
+  "hashes": {
+    "main.py": "4d08fb0c166f9a484a074e0a64a33a817ab7704c62bc80f921dbf21121cce6cd"
+  },
+  "environment": "Python 3.11.4 · main.py QA loopback và SQLite riêng",
+  "input": "Endpoint QA trả lỗi rồi hoạt động",
+  "name": "Thử lại sau mất kết nối",
+  "expected": "Snapshot pending được gửi lại",
+  "dependencies": [
+    "Publisher",
+    "urllib",
+    "SQLite"
+  ],
+  "sessionId": "QA-2026-11-28T04:03:46.048Z",
+  "attempt": 3,
+  "evidence": [
+    "logs/QA-23-01-2026-11-28T04-12-14-796Z-de165317-668d-4fb8-b749-a6ec79d4e1e3.log"
+  ],
+  "bug": null,
+  "actual": "Observed pending after 503, then automatic retry succeeded with the original snapshot.",
+  "status": "PASS"
+}

@@ -1,0 +1,87 @@
+{
+  "at": "2026-11-28T05:42:52.931Z",
+  "source": "ca98bbdf9e17-4d6883ddd6be",
+  "url": "http://127.0.0.1:4863/",
+  "browser": "Chrome / Windows",
+  "method": "Bấm chuột lần lượt trên main.py QA; đối chiếu ảnh sau từng lần.",
+  "results": [
+    {
+      "clicked": "Đôi nam",
+      "greenButtons": [
+        "Đôi nam"
+      ],
+      "event": "Đôi nam"
+    },
+    {
+      "clicked": "Đôi nam nữ",
+      "greenButtons": [
+        "Đôi nam nữ"
+      ],
+      "event": "Đôi nam nữ"
+    },
+    {
+      "clicked": "Đôi nữ",
+      "greenButtons": [
+        "Đôi nữ"
+      ],
+      "event": "Đôi nữ"
+    },
+    {
+      "clicked": "Vận hành",
+      "greenButtons": [
+        "Vận hành"
+      ],
+      "event": "Đôi nữ"
+    },
+    {
+      "clicked": "Sơ đồ toàn giải",
+      "greenButtons": [
+        "Sơ đồ toàn giải"
+      ],
+      "event": "Đôi nữ"
+    },
+    {
+      "clicked": "Cây thi đấu",
+      "greenButtons": [
+        "Cây thi đấu"
+      ],
+      "event": "Đôi nữ"
+    },
+    {
+      "clicked": "Lịch sân",
+      "greenButtons": [
+        "Lịch sân"
+      ],
+      "event": "Đôi nữ"
+    },
+    {
+      "clicked": "Thiết lập",
+      "greenButtons": [
+        "Thiết lập"
+      ],
+      "event": "Đôi nữ"
+    },
+    {
+      "clicked": "TEST LAB",
+      "greenButtons": [
+        "TEST LAB"
+      ],
+      "event": "Đôi nữ"
+    },
+    {
+      "clicked": "Dữ liệu",
+      "greenButtons": [
+        "Dữ liệu"
+      ],
+      "event": "Đôi nữ"
+    }
+  ],
+  "reload": {
+    "greenButtons": [
+      "Dữ liệu"
+    ],
+    "event": "Đôi nữ",
+    "heading": "Sao lưu và khôi phục"
+  },
+  "separatorVisible": true
+}

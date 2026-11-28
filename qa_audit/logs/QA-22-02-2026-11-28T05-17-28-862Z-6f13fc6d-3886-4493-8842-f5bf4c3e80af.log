@@ -1,0 +1,26 @@
+{
+  "id": "QA-22-02",
+  "at": "2026-11-28T05:17:28.862Z",
+  "source": "ca98bbdf9e17-f4365fe86ab2",
+  "commit": "ca98bbdf9e17c149c51d26c65e89b7afd46c3b29",
+  "hashes": {
+    "worker.mjs": "f51bba0da61306d81763ae5a6775db24e6e0ee2105d2fd67b55319ca0a915b41",
+    ".openai/hosting.json": "444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a"
+  },
+  "environment": "Node v22.22.3 · Engine VM và Worker Request/Response với R2 ghi trong bộ nhớ",
+  "input": "JSON mẫu thiếu trường bắt buộc",
+  "name": "Từ chối snapshot sai schema",
+  "expected": "400 và giữ snapshot",
+  "dependencies": [
+    "Worker",
+    "R2"
+  ],
+  "sessionId": "QA-2026-11-28T04:03:46.048Z",
+  "attempt": 2,
+  "evidence": [
+    "logs/QA-22-02-2026-11-28T05-17-28-862Z-6f13fc6d-3886-4493-8842-f5bf4c3e80af.log"
+  ],
+  "bug": null,
+  "actual": "Worker trả 400 cho snapshot sai schema và giữ nguyên bản ghi trước đó.",
+  "status": "PASS"
+}

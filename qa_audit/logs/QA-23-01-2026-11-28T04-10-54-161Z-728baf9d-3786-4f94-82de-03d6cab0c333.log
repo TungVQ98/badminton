@@ -1,0 +1,26 @@
+{
+  "id": "QA-23-01",
+  "at": "2026-11-28T04:10:54.161Z",
+  "source": "ca98bbdf9e17-2bbd7a1c9eb8",
+  "commit": "ca98bbdf9e17c149c51d26c65e89b7afd46c3b29",
+  "hashes": {
+    "main.py": "4d08fb0c166f9a484a074e0a64a33a817ab7704c62bc80f921dbf21121cce6cd"
+  },
+  "environment": "Python 3.11.4 · main.py QA loopback và SQLite riêng",
+  "input": "Endpoint QA trả lỗi rồi hoạt động",
+  "name": "Thử lại sau mất kết nối",
+  "expected": "Snapshot pending được gửi lại",
+  "dependencies": [
+    "Publisher",
+    "urllib",
+    "SQLite"
+  ],
+  "sessionId": "QA-2026-11-28T04:03:46.048Z",
+  "attempt": 1,
+  "evidence": [
+    "logs/QA-23-01-2026-11-28T04-10-54-161Z-728baf9d-3786-4f94-82de-03d6cab0c333.log"
+  ],
+  "bug": "BUG-0003",
+  "actual": "AssertionError [ERR_ASSERTION]: Exception in thread Thread-1 (serve_forever):\r\nTraceback (most recent call last):\r\nFatal Python error: _enter_buffered_busy: could not acquire lock for <_io.BufferedWriter name='<stderr>'> at interpreter shutdown, possibly due to daemon threads\nPython runtime state: finalizing (tstate=0x00007ffaaed25960)\n\nCurrent thread 0x00002368 (most recent call first):\n  <no Python frame>\n\n\n3221226505 !== 0\n\n    at file:///C:/Users/Admin/Downloads/Bang-giai-cau-long-truc-tiep/qa_audit/run-smoke.mjs:51:12\n    at Array.map (<anonymous>)\n    at publisherCheck (file:///C:/Users/Admin/Downloads/Bang-giai-cau-long-truc-tiep/qa_audit/run-smoke.mjs:47:16)\n    at QA-23-01 (file:///C:/Users/Admin/Downloads/Bang-giai-cau-long-truc-tiep/qa_audit/run-smoke.mjs:70:18)\n    at file:///C:/Users/Admin/Downloads/Bang-giai-cau-long-truc-tiep/qa_audit/run-smoke.mjs:212:25\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)",
+  "status": "FAIL"
+}

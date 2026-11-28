@@ -1,0 +1,29 @@
+{
+  "url": "http://127.0.0.1:6774/",
+  "phase": "ACTIVE",
+  "reason": "BTC cần chốt cách tổ chức lượt kế tiếp: đạt 3 điểm, nhóm 3 × 3 và thời điểm đảo cặp.",
+  "available": 0,
+  "groups": [
+    {
+      "id": "V1-L3-N1",
+      "teams": 4,
+      "matches": 0
+    },
+    {
+      "id": "V1-L3-N2",
+      "teams": 4,
+      "matches": 0
+    },
+    {
+      "id": "V1-L3-N3",
+      "teams": 4,
+      "matches": 0
+    },
+    {
+      "id": "V1-L3-N4",
+      "teams": 4,
+      "matches": 0
+    }
+  ],
+  "confirmed": 16
+}

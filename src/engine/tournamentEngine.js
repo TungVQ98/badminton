@@ -1,0 +1,1133 @@
+import { SKILL_LEVELS, DEFAULT_CONFIG } from './constants.js';
+
+export const L = SKILL_LEVELS;
+export const D = DEFAULT_CONFIG;
+
+export const ok = (v, m) => {
+  if (!v) throw new Error(m);
+};
+
+export const cp = (x) => JSON.parse(JSON.stringify(x));
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+
+function random(s) {
+  s.seed = (Math.imul(s.seed, 1664525) + 1013904223) >>> 0;
+  return s.seed / 4294967296;
+}
+
+function shuffle(a, s) {
+  a = [...a];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(random(s) * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+export function parse(raw, c) {
+  const structured = Array.isArray(raw);
+  const rows = structured ? raw : raw.trim().split(/\r?\n/).filter((x) => x.trim());
+  const a = rows.map((r, id) => {
+    let [name, g, l] = (structured ? r : r.split('|')).map((x) => String(x ?? '').trim());
+    if (!structured && !l) {
+      l = g;
+      g = c.mode;
+    }
+    g = g?.toLowerCase();
+    const skillLevel = l?.toUpperCase();
+    const skillPower = L.indexOf(skillLevel) + 1;
+    ok(name && ['nam', 'nữ'].includes(g) && skillPower > 0, `VĐV số ${id + 1} cần đủ họ tên, giới tính và trình độ`);
+    return {
+      playerId: id,
+      name,
+      gender: g,
+      skillLevel,
+      skillPower,
+      totalMatches: 0,
+      totalWins: 0,
+      totalLosses: 0,
+      roundMatches: 0,
+      status: 'REGISTERED',
+      partnerHistory: [],
+      opponentHistory: [],
+      drawHistory: [],
+      matchHistory: [],
+    };
+  });
+  ok(a.length === 2 * c.n, `Cần đúng ${2 * c.n} VĐV; hiện có ${a.length}`);
+  ok(
+    c.mode === 'mixed' ? a.filter((p) => p.gender === 'nam').length === c.n : a.every((p) => p.gender === c.mode),
+    'BLOCKED: danh sách chưa đủ cơ cấu giới tính'
+  );
+  return a;
+}
+
+export function sample(c, distribution = 'even') {
+  const s = { seed: c.seed >>> 0 };
+  return Array.from({ length: c.n * 2 }, (_, i) => {
+    const r = random(s);
+    const j =
+      distribution === 'even'
+        ? i % 6
+        : Math.min(5, Math.floor(6 * (distribution === 'strong' ? Math.sqrt(r) : distribution === 'weak' ? r * r : r)));
+    return `VĐV ${String(i + 1).padStart(2, '0')} | ${c.mode === 'mixed' ? (i % 2 ? 'nữ' : 'nam') : c.mode} | ${L[j]}`;
+  }).join('\n');
+}
+
+export class TournamentGraph {
+  static plan(c, legacy32 = false) {
+    const fixed = c.format === 'fixed';
+    ok(Number.isInteger(c.n) && c.n >= (fixed ? 2 : 4) && c.n <= 128, `Nhập số VĐV chẵn từ ${fixed ? 4 : 8} đến 256.`);
+    if (c.courtIds !== undefined) {
+      ok(
+        Array.isArray(c.courtIds) &&
+          c.courtIds.length === c.courts &&
+          c.courtIds.every((id) => Number.isSafeInteger(id) && id > 0) &&
+          new Set(c.courtIds).size === c.courts,
+        'Nhập đúng số lượng, số hiệu sân phải là số nguyên dương và không trùng.'
+      );
+    }
+    for (const [k, a, b] of [
+      ['courts', 1, 32],
+      ['mins', 1, 180],
+      ['rest', 0, 120],
+      ['draw', 0, 120],
+      ['budget', 1, 10000],
+      ['contents', 1, 20],
+      ['seed', 0, 4294967295],
+    ]) {
+      ok(Number.isInteger(c[k]) && c[k] >= a && c[k] <= b, `Cấu hình không hợp lệ: ${k}`);
+    }
+    ok(['nam', 'nữ', 'mixed'].includes(c.mode), 'Nội dung không hợp lệ');
+    let n = c.n;
+    const rounds = [];
+    if (fixed) {
+      while (n > 1) {
+        const next = n & (n - 1) ? 2 ** Math.floor(Math.log2(n)) : n / 2;
+        rounds.push({
+          kind: n === 2 ? 'knockout-final' : 'knockout',
+          n,
+          next: n === 2 ? 0 : next,
+          matches: n - next,
+          max: 1,
+          automatic: 2 * next - n,
+          opening: rounds.length === 0,
+        });
+        n = next;
+      }
+    } else {
+      if (n === 32 && !legacy32) {
+        rounds.push({ kind: 'double-triangle', n: 32, next: 16, matches: 72, max: 6 });
+        n = 16;
+      }
+      while (!legacy32 && (n > 16 || n & (n - 1))) {
+        const next = 2 ** Math.floor(Math.log2(n - 1));
+        const odd = n % 2;
+        rounds.push({ kind: 'adaptive', n, next, matches: 2 * n - next, max: 3, odd });
+        n = next;
+        if (n === 32) {
+          rounds.push({ kind: 'double-triangle', n: 32, next: 16, matches: 72, max: 6 });
+          n = 16;
+        }
+      }
+      while (n > 16 || n & (n - 1)) {
+        const next = n > 16 ? Math.max(16, Math.ceil(n / 2)) : 2 ** Math.floor(Math.log2(n));
+        rounds.push({ kind: 'playin', n, next, matches: n - next, max: 1, automatic: 2 * next - n });
+        n = next;
+      }
+      while (n > 4) {
+        const k = n / 4;
+        rounds.push({ kind: n === 8 ? 'eight' : 'triangle', n, next: n / 2, matches: n === 8 ? 12 : n + k * (k + 1), max: n === 8 ? 4 : k + 2 });
+        n /= 2;
+      }
+      rounds.push({ kind: 'medal', n: 4, next: 0, matches: 4, max: 2 });
+    }
+    const matches = sum(rounds.map((r) => r.matches));
+    const max = sum(rounds.map((r) => r.max));
+    return { rounds, matches, max, lower: Math.ceil((matches * c.contents) / c.courts) * c.mins };
+  }
+
+  static nodes(round, index) {
+    if (round.kind === 'adaptive') {
+      const count = 2 * (round.n - round.next);
+      const make = (layer, branch, label, size, rotate = false) => ({
+        nodeId: `V${index}-L${layer}-N${branch}`,
+        roundId: index,
+        layerIndex: layer,
+        branchIndex: branch,
+        label,
+        expectedTeamCount: size,
+        actualTeamCount: 0,
+        drawRequired: rotate,
+        drawStatus: 'PENDING',
+        inputSources: [],
+        matchIds: [],
+        incoming: [],
+        teamIds: [],
+        nodeStatus: 'PENDING',
+      });
+      const nodes = [make(1, 1, 'Bốc thăm đầu vòng', round.n - round.odd, true), make(2, 1, 'Nhánh thắng và nhánh thua', round.n - round.odd)];
+      if (round.odd) nodes.push(make(2, 2, 'Trận bù cho đội nghỉ', 2));
+      for (let i = 0; i < count; i += 4) nodes.push(make(3, i / 4 + 1, `Tranh vé · Nhóm ${i / 4 + 1}`, Math.min(4, count - i), count - i >= 4));
+      for (const node of nodes) {
+        node.winnerDestination = node.layerIndex === 3 ? 'Q' : nodes[1].nodeId;
+        node.loserDestination = node.layerIndex === 3 ? 'X' : nodes[1].nodeId;
+      }
+      return nodes;
+    }
+    if (round.kind === 'double-triangle') {
+      const template = this.nodes({ kind: 'triangle', n: 16 }, index);
+      return [1, 2].flatMap((pool) => {
+        const id = (value) => (pool === 1 ? value : value.replace(/-N(\d+)$/, (_, n) => `-N${Number(n) + 20}`));
+        return template.map((node) => ({
+          ...node,
+          pool,
+          nodeId: id(node.nodeId),
+          winnerDestination: id(node.winnerDestination),
+          loserDestination: id(node.loserDestination),
+          inputSources: node.inputSources.map((source) => ({ ...source, nodeId: id(source.nodeId) })),
+          matchIds: [],
+          incoming: [],
+          teamIds: [],
+        }));
+      });
+    }
+    if (round.kind.startsWith('knockout')) {
+      const final = round.kind === 'knockout-final';
+      const label = final ? 'Chung kết' : round.automatic ? 'Sơ loại' : round.n === 4 ? 'Bán kết' : round.n === 8 ? 'Tứ kết' : `Vòng ${round.n} đội`;
+      return [
+        {
+          nodeId: `V${index}-L1-N1`,
+          roundId: index,
+          layerIndex: 1,
+          branchIndex: 1,
+          label,
+          inputSources: [],
+          expectedTeamCount: 2 * round.matches,
+          actualTeamCount: 0,
+          winnerDestination: final ? 'CHAMPION' : 'Q',
+          loserDestination: final ? 'RUNNER_UP' : 'X',
+          drawRequired: !!round.opening,
+          drawStatus: 'PENDING',
+          matchIds: [],
+          nodeStatus: 'PENDING',
+          incoming: [],
+          teamIds: [],
+        },
+      ];
+    }
+    const r = round.n;
+    const k = r / 4;
+    const defs = [];
+    const label = (layer, j) =>
+      round.kind === 'playin'
+        ? 'Sơ loại đã duyệt'
+        : round.kind === 'medal'
+          ? layer === 0
+            ? 'Bán kết'
+            : j === 0
+              ? 'Chung kết'
+              : 'Tranh hạng ba'
+          : layer === 0
+            ? 'Bốc thăm đầu vòng'
+            : layer === 1
+              ? j === 0
+                ? 'Nhánh thắng'
+                : 'Nhánh thua'
+              : round.kind === 'eight'
+                ? layer === 2
+                  ? 'WL + LW · Đảo người'
+                  : 'Chốt 2 vé · Giữ cặp'
+                : round.kind === 'short'
+                  ? 'Tranh vé WL + LW'
+                  : layer === 2 && k === 4
+                    ? ['A · WW', 'B · WL', 'C · LW', 'D · LL'][j]
+                    : k === 4
+                      ? ['EFG', 'HI', 'J'][layer - 3]?.[j] ?? ''
+                      : `Nhóm ${j + 1}`;
+    const counts =
+      round.kind === 'playin'
+        ? [1]
+        : round.kind === 'medal'
+          ? [1, 2]
+          : round.kind === 'eight'
+            ? [1, 2, 1, 1]
+            : round.kind === 'short'
+              ? [1, 2, 1]
+              : [1, 2, ...Array.from({ length: k }, (_, i) => k - i)];
+    const nodeId = (l, j) => `V${index}-L${l + 1}-N${j + 1}`;
+    for (const [l, count] of counts.entries()) {
+      for (let j = 0; j < count; j++) {
+        let dest;
+        if (round.kind === 'playin') dest = ['Q', 'X'];
+        else if (round.kind === 'medal') dest = l === 0 ? [nodeId(1, 0), nodeId(1, 1)] : [j ? 'THIRD_PLACE' : 'CHAMPION', j ? 'FOURTH_PLACE' : 'RUNNER_UP'];
+        else if (l === 0) dest = [nodeId(1, 0), nodeId(1, 1)];
+        else if (l === 1) dest = ['short', 'eight'].includes(round.kind) ? (j === 0 ? ['Q', nodeId(2, 0)] : [nodeId(2, 0), 'X']) : [nodeId(2, 2 * j), nodeId(2, 2 * j + 1)];
+        else if (round.kind === 'eight' && l === 2) dest = [nodeId(3, 0), nodeId(3, 0)];
+        else dest = [j === 0 ? 'Q' : nodeId(l + 1, j - 1), j === count - 1 ? 'X' : nodeId(l + 1, j)];
+        defs.push({
+          nodeId: nodeId(l, j),
+          roundId: index,
+          layerIndex: l + 1,
+          branchIndex: j + 1,
+          label: label(l, j),
+          inputSources: [],
+          expectedTeamCount: round.kind === 'playin' ? 2 * round.matches : round.kind === 'medal' ? (l ? 2 : 4) : l === 0 ? r : l === 1 ? r / 2 : 4,
+          actualTeamCount: 0,
+          winnerDestination: dest[0],
+          loserDestination: dest[1],
+          drawRequired: l === 0 || (l >= 2 && l % 2 === 0),
+          drawStatus: 'PENDING',
+          matchIds: [],
+          nodeStatus: 'PENDING',
+          incoming: [],
+          teamIds: [],
+        });
+      }
+    }
+    for (const d of defs) {
+      for (const [res, id] of [
+        ['W', d.winnerDestination],
+        ['L', d.loserDestination],
+      ]) {
+        const target = defs.find((n) => n.nodeId === id);
+        if (target) target.inputSources.push({ nodeId: d.nodeId, result: res });
+      }
+    }
+    return defs;
+  }
+}
+
+export const power = (s, t) => sum(t.map((i) => s.players[i].skillPower));
+export const team = (s, id) => s.teams[id - 1];
+
+function valid(s, a, b) {
+  return s.c.mode === 'mixed' ? s.players[a].gender !== s.players[b].gender : s.players[a].gender === s.c.mode && s.players[b].gender === s.c.mode;
+}
+
+function score(s, ts) {
+  const a = ts.map((t) => power(s, t));
+  const avg = sum(a) / a.length;
+  return [
+    Math.max(...a) - Math.min(...a),
+    sum(a.map((x) => (x - avg) ** 2)),
+    sum(ts.map(([i, j]) => s.players[i].partnerHistory.filter((x) => x === j).length)),
+  ];
+}
+
+export const pairingKey = (teams) =>
+  teams
+    .map((ps) => [...ps].sort((a, b) => a - b).join(','))
+    .sort()
+    .join('|');
+
+function draw(s, ids, old, kind, node, avoid) {
+  let best;
+  let bs;
+  let tried = 0;
+  const blocked = old ? new Set(old.map((t) => [...t.players].sort((a, b) => a - b).join(','))) : new Set();
+  const code = (a, b) => [Math.min(a, b), Math.max(a, b)].join(',');
+
+  function consider(ts) {
+    if (avoid && pairingKey(ts) === avoid) return;
+    tried++;
+    const a = score(s, ts);
+    if (!bs || a.some((x, i) => x < bs[i] && a.slice(0, i).every((v, j) => v === bs[j]))) {
+      best = ts;
+      bs = a;
+    }
+  }
+
+  if (old) {
+    const search = (left, ts) => {
+      if (!left.length) {
+        consider(ts);
+        return;
+      }
+      const [a, ...rest] = left;
+      for (const [j, b] of rest.entries()) {
+        if (valid(s, a, b) && !blocked.has(code(a, b))) {
+          search(
+            rest.filter((_, i) => i !== j),
+            [...ts, [a, b]]
+          );
+        }
+      }
+    };
+    search(shuffle(ids, s), []);
+  } else if (s.c.format === 'fixed' && s.c.pairing === 'registered') {
+    const pairs = Array.from({ length: ids.length / 2 }, (_, i) => ids.slice(2 * i, 2 * i + 2));
+    ok(
+      pairs.every(([a, b]) => valid(s, a, b)),
+      'Mỗi cặp đăng ký phải có đúng cơ cấu giới tính của nội dung.'
+    );
+    consider(pairs);
+  } else {
+    for (let k = 0; k < 36; k++) {
+      const a = shuffle(ids, s).sort((i, j) => s.players[i].skillPower - s.players[j].skillPower);
+      if (s.c.mode === 'mixed') {
+        const x = a.filter((i) => s.players[i].gender === 'nam');
+        const y = a.filter((i) => s.players[i].gender === 'nữ').reverse();
+        consider(x.map((i, j) => [i, y[j]]));
+      } else {
+        consider(a.slice(0, a.length / 2).map((i, j) => [i, a[a.length - 1 - j]]));
+      }
+    }
+  }
+
+  ok(best, 'BLOCKED: không tìm được cặp mới hợp lệ');
+  const drawId = s.draws.length + 1;
+  const newIds = best.map((ps) => {
+    const t = { id: s.teams.length + 1, players: ps, games: 0, drawId, createdAt: s.matches.length, completedAt: null };
+    s.teams.push(t);
+    for (const [j, i] of ps.entries()) {
+      const p = s.players[i];
+      Object.assign(p, {
+        currentTeamId: t.id,
+        currentPairId: t.id,
+        currentPartnerId: ps[1 - j],
+        matchesWithCurrentPartner: 0,
+        pairCreatedAt: t.createdAt,
+        pairCompletedAt: null,
+        lastDrawId: drawId,
+      });
+      p.partnerHistory.push(ps[1 - j]);
+      p.drawHistory.push(drawId);
+    }
+    return t.id;
+  });
+  s.draws.push({ drawId, kind, nodeId: node.nodeId, roundId: node.roundId, old: old?.map((t) => t.id) ?? [], newIds, spread: bs[0], tried });
+  return newIds;
+}
+
+function settle(s, r, node, id, dest) {
+  const t = team(s, id);
+  if (dest === 'Q' || dest === 'X') {
+    const status = dest === 'Q' ? 'QUALIFIED' : 'ELIMINATED';
+    r[dest].push({ id, layer: node.layerIndex, branch: node.label, games: t.games });
+    for (const i of t.players) s.players[i].status = status;
+    return;
+  }
+  if (['CHAMPION', 'RUNNER_UP', 'THIRD_PLACE', 'FOURTH_PLACE'].includes(dest)) {
+    s.podium[dest] = id;
+    for (const i of t.players) s.players[i].status = dest;
+    return;
+  }
+  const to = r.nodes.find((n) => n.nodeId === dest);
+  ok(to, 'Đích nhánh lỗi');
+  to.incoming.push(id);
+  for (const i of t.players) s.players[i].status = 'WAITING_BRANCH';
+}
+
+function schedule(s, node, a, b, ready) {
+  const people = [...team(s, a).players, ...team(s, b).players];
+  const floor = Math.max(ready, ...people.map((i) => (s.lastEnd[i] === undefined ? 0 : s.lastEnd[i] + s.c.rest)));
+  const starts = s.courts.map((windows) => {
+    let t = floor;
+    for (const w of windows) {
+      if (t + s.c.mins <= w.start) break;
+      if (t < w.end) t = w.end;
+    }
+    return t;
+  });
+  const start = Math.min(...starts);
+  const j = starts.indexOf(start);
+  const end = start + s.c.mins;
+  const m = {
+    id: s.matches.length + 1,
+    nodeId: node.nodeId,
+    roundId: node.roundId,
+    layer: node.layerIndex,
+    teams: [a, b],
+    winner: null,
+    start,
+    end,
+    court: j + 1,
+    cycle: [team(s, a).games, team(s, b).games],
+    totals: Object.fromEntries(people.map((i) => [i, s.players[i].totalMatches])),
+    score: '',
+  };
+  s.matches.push(m);
+  s.courts[j].push({ start, end });
+  s.courts[j].sort((x, y) => x.start - y.start);
+  for (const i of people) {
+    s.lastEnd[i] = end;
+    Object.assign(s.players[i], { status: 'WAITING_MATCH', currentLayer: node.layerIndex, currentBranch: node.label });
+  }
+  node.matchIds.push(m.id);
+}
+
+function activate(s, r, node, ids = null, avoid) {
+  const previous = node.inputSources.flatMap((u) => r.nodes.find((n) => n.nodeId === u.nodeId).matchIds.map((i) => s.matches[i - 1]));
+  let ready = Math.max(r.start, node.readyAt ?? 0, ...previous.map((m) => m.end));
+  let ts;
+  if (ids) {
+    ts = draw(
+      s,
+      ids,
+      null,
+      r.plan.kind === 'medal' ? 'FINAL' : s.c.format === 'fixed' && s.c.pairing === 'registered' ? 'REGISTERED' : 'ROUND',
+      node
+    );
+    ready += s.c.draw;
+    if (r.plan.kind === 'playin' || r.plan.kind.startsWith('knockout')) {
+      const sorted = shuffle(ts, s);
+      ts = sorted.slice(0, node.expectedTeamCount);
+      for (const id of sorted.slice(node.expectedTeamCount)) {
+        r.byes.push(id);
+        settle(s, r, node, id, 'Q');
+      }
+    }
+  } else {
+    ts = [...node.incoming];
+    if (!r.plan.kind.startsWith('knockout')) ts.sort((a, b) => a - b);
+    ok(ts.length === node.expectedTeamCount, `Sai số đội đầu vào ${node.nodeId}`);
+    if (node.drawRequired) {
+      const old = ts.map((id) => team(s, id));
+      ok(old.length === 4 && old.every((t) => t.games >= 2), 'Chu kỳ đảo người không hợp lệ');
+      ts = draw(s, old.flatMap((t) => t.players), old, 'ROTATE', node, avoid);
+      ready += s.c.draw;
+    }
+  }
+  node.drawStatus = node.drawRequired ? 'DONE' : 'KEEP';
+  node.actualTeamCount = ts.length;
+  node.teamIds = ts;
+  node.nodeStatus = 'OPEN';
+  if (r.plan.kind === 'eight' && node.layerIndex === 4) {
+    const prior = r.nodes.find((n) => n.layerIndex === 3).matchIds.map((id) => s.matches[id - 1]);
+    prior.forEach((m, i) => {
+      const other = prior[1 - i];
+      schedule(s, node, m.teams[m.winner], other.teams[1 - other.winner], ready);
+    });
+    return;
+  }
+  if (!r.plan.kind.startsWith('knockout')) ts = shuffle(ts, s).sort((a, b) => power(s, team(s, a).players) - power(s, team(s, b).players));
+  for (let j = 0; j < ts.length; j += 2) schedule(s, node, ts[j], ts[j + 1], ready);
+}
+
+function adaptiveMatches(s, node, pairs, ready) {
+  node.teamIds = pairs.flat();
+  node.actualTeamCount = node.teamIds.length;
+  node.nodeStatus = 'OPEN';
+  node.drawStatus = node.drawRequired ? 'DONE' : 'KEEP';
+  for (const [a, b] of pairs) schedule(s, node, a, b, ready);
+}
+
+function openAdaptive(s, r, ids) {
+  const node = r.nodes[0];
+  const teams = draw(s, ids, null, 'ROUND', node);
+  const ordered = shuffle(teams, s);
+  r.openingTeams = teams;
+  r.ruleReview = !!s.requireCompetitionRules;
+  r.resting = ordered.length % 2 ? ordered.pop() : null;
+  ordered.sort((a, b) => power(s, team(s, a).players) - power(s, team(s, b).players));
+  adaptiveMatches(
+    s,
+    node,
+    Array.from({ length: ordered.length / 2 }, (_, i) => ordered.slice(2 * i, 2 * i + 2)),
+    r.start + s.c.draw
+  );
+}
+
+function advanceAdaptive(s, r, node, forceResolve = false) {
+  const fixtures = node.matchIds.map((id) => s.matches[id - 1]);
+  const ready = Math.max(...fixtures.map((m) => m.end));
+  if (node.layerIndex === 1) {
+    const branches = [0, 1].map((side) => fixtures.map((m) => m.teams[side ? 1 - m.winner : m.winner]));
+    r.openingBranches = { winners: branches[0], losers: branches[1] };
+    if (!forceResolve && s.requireCompetitionRules && (r.resting || branches[0].length % 2)) {
+      r.needsRule = r.resting ? 'BTC cần chốt suất nghỉ và trận bù.' : 'BTC cần chốt cách xếp hai nhánh lẻ ở lượt 2.';
+      return;
+    }
+    const ranks = branches.map((ids) => shuffle(ids, s));
+    let extra = [];
+    if (r.resting) {
+      extra = ranks[0].length % 2 ? [ranks[0].pop(), ranks[1].pop()] : [ranks[0].pop(), ranks[0].pop()];
+      r.makeup = [r.resting, extra[1]];
+    } else if (ranks[0].length % 2) extra = [ranks[0].pop(), ranks[1].pop()];
+    const pairs = ranks.flatMap((ids) => Array.from({ length: ids.length / 2 }, (_, i) => ids.slice(2 * i, 2 * i + 2)));
+    if (extra.length) pairs.push(r.resting ? [r.resting, extra[0]] : extra);
+    adaptiveMatches(s, r.nodes[1], pairs, ready);
+    return;
+  }
+  if (r.makeup && node === r.nodes[1]) {
+    adaptiveMatches(s, r.nodes[2], [r.makeup], ready);
+    return;
+  }
+  const records = new Map(r.openingTeams.map((id) => [id, '']));
+  for (const m of r.nodes.filter((n) => n.layerIndex < 3).flatMap((n) => n.matchIds).map((id) => s.matches[id - 1])) {
+    m.teams.forEach((id, side) => records.set(id, records.get(id) + (m.winner === side ? 'W' : 'L')));
+  }
+  r.records = Object.fromEntries(records);
+  if (!forceResolve && s.requireCompetitionRules) {
+    for (const [id, record] of records) if (record.endsWith('LL')) settle(s, r, node, id, 'X');
+    r.needsRule = 'BTC cần chốt vòng tính 3 điểm, ghép nhóm 3 × 3 và cách chốt vé sau khi loại LL.';
+    return;
+  }
+  if (r.X.length) {
+    for (const entry of r.X) {
+      for (const pid of team(s, entry.id).players) {
+        if (s.players[pid].status === 'ELIMINATED') s.players[pid].status = 'WAITING_BRANCH';
+      }
+    }
+    r.X = [];
+  }
+  const ordered = shuffle(r.openingTeams, s).sort((a, b) => records.get(b).replaceAll('L', '').length - records.get(a).replaceAll('L', '').length);
+  const early = 2 * r.plan.next - r.plan.n;
+  for (const id of ordered.slice(0, early)) settle(s, r, node, id, 'Q');
+  const remaining = ordered.slice(early);
+  for (const group of r.nodes.filter((n) => n.layerIndex === 3)) {
+    group.incoming = remaining.splice(0, group.expectedTeamCount);
+    group.adaptiveReady = true;
+    group.readyAt = ready;
+    if (!s.manualRotation || !group.drawRequired) activate(s, r, group);
+  }
+}
+
+export function resolveAdaptiveRule(s, roundIndex) {
+  const r = s.rounds[roundIndex - 1];
+  ok(r && r.plan.kind === 'adaptive' && r.needsRule, 'Vòng này không có quy tắc chờ BTC chốt.');
+  delete r.needsRule;
+  r.ruleReview = false;
+  if (r.nodes[1].nodeStatus === 'PENDING') {
+    advanceAdaptive(s, r, r.nodes[0], true);
+  } else {
+    const doneNode = r.nodes.findLast((n) => n.layerIndex === 2 && n.nodeStatus === 'DONE') ?? r.nodes[1];
+    advanceAdaptive(s, r, doneNode, true);
+  }
+  s.resultLog?.push({ resolveRule: roundIndex });
+}
+
+function openRound(s, ids, qualifiers = null) {
+  const index = s.rounds.length + 1;
+  const planned = s.plan.rounds[index - 1];
+  if (planned.kind === 'short') {
+    s.plan.rounds[index - 1] = { ...planned, kind: 'eight', matches: 12, max: 4 };
+    s.plan.matches += 2;
+    s.plan.max += 1;
+    s.plan.lower = Math.ceil((s.plan.matches * s.c.contents) / s.c.courts) * s.c.mins;
+  }
+  const plan = s.plan.rounds[index - 1];
+  const r = {
+    index,
+    plan,
+    nodes: TournamentGraph.nodes(plan, index),
+    Q: [],
+    X: [],
+    byes: [],
+    entry: ids,
+    start: Math.max(0, ...s.matches.map((m) => m.end)),
+    done: false,
+  };
+  s.rounds.push(r);
+  s.phase = 'ACTIVE';
+  for (const i of ids) {
+    s.players[i].currentRound = index;
+    s.players[i].roundMatches = 0;
+    s.players[i].status = 'WAITING_DRAW';
+  }
+  if (plan.kind === 'adaptive') openAdaptive(s, r, ids);
+  else if (plan.kind === 'double-triangle') {
+    const pools = [[], []];
+    for (const gender of new Set(ids.map((id) => s.players[id].gender))) {
+      const group = shuffle(
+        ids.filter((id) => s.players[id].gender === gender),
+        s
+      );
+      group.forEach((id, i) => pools[i % 2].push(id));
+    }
+    r.nodes.filter((node) => node.layerIndex === 1).forEach((node, i) => activate(s, r, node, pools[i]));
+  } else if (qualifiers) {
+    r.nodes[0].incoming = [...qualifiers];
+    activate(s, r, r.nodes[0]);
+  } else if (
+    (s.manualRoundDraw && plan.n === 8 && (index === 2 || ['double-triangle', 'adaptive'].includes(s.plan.rounds[0].kind))) ||
+    (s.manualMedalDraw && index > 1 && plan.kind === 'medal')
+  ) {
+    r.awaitingDraw = true;
+  } else {
+    activate(s, r, r.nodes[0], ids);
+  }
+}
+
+export function create(c, raw, approved = false, legacy32 = false, requireCompetitionRules = false) {
+  const plan = TournamentGraph.plan(c, legacy32);
+  ok(plan.rounds[0].kind !== 'playin' || approved, 'BLOCKED: cần BTC phê duyệt sơ loại và suất miễn đấu');
+  const players = parse(raw, c);
+  const s = {
+    schema: 10,
+    c: cp(c),
+    plan,
+    players,
+    seed: c.seed >>> 0,
+    teams: [],
+    draws: [],
+    matches: [],
+    rounds: [],
+    courts: Array.from({ length: c.courts }, () => []),
+    lastEnd: {},
+    podium: {},
+    resultLog: [],
+    requireCompetitionRules,
+    phase: 'ACTIVE',
+  };
+  openRound(
+    s,
+    players.map((p) => p.playerId)
+  );
+  return s;
+}
+
+export function start(s, id) {
+  const m = s.matches[id - 1];
+  ok(m && m.winner === null && !m.live, 'Trận không còn chờ');
+  ok(
+    !s.matches.some((x) => x.court === m.court && x.id !== m.id && (x.live || (x.winner === null && x.start < m.start))),
+    'Sân còn trận trước'
+  );
+  m.live = true;
+  for (const t of m.teams) for (const i of team(s, t).players) s.players[i].status = 'PLAYING';
+}
+
+function readyNode(round, node) {
+  return (
+    node.nodeStatus === 'PENDING' &&
+    (node.adaptiveReady || (node.inputSources.length > 0 && node.inputSources.every((u) => round.nodes.find((n) => n.nodeId === u.nodeId).nodeStatus === 'DONE')))
+  );
+}
+
+export function waitingRotations(s) {
+  return s?.manualRotation
+    ? s.rounds.flatMap((r) =>
+        r.nodes.filter(
+          (n) =>
+            n.drawRequired &&
+            n.expectedTeamCount === 4 &&
+            readyNode(r, n) &&
+            new Set(n.incoming).size === 4 &&
+            n.incoming.length === 4 &&
+            n.incoming.every((id) => team(s, id)?.games === 2)
+        )
+      )
+    : [];
+}
+
+export function rotate(s, nodeId, attempt = 0, avoid) {
+  const node = waitingRotations(s).find((n) => n.nodeId === nodeId);
+  ok(node, 'Nhánh này chưa sẵn sàng hoặc đã đảo cặp.');
+  ok(Number.isInteger(attempt) && attempt >= 0 && attempt <= 128, 'Lượt bốc thăm không hợp lệ');
+  for (let i = 0; i < attempt; i++) random(s);
+  activate(s, s.rounds[node.roundId - 1], node, null, avoid);
+  s.resultLog?.push(attempt ? { rotation: nodeId, rotationAttempt: attempt, avoid } : { rotation: nodeId });
+}
+
+export function drawRound(s, index) {
+  const round = s.rounds[index - 1];
+  ok(round?.awaitingDraw && round.nodes[0].nodeStatus === 'PENDING', 'Vòng này chưa sẵn sàng hoặc đã bốc thăm.');
+  activate(s, round, round.nodes[0], round.entry);
+  round.awaitingDraw = false;
+  s.resultLog?.push({ roundDraw: index });
+}
+
+export function recoverRotations(s) {
+  if (!s.requireCompetitionRules || s.phase !== 'ACTIVE') return false;
+  let changed = false;
+  for (const r of s.rounds.filter((r) => !r.done && ['eight', 'triangle', 'double-triangle'].includes(r.plan.kind))) {
+    if (r.needsRule) {
+      const falseEliminations = new Set(
+        r.nodes
+          .filter((n) => n.layerIndex === 2 && n.branchIndex === 2 && n.loserDestination !== 'X')
+          .flatMap((n) => n.matchIds.map((id) => s.matches[id - 1]).filter((m) => m.winner !== null).map((m) => m.teams[1 - m.winner]))
+      );
+      r.X = r.X.filter((entry) => !falseEliminations.has(entry.id) || entry.layer !== 2);
+      for (const id of falseEliminations) {
+        for (const i of team(s, id).players) {
+          if (s.players[i].status === 'ELIMINATED') s.players[i].status = 'WAITING_BRANCH';
+        }
+      }
+      delete r.needsRule;
+      changed = true;
+    }
+    if (r.plan.kind === 'eight' && r.nodes.some((n) => n.layerIndex === 3 && n.nodeStatus === 'PENDING')) {
+      for (const n of r.nodes.filter((n) => n.layerIndex === 2 && n.winnerDestination === 'Q')) {
+        for (const id of n.matchIds) {
+          const m = s.matches[id - 1];
+          const winner = m.teams[m.winner];
+          if (m.winner !== null && !r.Q.some((entry) => entry.id === winner)) {
+            settle(s, r, n, winner, 'Q');
+            changed = true;
+          }
+        }
+      }
+    }
+  }
+  return changed;
+}
+
+export function result(s, id, w, scoreStr = '', simulated = false) {
+  const m = s.matches[id - 1];
+  ok(m && m.winner === null && [0, 1].includes(w), 'Trận không hợp lệ hoặc đã có kết quả');
+  const r = s.rounds[m.roundId - 1];
+  const n = r.nodes.find((n) => n.nodeId === m.nodeId);
+  m.winner = w;
+  m.score = scoreStr;
+  m.live = false;
+  s.resultLog?.push({
+    id,
+    simulated,
+    manualRotation: !!s.manualRotation,
+    manualRoundDraw: !!s.manualRoundDraw,
+    manualMedalDraw: !!s.manualMedalDraw,
+  });
+  for (const [j, t] of m.teams.map((tid) => team(s, tid)).entries()) {
+    t.games++;
+    if (t.games === 2) t.completedAt = m.id;
+    for (const i of t.players) {
+      const p = s.players[i];
+      p.totalMatches++;
+      p.roundMatches++;
+      p.totalWins += +(w === j);
+      p.totalLosses += +(w !== j);
+      p.matchesWithCurrentPartner = t.games;
+      p.pairCompletedAt = t.completedAt;
+      p.matchHistory.push(m.id);
+      p.opponentHistory.push(...team(s, m.teams[1 - j]).players);
+    }
+    if (r.plan.kind !== 'adaptive' || n.layerIndex === 3) {
+      const dest = j === w ? n.winnerDestination : n.loserDestination;
+      settle(s, r, n, t.id, dest);
+    }
+  }
+  if (n.matchIds.every((i) => s.matches[i - 1].winner !== null)) {
+    n.nodeStatus = 'DONE';
+    if (r.plan.kind === 'adaptive' && n.layerIndex < 3) advanceAdaptive(s, r, n);
+    else {
+      for (const q of r.nodes) if (readyNode(r, q) && !(s.manualRotation && q.drawRequired)) activate(s, r, q);
+    }
+  }
+  if (r.nodes.every((node) => node.nodeStatus === 'DONE')) {
+    r.done = true;
+    if (!r.plan.next) s.phase = 'DONE';
+    else {
+      ok(r.Q.length === r.plan.next, 'Sai số vé');
+      if (r.plan.kind === 'knockout') {
+        const winners = r.nodes[0].matchIds.map((mid) => {
+          const matchObj = s.matches[mid - 1];
+          return matchObj.teams[matchObj.winner];
+        });
+        const teams = [...winners, ...r.byes];
+        openRound(
+          s,
+          teams.flatMap((tid) => team(s, tid).players),
+          teams
+        );
+      } else {
+        openRound(
+          s,
+          r.Q.flatMap((x) => team(s, x.id).players)
+        );
+      }
+    }
+  }
+}
+
+export const pending = (s) =>
+  s.matches.filter((m) => m.winner === null).sort((a, b) => Number(!!b.live) - Number(!!a.live) || a.start - b.start || a.court - b.court);
+
+export function sim(s, policy = 'random', id = null) {
+  const m = id === null ? pending(s)[0] : s.matches[id - 1];
+  if (!m) return false;
+  const [a, b] = m.teams.map((t) => power(s, team(s, t).players));
+  const prob = policy === 'weighted' ? 1 / (1 + Math.exp((b - a) * 0.35)) : 0.5;
+  result(s, m.id, random(s) < prob ? 0 : 1, '', true);
+  return true;
+}
+
+export function verify(s) {
+  ok(s.schema === 10 && s.players.length === 2 * s.c.n, 'Schema / roster');
+  const totals = s.players.map(() => [0, 0]);
+  const seen = new Set();
+  const last = new Map();
+  const done = new Map();
+  const pGames = {};
+  const court = {};
+  for (const t of s.teams) ok(t.players.length === 2 && t.players[0] !== t.players[1] && valid(s, ...t.players), 'Cặp sai giới tính');
+  for (const m of s.matches) {
+    const people = m.teams.flatMap((id) => team(s, id).players);
+    ok(new Set(people).size === 4 && !seen.has(m.id), 'Trùng trận hoặc VĐV');
+    seen.add(m.id);
+    const rr = s.rounds[m.roundId - 1];
+    const node = rr.nodes.find((n) => n.nodeId === m.nodeId);
+    ok(node?.matchIds.includes(m.id) && m.teams.every((t) => node.teamIds.includes(t)), 'Sai nhánh');
+    for (const [j, id] of m.teams.entries()) {
+      const t = team(s, id);
+      ok(m.cycle[j] === (pGames[id] || 0), 'Sai chu kỳ');
+      for (const i of t.players) {
+        const prev = last.get(i);
+        ok(!prev || prev.end + s.c.rest <= m.start, 'Sai nghỉ');
+        last.set(i, m);
+        const dead = done.get(i);
+        ok(!dead || (dead.dest !== 'X' && dead.round !== m.roundId), 'Người khóa vé hoặc bị loại đấu lại');
+        if (m.winner !== null) {
+          totals[i][0]++;
+          totals[i][1] += +(m.winner === j);
+          const dest = m.winner === j ? node.winnerDestination : node.loserDestination;
+          if (dest === 'X' || dest === 'Q') done.set(i, { dest, round: m.roundId });
+        }
+      }
+      if (m.winner !== null) pGames[id] = (pGames[id] || 0) + 1;
+    }
+    (court[m.court] ??= []).push(m);
+  }
+  for (const a of Object.values(court)) {
+    a.sort((x, y) => x.start - y.start);
+    ok(a.every((m, i) => !i || a[i - 1].end <= m.start), 'Trùng sân');
+  }
+  for (const d of s.draws) {
+    if (d.kind === 'ROTATE') {
+      const a = d.old.map((i) => team(s, i));
+      const b = d.newIds.map((i) => team(s, i));
+      const canon = (ts) => ts.flatMap((t) => t.players).sort((x, y) => x - y).join();
+      ok(
+        a.length === 4 &&
+          b.length === 4 &&
+          a.every((t) => t.games === 2) &&
+          canon(a) === canon(b) &&
+          b.every((t) => !a.some((u) => u.players.every((i) => t.players.includes(i)))),
+        'Sai DrawEvent'
+      );
+      for (const t of a) ok(t.completedAt && t.completedAt <= b[0].createdAt, 'Đảo quá sớm');
+    }
+  }
+  for (const r of s.rounds) {
+    const out = [...r.Q, ...r.X].flatMap((x) => team(s, x.id).players);
+    ok(new Set(out).size === out.length && out.every((i) => r.entry.includes(i)), 'Trùng hoặc mất người khi chuyển nhánh');
+    for (const n of r.nodes) {
+      if (n.nodeStatus !== 'PENDING') {
+        ok(
+          n.actualTeamCount === n.expectedTeamCount &&
+            n.matchIds.length * 2 === n.teamIds.length &&
+            new Set(n.teamIds.flatMap((t) => team(s, t).players)).size === 2 * n.teamIds.length,
+          'Sai quân số node'
+        );
+        if (n.inputSources.length) {
+          const source = n.inputSources.flatMap((u) =>
+            r.nodes
+              .find((x) => x.nodeId === u.nodeId)
+              .matchIds.map((i) => s.matches[i - 1])
+              .map((m) => m.teams[u.result === 'W' ? m.winner : 1 - m.winner])
+          );
+          ok([...source].sort().join() === [...n.incoming].sort().join(), 'Nguồn nhánh không khớp');
+          if (!n.drawRequired) ok([...n.teamIds].sort().join() === [...n.incoming].sort().join(), 'Đổi đồng đội khi nhập nhánh');
+        }
+      }
+    }
+    if (r.done && r.plan.next) ok(out.length === r.entry.length && r.Q.length === r.plan.next, 'Sai số người chốt vòng');
+  }
+  ok(
+    s.players.every((p, i) => p.totalMatches === totals[i][0] && p.totalWins === totals[i][1] && p.totalLosses === p.totalMatches - p.totalWins),
+    'Sai thống kê'
+  );
+  if (s.c.format === 'fixed') {
+    ok(
+      s.teams.length === s.c.n && s.draws.length === 1 && new Set(s.teams.flatMap((t) => t.players)).size === s.players.length,
+      'Sai danh sách cặp cố định'
+    );
+    for (const round of s.rounds.slice(1)) {
+      const previous = s.rounds[round.index - 2];
+      ok(round.nodes[0].teamIds.every((id) => previous.Q.some((t) => t.id === id)), 'Đội vào vòng sau phải giữ cặp');
+    }
+  }
+  if (s.phase === 'DONE') {
+    ok(
+      s.matches.length === s.plan.matches && new Set(Object.values(s.podium).flatMap((id) => team(s, id).players)).size === (s.c.format === 'fixed' ? 4 : 8),
+      'Sai kết quả cuối'
+    );
+  }
+  return true;
+}
+
+export function fixture(s, m) {
+  return `${m.nodeId}|${m.teams.map((id) => [...team(s, id).players].sort((a, b) => a - b).join(',')).join('|')}`;
+}
+
+function replayResults(source, log, edit) {
+  const roster = source.players.map((p) => [p.name, p.gender, p.skillLevel]);
+  const next = create(source.c, roster, true, source.plan.rounds[0].kind === 'playin', source.requireCompetitionRules);
+  const fixtures = new Map();
+  let indexed = 0;
+  let removed = 0;
+  let edited = false;
+  for (const event of log) {
+    if (event.resolveRule) {
+      if (next.rounds[event.resolveRule - 1]?.needsRule) resolveAdaptiveRule(next, event.resolveRule);
+      else if (!edit || !edited) throw new Error('Không thể khôi phục bước chốt quy tắc vòng đã lưu.');
+      continue;
+    }
+    if (event.roundDraw) {
+      if (next.rounds[event.roundDraw - 1]?.awaitingDraw) drawRound(next, event.roundDraw);
+      else if (!edit || !edited) throw new Error('Không thể khôi phục lượt bốc thăm vòng đã lưu.');
+      continue;
+    }
+    if (event.rotation) {
+      if (waitingRotations(next).some((n) => n.nodeId === event.rotation)) rotate(next, event.rotation, event.rotationAttempt ?? 0, event.avoid);
+      else if (!edit || !edited) throw new Error('Không thể khôi phục lượt đảo cặp đã lưu.');
+      continue;
+    }
+    next.manualRotation = !!event.manualRotation;
+    next.manualRoundDraw = !!event.manualRoundDraw;
+    next.manualMedalDraw = !!event.manualMedalDraw;
+    for (; indexed < next.matches.length; indexed++) {
+      const m = next.matches[indexed];
+      fixtures.set(fixture(next, m), m);
+    }
+    const old = source.matches[event.id - 1];
+    const matchObj = fixtures.get(fixture(source, old));
+    const target = edit?.id === old.id;
+    if (!matchObj || matchObj.winner !== null) {
+      if (!edit || target || !edited) throw new Error('Không thể khôi phục đúng cặp đấu đã lưu.');
+      removed++;
+      continue;
+    }
+    if (event.simulated) random(next);
+    result(next, matchObj.id, target ? edit.winner : old.winner, target ? edit.score : old.score, event.simulated);
+    if (target) edited = true;
+  }
+  next.manualRotation = !!source.manualRotation;
+  next.manualRoundDraw = !!source.manualRoundDraw;
+  next.manualMedalDraw = !!source.manualMedalDraw;
+  let liveRemoved = 0;
+  for (const old of source.matches.filter((m) => m.live)) {
+    const matchObj = next.matches.find((m) => fixture(next, m) === fixture(source, old));
+    if (matchObj && matchObj.winner === null && matchObj.court === old.court && matchObj.start === old.start) {
+      try {
+        start(next, matchObj.id);
+        continue;
+      } catch (error) {
+        if (!edit) throw error;
+      }
+    }
+    liveRemoved++;
+  }
+  verify(next);
+  return { next, removed, liveRemoved, edited };
+}
+
+export function prepareResult(source, id, winner, scoreStr, testMode, undo) {
+  const matchObj = source.matches[id - 1];
+  ok(matchObj && [0, 1].includes(winner), 'Trận hoặc đội thắng không hợp lệ.');
+  if (matchObj.winner !== null) return rebuildResult(source, id, winner, scoreStr, testMode, undo);
+  const next = cp(source);
+  result(next, id, winner, scoreStr);
+  verify(next);
+  return { next, removed: 0, liveRemoved: 0 };
+}
+
+export function rebuildResult(source, id, winner, scoreStr, testMode, undo) {
+  const matchObj = source.matches[id - 1];
+  ok(matchObj && matchObj.winner !== null && [0, 1].includes(winner), 'Không tìm thấy kết quả cần sửa.');
+  if (matchObj.winner === winner) {
+    const next = cp(source);
+    next.matches[id - 1].score = scoreStr;
+    return { next, removed: 0, liveRemoved: 0 };
+  }
+  const completed = source.matches.filter((m) => m.winner !== null);
+  let log = source.resultLog;
+  const results = log?.filter((e) => e.id);
+  if (
+    !results ||
+    results.length !== completed.length ||
+    new Set(results.map((e) => e.id)).size !== completed.length ||
+    results.some((e) => !completed.includes(source.matches[e.id - 1]))
+  ) {
+    log = null;
+    const prior = undo?.matches[id - 1];
+    if (
+      prior &&
+      prior.winner === null &&
+      JSON.stringify(undo.c) === JSON.stringify(source.c) &&
+      fixture(undo, prior) === fixture(source, matchObj) &&
+      undo.matches.filter((m) => m.winner !== null).length === completed.length - 1 &&
+      completed.every(
+        (m) =>
+          m.id === id ||
+          (undo.matches[m.id - 1]?.winner === m.winner &&
+            undo.matches[m.id - 1].score === m.score &&
+            fixture(undo, undo.matches[m.id - 1]) === fixture(source, m))
+      )
+    ) {
+      const next = cp(undo);
+      result(next, id, winner, scoreStr);
+      verify(next);
+      return { next, removed: 0, liveRemoved: 0 };
+    }
+    const orders = [completed, [...completed].sort((a, b) => a.start - b.start || a.court - b.court)];
+    for (const order of orders) {
+      for (const simulated of [testMode, !testMode]) {
+        const candidate = order.map((m) => ({ id: m.id, simulated }));
+        try {
+          const { next } = replayResults(source, candidate);
+          if (
+            next.seed === source.seed &&
+            next.matches.length === source.matches.length &&
+            next.matches.every((m, i) => fixture(next, m) === fixture(source, source.matches[i]) && m.winner === source.matches[i].winner && m.score === source.matches[i].score)
+          ) {
+            log = candidate;
+            break;
+          }
+        } catch {}
+      }
+      if (log?.length === completed.length) break;
+    }
+    ok(log?.length === completed.length, 'Bản lưu cũ thiếu thứ tự xác nhận kết quả để sửa an toàn. Hãy dùng Hoàn tác thao tác cuối nếu đây là kết quả vừa nhập.');
+  }
+  const change = replayResults(source, log, { id, winner, score: scoreStr });
+  ok(change.edited, 'Không tìm thấy kết quả trong lịch sử xác nhận.');
+  return change;
+}
+
+export function roundLedger(s, index) {
+  const rows = s.players.map((p) => ({ playerId: p.playerId, points: 0, lossStreak: 0, matches: [] }));
+  for (const m of s.matches.filter((m) => m.roundId === index && m.winner !== null).sort((a, b) => a.start - b.start || a.id - b.id)) {
+    m.teams.forEach((id, side) => {
+      for (const i of team(s, id).players) {
+        const row = rows[i];
+        row.matches.push(m.id);
+        if (side === m.winner) {
+          row.points++;
+          row.lossStreak = 0;
+        } else {
+          row.lossStreak++;
+        }
+      }
+    });
+  }
+  return rows;
+}
+
+export function stats(s) {
+  return {
+    matches: s.matches.filter((m) => m.winner !== null).length,
+    max: Math.max(0, ...s.players.map((p) => p.totalMatches)),
+    minutes: Math.max(0, ...s.matches.map((m) => m.end)),
+    rotation: s.draws.filter((x) => x.kind === 'ROTATE').length,
+    spread: s.draws.length ? Math.max(...s.draws.map((x) => x.spread)) : 0,
+    partners: s.players.length ? sum(s.players.map((p) => new Set(p.partnerHistory).size)) / s.players.length : 0,
+  };
+}
+
+export function validateScore(raw, winner) {
+  if (!raw) return '';
+  const games = raw.split(/[,;\n]+/).map((game) => game.trim().match(/^(\d{1,3})\s*[-–—:]\s*(\d{1,3})$/));
+  ok(games.every(Boolean), 'Nhập mỗi ván theo dạng 21-17, cách nhau bằng dấu phẩy.');
+  const wins = [0, 0];
+  const scores = games.map(([, left, right]) => {
+    const a = Number(left);
+    const b = Number(right);
+    ok(a !== b, 'Tỷ số của một ván đã kết thúc không thể hòa.');
+    wins[Number(b > a)]++;
+    return `${a}-${b}`;
+  });
+  ok(wins[winner] > wins[1 - winner], 'Tỷ số và đội thắng đang chọn không khớp.');
+  return scores.join(', ');
+}

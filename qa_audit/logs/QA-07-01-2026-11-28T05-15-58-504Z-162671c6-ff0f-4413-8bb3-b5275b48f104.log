@@ -1,0 +1,24 @@
+{
+  "id": "QA-07-01",
+  "at": "2026-11-28T05:15:58.504Z",
+  "source": "ca98bbdf9e17-f4365fe86ab2",
+  "commit": "ca98bbdf9e17c149c51d26c65e89b7afd46c3b29",
+  "hashes": {
+    "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38"
+  },
+  "environment": "Node v22.22.3 · Engine VM và Worker Request/Response với R2 ghi trong bộ nhớ",
+  "input": "Danh sách hỗn hợp hợp lệ",
+  "name": "Ghép đôi nam nữ",
+  "expected": "Mỗi cặp có một nam và một nữ, đủ người",
+  "dependencies": [
+    "Engine.draw"
+  ],
+  "sessionId": "QA-2026-11-28T04:03:46.048Z",
+  "attempt": 2,
+  "evidence": [
+    "logs/QA-07-01-2026-11-28T05-15-58-504Z-162671c6-ff0f-4413-8bb3-b5275b48f104.log"
+  ],
+  "bug": null,
+  "actual": "16 cặp hỗn hợp hợp lệ, mỗi VĐV xuất hiện đúng một lần.",
+  "status": "PASS"
+}

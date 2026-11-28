@@ -1,0 +1,19 @@
+{
+  "id": "QA-25-01",
+  "at": "2026-11-28T03:37:01.022Z",
+  "source": "ca98bbdf9e17-2bbd7a1c9eb8",
+  "commit": "ca98bbdf9e17c149c51d26c65e89b7afd46c3b29",
+  "hashes": {
+    "worker.mjs": "f47495895d7011c78b988d5a13ec2f1bdd86ab77b272582bfaa4cbe6618b05c4",
+    ".openai/hosting.json": "444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a",
+    "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "8031000c361421aaf7326e16631394968c8f9d6f6cbe28a8adfc938c32caf127"
+  },
+  "environment": "Node v22.22.3 · Engine VM và Worker Request/Response với R2 ghi trong bộ nhớ",
+  "input": "Giải mặc định, public viewer và bucket giả lập",
+  "evidence": [
+    "evidence/QA-25-01-2026-11-28T03-37-01-022Z.log"
+  ],
+  "bug": null,
+  "actual": "Engine hoàn tất 52 trận. Worker phục vụ HTML viewer và API đọc trả 200.",
+  "status": "PASS"
+}

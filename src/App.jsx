@@ -1,0 +1,324 @@
+import React, { useEffect, useState } from 'react';
+import { useTournamentStore } from './hooks/useTournamentStore.js';
+import { getMe, logout } from './services/authService.js';
+import { LoginPage } from './components/auth/LoginPage.jsx';
+import { Header } from './components/layout/Header.jsx';
+import { Navigation } from './components/layout/Navigation.jsx';
+import { StatusBanner } from './components/layout/StatusBanner.jsx';
+import { OperationsPage } from './components/pages/OperationsPage.jsx';
+import { OverviewPage } from './components/pages/OverviewPage.jsx';
+import { GraphPage } from './components/pages/GraphPage.jsx';
+import { CourtsPage } from './components/pages/CourtsPage.jsx';
+import { SetupPage } from './components/pages/SetupPage.jsx';
+import { DemoSetupPage, LabPage } from './components/pages/LabPage.jsx';
+import { ExportPage } from './components/pages/ExportPage.jsx';
+import { ResultEditorModal } from './components/modals/ResultEditorModal.jsx';
+import { NodeDetailModal } from './components/modals/NodeDetailModal.jsx';
+import { DrawLotteryModal } from './components/modals/DrawLotteryModal.jsx';
+import { RoundRosterModal } from './components/modals/RoundRosterModal.jsx';
+import { LiveViewer } from './components/viewer/LiveViewer.jsx';
+
+export default function App() {
+  const isViewer =
+    document.documentElement.hasAttribute('data-live-viewer') ||
+    window.location.pathname === '/viewer';
+
+  if (isViewer) {
+    return <LiveViewer />;
+  }
+
+  return <ProtectedBtcApp />;
+}
+
+function ProtectedBtcApp() {
+  const [authChecked, setAuthChecked] = useState(false);
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    getMe()
+      .then((u) => {
+        if (!active) return;
+        setUser(u);
+        setAuthChecked(true);
+      })
+      .catch(() => {
+        if (!active) return;
+        setUser(null);
+        setAuthChecked(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleLogout = async () => {
+    await logout();
+    setUser(null);
+  };
+
+  if (!authChecked) {
+    return (
+      <div className="login-shell">
+        <div className="login-card" style={{ textAlign: 'center', padding: 36 }}>
+          <p style={{ margin: 0, fontWeight: 600 }}>Đang kiểm tra phiên đăng nhập BTC…</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <LoginPage onSuccess={(u) => setUser(u)} />;
+  }
+
+  return <OrganizerConsole user={user} onLogout={handleLogout} />;
+}
+
+function OrganizerConsole({ user, onLogout }) {
+  const localPublisher = document.documentElement.hasAttribute('data-local-publisher');
+  const qaLocal = document.documentElement.hasAttribute('data-qa-local');
+  const store = useTournamentStore({ localPublisher, qaLocal });
+  const x = store.currentState;
+
+  const openResultEditor = (matchId, selectedWinner) => {
+    store.setResultModal({ matchId, selectedWinner, openedState: x });
+  };
+
+  const openNodeDetail = (nodeId, branch) => {
+    store.setNodeDetailModal({ nodeId, branch });
+  };
+
+  const openLottery = (drawId) => {
+    if (!x) return;
+    store.setLotteryDraws(x.draws.filter((d) => d.drawId === drawId));
+  };
+
+  return (
+    <>
+      <Header
+        isViewer={false}
+        user={user}
+        onLogout={onLogout}
+        page={store.page}
+        mode={store.mode}
+        state={x}
+        hasTest={!!store.currentBucket.test}
+        onDemo={store.startDemoSetup}
+        onRoundRoster={(idx) => store.setRoundRosterIndex(idx)}
+        onOpenRotate={(nodeId) => {
+          store.setRotationDraft(null);
+          openNodeDetail(nodeId);
+        }}
+        onOpenLottery={openLottery}
+        onSimStep={store.runSimStep}
+        onSwitchReal={store.switchToReal}
+        onResumeTest={store.resumeTest}
+      />
+
+      <Navigation
+        eventId={store.eventId}
+        page={store.page}
+        onSelectEvent={store.selectEvent}
+        onSelectPage={store.setPage}
+      />
+
+      <StatusBanner
+        isViewer={false}
+        eventId={store.eventId}
+        mode={store.mode}
+        page={store.page}
+        qaLocal={qaLocal}
+        notice={store.notice}
+        liveStatusText={store.liveMessage}
+      />
+
+      <main className="app-main">
+        <div id="main" className="workspace">
+          {store.page === 'overview' && (
+            <OverviewPage
+              state={x}
+              cfg={store.cfg}
+              overviewPlayer={store.overviewPlayer}
+              onChangePlayer={store.setOverviewPlayer}
+              onGoSetup={() => store.setPage('setup')}
+              onOpenRound={(roundIdx) => {
+                store.setPage('graph');
+                store.setViewRound(roundIdx);
+                store.setPickedPlayer(store.overviewPlayer);
+                store.setViewMode(store.overviewPlayer === null ? 'detail' : 'player');
+              }}
+              onOpenDetail={openNodeDetail}
+              onResolveRule={store.resolveRule}
+              onRoundRoster={(idx) => store.setRoundRosterIndex(idx)}
+              onOpenRotate={(nodeId) => {
+                store.setRotationDraft(null);
+                openNodeDetail(nodeId);
+              }}
+            />
+          )}
+
+          {store.page === 'demo-setup' && (
+            <DemoSetupPage
+              demoDraft={store.demoDraft}
+              onUpdateCell={store.updateDemoRosterCell}
+              onConfirmDraw={() => store.createTestTournament(true)}
+            />
+          )}
+
+          {store.page === 'setup' && (
+            <SetupPage
+              cfg={store.cfg}
+              roster={store.roster}
+              approved={store.approved}
+              courtInput={store.courtInput}
+              courtStatus={store.courtStatus}
+              planPreview={store.planPreview}
+              onUpdateConfig={store.updateConfigField}
+              onUpdateCourts={store.updateCourtsSettings}
+              onUpdateRoster={store.updateRosterCell}
+              onFillSample={store.fillSampleRoster}
+              onToggleApproved={store.toggleApproved}
+              onPreviewPlan={store.computePlanPreview}
+              onGoOverview={() => store.setPage('overview')}
+              onCreateReal={store.createRealTournament}
+            />
+          )}
+
+          {store.page === 'lab' && (
+            <LabPage
+              dis={store.dis}
+              policy={store.policy}
+              report={store.report}
+              mode={store.mode}
+              state={x}
+              onChangeDis={store.setDis}
+              onChangePolicy={store.setPolicy}
+              onCreateTest={() => store.createTestTournament(false)}
+              onSimStep={store.runSimStep}
+              onRunBatch={store.runBatch}
+              onStopBatch={store.stopBatch}
+            />
+          )}
+
+          {store.page === 'export' && (
+            <ExportPage
+              state={x}
+              qaLocal={qaLocal}
+              localPublisher={localPublisher}
+              liveMessage={store.liveMessage}
+              onExportJson={store.exportJson}
+              onExportCsv={store.exportCsv}
+              onUndo={store.undoLast}
+              onImportJson={store.importJsonFile}
+              onConnectLiveKey={store.connectLiveKeyFile}
+            />
+          )}
+
+          {store.page === 'graph' &&
+            (x ? (
+              <GraphPage
+                state={x}
+                viewRound={store.viewRound}
+                viewMode={store.viewMode}
+                pickedPlayer={store.pickedPlayer}
+                collapsed={store.collapsed}
+                zoom={store.zoom}
+                theme={store.theme}
+                onSelectRound={store.setViewRound}
+                onSelectViewMode={(vm) => {
+                  store.setViewMode(vm);
+                  if (vm !== 'player') store.setPickedPlayer(null);
+                }}
+                onSelectPlayer={(pid) => {
+                  store.setPickedPlayer(pid);
+                  store.setViewMode('player');
+                }}
+                onZoomChange={store.setZoom}
+                onToggleTheme={store.toggleTheme}
+                onToggleFold={store.toggleFold}
+                onUndo={store.undoLast}
+                onGoOverview={() => store.setPage('overview')}
+                onOpenDetail={openNodeDetail}
+                onOpenLottery={openLottery}
+                onWin={openResultEditor}
+                onEdit={(id) => openResultEditor(id)}
+                onResolveRule={store.resolveRule}
+                onOpenRotate={(nodeId) => {
+                  store.setRotationDraft(null);
+                  openNodeDetail(nodeId);
+                }}
+              />
+            ) : (
+              <OperationsPage state={null} onGoSetup={() => store.setPage('setup')} />
+            ))}
+
+          {store.page === 'courts' && (
+            <CourtsPage
+              state={x}
+              onGoSetup={() => store.setPage('setup')}
+              onStart={store.startMatch}
+              onWin={openResultEditor}
+              onEdit={(id) => openResultEditor(id)}
+              onResolveRule={store.resolveRule}
+              onRoundRoster={(idx) => store.setRoundRosterIndex(idx)}
+              onOpenRotate={(nodeId) => {
+                store.setRotationDraft(null);
+                openNodeDetail(nodeId);
+              }}
+            />
+          )}
+
+          {store.page === 'run' && (
+            <OperationsPage
+              state={x}
+              onGoSetup={() => store.setPage('setup')}
+              onGoCourts={() => store.setPage('courts')}
+              onStart={store.startMatch}
+              onWin={openResultEditor}
+              onEdit={(id) => openResultEditor(id)}
+              onResolveRule={store.resolveRule}
+              onRoundRoster={(idx) => store.setRoundRosterIndex(idx)}
+              onOpenRotate={(nodeId) => {
+                store.setRotationDraft(null);
+                openNodeDetail(nodeId);
+              }}
+            />
+          )}
+        </div>
+      </main>
+
+      <ResultEditorModal
+        state={x}
+        modal={store.resultModal}
+        onClose={() => store.setResultModal(null)}
+        onSubmit={store.submitResult}
+      />
+
+      <NodeDetailModal
+        state={x}
+        cfg={store.cfg}
+        modal={store.nodeDetailModal}
+        rotationDraft={store.rotationDraft}
+        onClose={() => store.setNodeDetailModal(null)}
+        onPreviewRotate={store.previewRotation}
+        onConfirmRotate={store.confirmRotation}
+        onOpenLottery={openLottery}
+        onWin={openResultEditor}
+        onEdit={(id) => openResultEditor(id)}
+      />
+
+      <DrawLotteryModal
+        state={x}
+        draws={store.lotteryDraws}
+        onClose={() => store.setLotteryDraws(null)}
+      />
+
+      <RoundRosterModal
+        state={x}
+        roundIndex={store.roundRosterIndex}
+        onClose={() => store.setRoundRosterIndex(null)}
+        onConfirmDraw={store.confirmRoundDraw}
+      />
+    </>
+  );
+}

@@ -1,0 +1,25 @@
+{
+  "id": "QA-08-04",
+  "at": "2026-11-28T05:15:58.679Z",
+  "source": "ca98bbdf9e17-f4365fe86ab2",
+  "commit": "ca98bbdf9e17c149c51d26c65e89b7afd46c3b29",
+  "hashes": {
+    "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38"
+  },
+  "environment": "Node v22.22.3 · Engine VM và Worker Request/Response với R2 ghi trong bộ nhớ",
+  "input": "32 đội xoay cặp, seed mặc định",
+  "name": "Mô phỏng 32 đội",
+  "expected": "Vòng double-triangle xuống 16 đội, kết thúc giải và bất biến đạt",
+  "dependencies": [
+    "TournamentGraph",
+    "Engine"
+  ],
+  "sessionId": "QA-2026-11-28T04:03:46.048Z",
+  "attempt": 3,
+  "evidence": [
+    "logs/QA-08-04-2026-11-28T05-15-58-679Z-7e9c3699-c624-40cc-9209-6498e4b817ad.log"
+  ],
+  "bug": null,
+  "actual": "32 đội, 64 VĐV, vòng double-triangle xuống 16 đội. Giải DONE và qua kiểm tra bất biến.",
+  "status": "PASS"
+}

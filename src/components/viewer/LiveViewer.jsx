@@ -1,0 +1,240 @@
+import React, { useState } from 'react';
+import { Maximize2, Minimize2, Radio, Search, Trophy, Users } from 'lucide-react';
+import { DEFAULT_CONFIG, EVENT_NAMES } from '../../engine/constants.js';
+import { TournamentGraph, team } from '../../engine/tournamentEngine.js';
+import { useLiveViewer } from '../../hooks/useLiveViewer.js';
+import { matchGroup, roundName } from '../../utils/formatters.js';
+import { WholeBracket } from '../bracket/WholeBracket.jsx';
+import { Podium } from '../common/Podium.jsx';
+import { Header } from '../layout/Header.jsx';
+import { StatusBanner } from '../layout/StatusBanner.jsx';
+import { NodeDetailModal } from '../modals/NodeDetailModal.jsx';
+
+export function LiveViewer() {
+  const viewer = useLiveViewer(true);
+  const [fullBracket, setFullBracket] = useState(false);
+
+  const state = viewer.currentState;
+  const liveMatches = state ? state.matches.filter((m) => m.live && m.winner === null) : [];
+  const waitingMatches = state ? state.matches.filter((m) => !m.live && m.winner === null) : [];
+  const doneMatches = state ? state.matches.filter((m) => m.winner !== null) : [];
+
+  const teamPlayersText = (tid) => {
+    if (!state) return '';
+    return team(state, tid)
+      .players.map((pid) => state.players[pid]?.name)
+      .join(', ');
+  };
+
+  const rounds = state?.plan?.rounds ?? [];
+  const selection = state?.players?.[viewer.overviewPlayer] ?? null;
+
+  return (
+    <>
+      <Header isViewer />
+      <StatusBanner isViewer liveStatusText={viewer.statusText} />
+
+      <main className="app-main viewer-main">
+        <div id="main" className="workspace viewer-workspace">
+          {/* Top Event Switcher & Summary */}
+          <div className="viewer-topbar">
+            <div className="viewer-events" role="group" aria-label="Nội dung thi đấu">
+              {Object.entries(EVENT_NAMES).map(([id, name]) => {
+                const evState = viewer.liveEvents[id];
+                const evLiveCount = evState ? evState.matches.filter((m) => m.live && m.winner === null).length : 0;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`viewer-event-btn ${id === viewer.liveEvent ? 'is-active' : ''}`}
+                    aria-pressed={id === viewer.liveEvent}
+                    onClick={() => viewer.selectLiveEvent(id)}
+                  >
+                    <span>{name}</span>
+                    {evLiveCount > 0 && <span className="viewer-live-count">{evLiveCount} đang đấu</span>}
+                  </button>
+                );
+              })}
+            </div>
+
+            {state && (
+              <div className="stats-strip" style={{ margin: 0 }}>
+                <span className="stat-chip">
+                  <Radio size={14} /> {liveMatches.length} đang diễn ra
+                </span>
+                <span className="stat-chip">
+                  <Users size={14} /> {doneMatches.length}/{state.matches.length} trận đã xong
+                </span>
+              </div>
+            )}
+          </div>
+
+          {!state ? (
+            <div className="viewer-empty">
+              <h2>Đang chờ ban tổ chức</h2>
+              <p>Chưa có lịch thi đấu và kết quả được công bố cho nội dung {EVENT_NAMES[viewer.liveEvent]}.</p>
+            </div>
+          ) : (
+            <>
+              {/* Live Matches Hero Section */}
+              <section className="viewer-section" aria-labelledby="viewer-live-heading">
+                <div className="viewer-section-head">
+                  <h2 id="viewer-live-heading">
+                    <Radio size={20} style={{ color: '#d97706', verticalAlign: 'text-bottom' }} /> Trận đang diễn ra
+                  </h2>
+                  {waitingMatches.length > 0 && (
+                    <small>{waitingMatches.length} trận tiếp theo đang chờ lên sân</small>
+                  )}
+                </div>
+
+                {liveMatches.length > 0 ? (
+                  <div className="viewer-live-grid">
+                    {liveMatches.map((m) => (
+                      <article key={m.id} className="viewer-live-card">
+                        <header className="viewer-live-card-head">
+                          <span className="viewer-live-pill">
+                            <span className="pulse-dot" /> ĐANG DIỄN RA
+                          </span>
+                          <span className="viewer-court-pill">Sân {m.court}</span>
+                        </header>
+                        <div className="viewer-live-meta">
+                          <strong>Trận {m.id}</strong> · {matchGroup(state, m)} · Phút {m.start}–{m.end}
+                        </div>
+                        <div className="viewer-live-teams">
+                          <div className="viewer-team-row">
+                            <span className="viewer-team-tag">Team 1</span>
+                            <span className="viewer-team-names">{teamPlayersText(m.teams[0])}</span>
+                          </div>
+                          <div className="viewer-team-vs">VS</div>
+                          <div className="viewer-team-row">
+                            <span className="viewer-team-tag">Team 2</span>
+                            <span className="viewer-team-names">{teamPlayersText(m.teams[1])}</span>
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="viewer-idle-box">
+                    Hiện chưa có trận nào đang diễn ra trên sân.
+                    {waitingMatches.length > 0 && ` Có ${waitingMatches.length} trận đang chờ bắt đầu.`}
+                  </div>
+                )}
+              </section>
+
+              {/* Bracket Section */}
+              <section className="viewer-section" aria-labelledby="viewer-bracket-heading">
+                <div className="viewer-section-head">
+                  <div>
+                    <h2 id="viewer-bracket-heading">Sơ đồ nhánh thi đấu</h2>
+                    <p style={{ margin: 0 }}>
+                      {rounds[0]?.n ?? 0} đội xuất phát · {rounds.length} vòng · Bấm vào từng nhánh để xem chi tiết
+                    </p>
+                  </div>
+
+                  <div className="viewer-controls">
+                    <label className="viewer-search-label">
+                      <Search size={15} />
+                      <select
+                        id="overview-player"
+                        aria-label="Tìm hành trình VĐV"
+                        value={viewer.overviewPlayer ?? ''}
+                        onChange={(e) => viewer.setOverviewPlayer(e.target.value === '' ? null : Number(e.target.value))}
+                      >
+                        <option value="">Tìm VĐV theo dõi…</option>
+                        {state.players.map((pl) => (
+                          <option key={pl.playerId} value={pl.playerId}>
+                            {pl.name} · #{pl.playerId + 1}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <button type="button" onClick={() => setFullBracket((v) => !v)}>
+                      {fullBracket ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+                      {fullBracket ? 'Thu gọn' : 'Toàn màn hình'}
+                    </button>
+                  </div>
+                </div>
+
+                {selection && (
+                  <div className="callout callout-info" style={{ marginBottom: 12 }}>
+                    Đang tô sáng hành trình của VĐV: <strong>{selection.name}</strong>
+                  </div>
+                )}
+
+                <div className={fullBracket ? 'viewer-fullscreen-bracket' : ''}>
+                  {fullBracket && (
+                    <div className="viewer-fullscreen-bar">
+                      <strong>Sơ đồ nhánh thi đấu · {EVENT_NAMES[viewer.liveEvent]}</strong>
+                      <button type="button" className="btn-mint btn-sm" onClick={() => setFullBracket(false)}>
+                        <Minimize2 size={14} /> Đóng toàn màn hình
+                      </button>
+                    </div>
+                  )}
+                  <WholeBracket
+                    rounds={rounds}
+                    state={state}
+                    player={selection?.playerId ?? null}
+                    isViewer
+                    onOpenDetail={(nodeId, branch) => viewer.setNodeDetailModal({ nodeId, branch })}
+                  />
+                </div>
+              </section>
+
+              {/* Podium */}
+              {Object.keys(state.podium || {}).length > 0 && (
+                <section className="viewer-section" aria-labelledby="viewer-podium-heading">
+                  <h2 id="viewer-podium-heading">
+                    <Trophy size={20} style={{ color: '#d97706', verticalAlign: 'text-bottom' }} /> Xếp hạng chung cuộc
+                  </h2>
+                  <Podium state={state} />
+                </section>
+              )}
+
+              {/* Upcoming & Recent Matches Compact Details */}
+              <details className="panel-details">
+                <summary>
+                  Chi tiết theo vòng ({rounds.length} vòng)
+                </summary>
+                <div className="overview-flow" style={{ marginTop: 12 }}>
+                  {rounds.map((plan, i) => {
+                    const index = i + 1;
+                    const round = state.rounds?.[i];
+                    const nodes = round?.nodes ?? TournamentGraph.nodes(plan, index);
+                    const matches = round ? nodes.flatMap((n) => n.matchIds.map((id) => state.matches[id - 1])) : [];
+                    const completed = matches.filter((m) => m.winner !== null).length;
+                    return (
+                      <div key={index} className="overview-stage">
+                        <div className="overview-stage-head">
+                          <div>
+                            <h3>{roundName(plan, index)}</h3>
+                            <p>
+                              {plan.n} đội · {completed}/{plan.matches} trận
+                            </p>
+                          </div>
+                          <span className="overview-state" data-state={round?.done ? 'done' : round ? 'active' : 'planned'}>
+                            {round?.done ? 'Hoàn tất' : round ? 'Đang diễn ra' : 'Dự kiến'}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </details>
+            </>
+          )}
+        </div>
+      </main>
+
+      {state && (
+        <NodeDetailModal
+          state={state}
+          cfg={DEFAULT_CONFIG}
+          modal={viewer.nodeDetailModal}
+          isViewer
+          onClose={() => viewer.setNodeDetailModal(null)}
+        />
+      )}
+    </>
+  );
+}

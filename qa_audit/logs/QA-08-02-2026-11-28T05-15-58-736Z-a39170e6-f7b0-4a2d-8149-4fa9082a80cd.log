@@ -1,0 +1,25 @@
+{
+  "id": "QA-08-02",
+  "at": "2026-11-28T05:15:58.736Z",
+  "source": "ca98bbdf9e17-f4365fe86ab2",
+  "commit": "ca98bbdf9e17c149c51d26c65e89b7afd46c3b29",
+  "hashes": {
+    "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38"
+  },
+  "environment": "Node v22.22.3 · Engine VM và Worker Request/Response với R2 ghi trong bộ nhớ",
+  "input": "5 đội, bật legacy32, chưa phê duyệt rồi phê duyệt",
+  "name": "Sơ loại và suất miễn ở thể thức cũ",
+  "expected": "Chặn trước phê duyệt và tạo lịch sau phê duyệt",
+  "dependencies": [
+    "TournamentGraph.plan",
+    "create"
+  ],
+  "sessionId": "QA-2026-11-28T04:03:46.048Z",
+  "attempt": 2,
+  "evidence": [
+    "logs/QA-08-02-2026-11-28T05-15-58-736Z-a39170e6-f7b0-4a2d-8149-4fa9082a80cd.log"
+  ],
+  "bug": null,
+  "actual": "Thể thức cũ chặn khi chưa duyệt và mở đúng một trận sơ loại sau khi duyệt.",
+  "status": "PASS"
+}

@@ -1,0 +1,22 @@
+{
+  "status": "READY",
+  "mode": "qa-local",
+  "pid": 25492,
+  "port": 6774,
+  "origin": "http://127.0.0.1:6774",
+  "btc": "http://127.0.0.1:6774/",
+  "viewer": "http://127.0.0.1:6774/viewer",
+  "hashes": {
+    "main.py": "4d08fb0c166f9a484a074e0a64a33a817ab7704c62bc80f921dbf21121cce6cd",
+    "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38"
+  },
+  "python": {
+    "executable": "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+    "version": "3.13.5",
+    "sqlite": "3.49.1"
+  },
+  "database": "C:\\Users\\Admin\\Downloads\\Bang-giai-cau-long-truc-tiep\\qa_audit\\runtime\\server-vTFoNw\\vq-qa-6774.sqlite3",
+  "log": "C:\\Users\\Admin\\Downloads\\Bang-giai-cau-long-truc-tiep\\qa_audit\\runtime\\server-vTFoNw\\server.log",
+  "startedAt": "2026-11-28T05:15:58.086Z",
+  "reused": true
+}

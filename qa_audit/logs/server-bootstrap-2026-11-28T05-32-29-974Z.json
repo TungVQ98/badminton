@@ -1,0 +1,22 @@
+{
+  "status": "READY",
+  "mode": "qa-local",
+  "pid": 19648,
+  "port": 4961,
+  "origin": "http://127.0.0.1:4961",
+  "btc": "http://127.0.0.1:4961/",
+  "viewer": "http://127.0.0.1:4961/viewer",
+  "hashes": {
+    "main.py": "4d08fb0c166f9a484a074e0a64a33a817ab7704c62bc80f921dbf21121cce6cd",
+    "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "f0da7cebb0e1c93f200ba426ff6d8d7704fd5c9051840aab758f4995c264d631"
+  },
+  "python": {
+    "executable": "C:\\Program Files\\Maxon Cinema 4D 2025\\resource\\modules\\python\\libs\\win64\\python.exe",
+    "version": "3.11.4",
+    "sqlite": "3.42.0"
+  },
+  "database": "C:\\Users\\Admin\\Downloads\\Bang-giai-cau-long-truc-tiep\\qa_audit\\runtime\\server-2ppFrs\\vq-qa-4961.sqlite3",
+  "log": "C:\\Users\\Admin\\Downloads\\Bang-giai-cau-long-truc-tiep\\qa_audit\\runtime\\server-2ppFrs\\server.log",
+  "startedAt": "2026-11-28T05:32:29.521Z",
+  "reused": false
+}

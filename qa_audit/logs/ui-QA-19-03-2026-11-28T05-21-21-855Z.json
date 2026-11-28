@@ -1,0 +1,27 @@
+{
+  "id": "QA-19-03",
+  "at": "2026-11-28T05:21:21.855Z",
+  "status": "FAIL",
+  "source": "ca98bbdf9e17-f4365fe86ab2",
+  "commit": "ca98bbdf9e17c149c51d26c65e89b7afd46c3b29",
+  "attempt": 1,
+  "hashes": {
+    "main.py": "4d08fb0c166f9a484a074e0a64a33a817ab7704c62bc80f921dbf21121cce6cd",
+    "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38"
+  },
+  "input": "Trận 1 từ 17-21, Đội 01 thắng, sang 21-19, Đội 04 thắng",
+  "actual": "Sau khi BTC lưu 21-19, thẻ chung kết của Viewer đã hiện Đội 04 (QA Diem 3 + QA Diem 6). Cùng lúc, popup đang mở vẫn hiện 17-21 và Đội 01 THẮNG. Đóng rồi mở lại popup mới hiện 21-19 và Đội 04 THẮNG.",
+  "expected": "Popup đang mở cập nhật tỷ số và nhãn thắng/thua sau khi sơ đồ nhận kết quả mới",
+  "name": "Tự cập nhật popup chi tiết trận đang mở",
+  "dependencies": [
+    "refreshLive",
+    "renderLive",
+    "BracketRenderer.showReferenceDetail"
+  ],
+  "environment": "Chromium tích hợp; main.py qa-local, cổng 6774; 8 VĐV mẫu",
+  "sessionId": "QA-2026-11-28T04:03:46.048Z",
+  "evidence": [
+    "logs/ui-QA-19-03-2026-11-28T05-21-21-855Z.json"
+  ],
+  "bug": "BUG-0005"
+}

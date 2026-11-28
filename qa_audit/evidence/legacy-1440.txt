@@ -1,0 +1,5 @@
+Trích bằng chứng lịch sử
+dist/1440.txt SHA-256 ccd6949b3f84f0bf3889590a61ee762b2abed4f1ffd36b83efcc5898bb22f00a
+dist/live-test.html SHA-256 416abd9edeedfe580280c5e887abce5121a3ecaafff019a846b3c15f86f24460
+<body data-viewer-test="PASS">
+Tệp gốc trong dist/. Chưa xác định được commit và thời điểm chạy.

@@ -1,0 +1,457 @@
+{
+  "id": "full-e2e-verify-1795848139417",
+  "phase": "FULL E2E QA · NOT READY · Chặn ở lịch dùng chung",
+  "updatedAt": "2026-11-28T06:43:09.635Z",
+  "lastCompletedTestCase": "QA-13-04",
+  "blockers": [
+    "BUG-0007 P1: lịch dùng chung trùng sân và VĐV; BUG-0005/BUG-0006 còn chờ nghiệm thu độc lập và các phạm vi chưa phủ."
+  ],
+  "startedAt": "2026-11-28T06:42:19.419Z",
+  "environment": "logs/environment-2026-11-28T05-17-28-212Z.json",
+  "server": {
+    "status": "READY",
+    "mode": "qa-local",
+    "pid": 36812,
+    "port": 9928,
+    "origin": "http://127.0.0.1:9928",
+    "btc": "http://127.0.0.1:9928/",
+    "viewer": "http://127.0.0.1:9928/viewer",
+    "hashes": {
+      "main.py": "4d08fb0c166f9a484a074e0a64a33a817ab7704c62bc80f921dbf21121cce6cd",
+      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "e55b4864401f987dd84579bb67675ed3cb5cec8c53c157df37e863ad0f2389a5"
+    },
+    "python": {
+      "executable": "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "version": "3.13.5",
+      "sqlite": "3.49.1"
+    },
+    "database": "C:\\Users\\Admin\\Downloads\\Bang-giai-cau-long-truc-tiep\\qa_audit\\runtime\\server-5v89Jx\\vq-qa-9928.sqlite3",
+    "log": "C:\\Users\\Admin\\Downloads\\Bang-giai-cau-long-truc-tiep\\qa_audit\\runtime\\server-5v89Jx\\server.log",
+    "startedAt": "2026-11-28T06:40:46.746Z",
+    "reused": false
+  },
+  "browserEvidence": "logs/browser-bootstrap-2026-11-28T04-17-48-058Z.json",
+  "registrationEvidence": "logs/ui-registration-8-2026-11-28T05-14-48-732Z.json",
+  "resumeTestCase": "QA-13-04",
+  "fullE2E": {
+    "trace": "traces/full-e2e-acceptance.json",
+    "checkpoint": "QA-13-04",
+    "finals": [
+      {
+        "mode": "nam",
+        "teams": 16,
+        "total": 52,
+        "max": 12,
+        "phase": "DONE",
+        "evidence": [
+          "screenshots/full-e2e-full-1795847922106/final-nam.png",
+          "screenshots/full-e2e-interleaved-1795848046624/interleaved-final-nam.png",
+          "screenshots/full-e2e-verify-1795848139417/viewer-final-nam.png"
+        ]
+      },
+      {
+        "mode": "mixed",
+        "teams": 16,
+        "total": 52,
+        "max": 12,
+        "phase": "DONE",
+        "evidence": [
+          "screenshots/full-e2e-full-1795847922106/final-mixed.png",
+          "screenshots/full-e2e-interleaved-1795848046624/interleaved-final-mixed.png",
+          "screenshots/full-e2e-verify-1795848139417/viewer-final-mixed.png"
+        ]
+      },
+      {
+        "mode": "nữ",
+        "teams": 16,
+        "total": 52,
+        "max": 11,
+        "phase": "DONE",
+        "evidence": [
+          "screenshots/full-e2e-full-1795847922106/final-nữ.png",
+          "screenshots/full-e2e-interleaved-1795848046624/interleaved-final-nữ.png",
+          "screenshots/full-e2e-verify-1795848139417/viewer-final-nữ.png"
+        ]
+      }
+    ],
+    "outcome": "NOT READY"
+  },
+  "currentTestCase": null,
+  "nextTestCase": "QA-13-04",
+  "queue": [
+    "QA-13-04",
+    "QA-12-03",
+    "QA-05-01",
+    "QA-07-01",
+    "QA-07-03",
+    "QA-08-01",
+    "QA-10-01",
+    "QA-10-02",
+    "QA-11-01",
+    "QA-12-01",
+    "QA-13-01",
+    "QA-15-01",
+    "QA-16-01",
+    "QA-17-02",
+    "QA-19-02",
+    "QA-25-01",
+    "QA-08-03",
+    "QA-08-04",
+    "QA-09-04",
+    "QA-02-01",
+    "QA-03-01",
+    "QA-03-02",
+    "QA-05-02",
+    "QA-07-02",
+    "QA-08-02",
+    "QA-09-01",
+    "QA-09-02",
+    "QA-12-02",
+    "QA-13-02",
+    "QA-08-05",
+    "QA-04-03",
+    "QA-02-02",
+    "QA-04-02",
+    "QA-06-01",
+    "QA-06-02",
+    "QA-09-03",
+    "QA-13-03",
+    "QA-15-02",
+    "QA-16-02",
+    "QA-19-01",
+    "QA-20-01",
+    "QA-20-02",
+    "QA-21-02",
+    "QA-22-01",
+    "QA-23-02",
+    "QA-26-01",
+    "QA-27-01",
+    "QA-28-01",
+    "QA-01-01",
+    "QA-04-01"
+  ],
+  "counts": {
+    "PASS": 9,
+    "FAIL": 1,
+    "RETEST": 26,
+    "NOT TESTED": 21,
+    "BLOCKED": 2,
+    "VERIFIED": 0,
+    "IN PROGRESS": 0
+  },
+  "total": 59,
+  "sourceVersion": {
+    "id": "ca98bbdf9e17-619f2d868050",
+    "commit": "ca98bbdf9e17c149c51d26c65e89b7afd46c3b29",
+    "hashes": {
+      ".openai/hosting.json": "444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a",
+      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "e55b4864401f987dd84579bb67675ed3cb5cec8c53c157df37e863ad0f2389a5",
+      "main.py": "4d08fb0c166f9a484a074e0a64a33a817ab7704c62bc80f921dbf21121cce6cd",
+      "worker.mjs": "f51bba0da61306d81763ae5a6775db24e6e0ee2105d2fd67b55319ca0a915b41"
+    },
+    "gitStatus": "M .gitignore\n M worker.mjs\n?? AGENTS.md\n?? Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html\n?? main.py\n?? vq-qa-18765.sqlite3",
+    "diffSummary": ".gitignore |  2 --\n worker.mjs | 10 ++++++----\n 2 files changed, 6 insertions(+), 6 deletions(-)"
+  },
+  "remaining": [
+    {
+      "id": "QA-13-04",
+      "status": "FAIL",
+      "task": "Lịch dùng chung ba nội dung, VĐV đăng ký chéo",
+      "reason": null
+    },
+    {
+      "id": "QA-12-03",
+      "status": "RETEST",
+      "task": "Phục hồi và xác nhận đảo cặp của giải thật",
+      "reason": "Firefox đã xác nhận đủ WW/WL/LW/LL, bốc lại và xếp hai trận cho mỗi nhóm ở cả ba giải 16 đội; chưa tái kiểm đủ phạm vi 8/22/32 và phục hồi giải cũ bằng trình duyệt."
+    },
+    {
+      "id": "QA-05-01",
+      "status": "RETEST",
+      "task": "Nhập danh sách hợp lệ",
+      "reason": "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+    },
+    {
+      "id": "QA-07-01",
+      "status": "RETEST",
+      "task": "Ghép đôi nam nữ",
+      "reason": "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+    },
+    {
+      "id": "QA-07-03",
+      "status": "RETEST",
+      "task": "Bốc thăm vòng 2",
+      "reason": "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+    },
+    {
+      "id": "QA-08-01",
+      "status": "RETEST",
+      "task": "Mô phỏng giải chuẩn",
+      "reason": "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+    },
+    {
+      "id": "QA-10-01",
+      "status": "RETEST",
+      "task": "Ghi đội thắng và tỷ số",
+      "reason": "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+    },
+    {
+      "id": "QA-10-02",
+      "status": "RETEST",
+      "task": "Sửa tỷ số và đổi đội thắng",
+      "reason": "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+    },
+    {
+      "id": "QA-11-01",
+      "status": "NOT TESTED",
+      "task": "Cập nhật điểm và vòng",
+      "reason": null
+    },
+    {
+      "id": "QA-12-01",
+      "status": "RETEST",
+      "task": "Chờ đủ kết quả trước khi đảo",
+      "reason": "Log cũ ghi PASS. Cần xác nhận trên source hiện tại."
+    },
+    {
+      "id": "QA-13-01",
+      "status": "NOT TESTED",
+      "task": "Thiết lập số hiệu sân và xếp lịch",
+      "reason": null
+    },
+    {
+      "id": "QA-15-01",
+      "status": "NOT TESTED",
+      "task": "Khôi phục sau tải lại trang",
+      "reason": null
+    },
+    {
+      "id": "QA-16-01",
+      "status": "NOT TESTED",
+      "task": "Vòng khứ hồi JSON",
+      "reason": null
+    },
+    {
+      "id": "QA-17-02",
+      "status": "RETEST",
+      "task": "Nhận snapshot tại BTC",
+      "reason": "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+    },
+    {
+      "id": "QA-19-02",
+      "status": "RETEST",
+      "task": "Đồng bộ BTC đến viewer local",
+      "reason": "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+    },
+    {
+      "id": "QA-25-01",
+      "status": "RETEST",
+      "task": "Smoke Engine và API viewer",
+      "reason": "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+    },
+    {
+      "id": "QA-08-03",
+      "status": "RETEST",
+      "task": "Mô phỏng 22 đội",
+      "reason": "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+    },
+    {
+      "id": "QA-08-04",
+      "status": "RETEST",
+      "task": "Mô phỏng 32 đội",
+      "reason": "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+    },
+    {
+      "id": "QA-09-04",
+      "status": "RETEST",
+      "task": "Tên VĐV khi snapshot thiếu trình độ",
+      "reason": "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+    },
+    {
+      "id": "QA-02-01",
+      "status": "RETEST",
+      "task": "Bố cục và hướng dẫn bốc thăm",
+      "reason": "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+    },
+    {
+      "id": "QA-03-01",
+      "status": "RETEST",
+      "task": "Viewer desktop và di động",
+      "reason": "SHA-256: worker.mjs · SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+    },
+    {
+      "id": "QA-03-02",
+      "status": "RETEST",
+      "task": "Dialog bốc thăm desktop và di động",
+      "reason": "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+    },
+    {
+      "id": "QA-05-02",
+      "status": "RETEST",
+      "task": "Từ chối danh sách thiếu",
+      "reason": "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+    },
+    {
+      "id": "QA-07-02",
+      "status": "RETEST",
+      "task": "Quay lần lượt và hiện tất cả",
+      "reason": "Log cũ ghi PASS. Cần xác nhận trên source hiện tại."
+    },
+    {
+      "id": "QA-08-02",
+      "status": "RETEST",
+      "task": "Sơ loại và suất miễn ở thể thức cũ",
+      "reason": "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+    },
+    {
+      "id": "QA-09-01",
+      "status": "RETEST",
+      "task": "Sơ đồ 16 đội và chi tiết nhánh",
+      "reason": "Log cũ ghi PASS. Cần xác nhận trên source hiện tại."
+    },
+    {
+      "id": "QA-09-02",
+      "status": "RETEST",
+      "task": "Sơ đồ giải 5 đội",
+      "reason": "Log cũ ghi PASS. Cần xác nhận trên source hiện tại."
+    },
+    {
+      "id": "QA-12-02",
+      "status": "RETEST",
+      "task": "Đảo cặp thủ công",
+      "reason": "Log cũ ghi PASS. Cần xác nhận trên source hiện tại."
+    },
+    {
+      "id": "QA-13-02",
+      "status": "RETEST",
+      "task": "Bắt đầu trận",
+      "reason": "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+    },
+    {
+      "id": "QA-08-05",
+      "status": "RETEST",
+      "task": "Khởi tạo theo quy mô được hỗ trợ",
+      "reason": "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+    },
+    {
+      "id": "QA-04-03",
+      "status": "RETEST",
+      "task": "Chỉ một nút điều hướng được tô xanh",
+      "reason": "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+    },
+    {
+      "id": "QA-02-02",
+      "status": "NOT TESTED",
+      "task": "Điều khiển bằng bàn phím",
+      "reason": null
+    },
+    {
+      "id": "QA-04-02",
+      "status": "NOT TESTED",
+      "task": "Đi tới chi tiết vòng",
+      "reason": null
+    },
+    {
+      "id": "QA-06-01",
+      "status": "NOT TESTED",
+      "task": "Sửa tên và trình độ",
+      "reason": null
+    },
+    {
+      "id": "QA-06-02",
+      "status": "NOT TESTED",
+      "task": "Đổi nội dung và cỡ danh sách",
+      "reason": null
+    },
+    {
+      "id": "QA-09-03",
+      "status": "NOT TESTED",
+      "task": "Zoom, kéo, TV và in",
+      "reason": null
+    },
+    {
+      "id": "QA-13-03",
+      "status": "NOT TESTED",
+      "task": "Bốc thăm sân",
+      "reason": null
+    },
+    {
+      "id": "QA-15-02",
+      "status": "NOT TESTED",
+      "task": "Hoàn tác kết quả cuối",
+      "reason": null
+    },
+    {
+      "id": "QA-16-02",
+      "status": "NOT TESTED",
+      "task": "Xuất CSV trận",
+      "reason": null
+    },
+    {
+      "id": "QA-19-01",
+      "status": "NOT TESTED",
+      "task": "Viewer nhận và đổi nội dung",
+      "reason": null
+    },
+    {
+      "id": "QA-20-01",
+      "status": "NOT TESTED",
+      "task": "Mô phỏng hàng loạt",
+      "reason": null
+    },
+    {
+      "id": "QA-20-02",
+      "status": "NOT TESTED",
+      "task": "Render giải lớn",
+      "reason": null
+    },
+    {
+      "id": "QA-21-02",
+      "status": "NOT TESTED",
+      "task": "Viewer chỉ đọc",
+      "reason": null
+    },
+    {
+      "id": "QA-22-01",
+      "status": "NOT TESTED",
+      "task": "JSON nhập không hợp lệ",
+      "reason": null
+    },
+    {
+      "id": "QA-23-02",
+      "status": "NOT TESTED",
+      "task": "Phục hồi sau lỗi đọc",
+      "reason": null
+    },
+    {
+      "id": "QA-26-01",
+      "status": "NOT TESTED",
+      "task": "Dự toán thời gian thuê sân",
+      "reason": null
+    },
+    {
+      "id": "QA-27-01",
+      "status": "NOT TESTED",
+      "task": "Cô lập giải TEST và giải thật",
+      "reason": null
+    },
+    {
+      "id": "QA-28-01",
+      "status": "NOT TESTED",
+      "task": "Nhãn trường và trạng thái hỗ trợ đọc",
+      "reason": null
+    },
+    {
+      "id": "QA-01-01",
+      "status": "BLOCKED",
+      "task": "Chủ đề sáng/tối",
+      "reason": "Ứng dụng kết nối trình duyệt báo host không khả dụng. Yêu cầu truy cập Firefox hết thời gian."
+    },
+    {
+      "id": "QA-04-01",
+      "status": "BLOCKED",
+      "task": "Điều hướng các tab",
+      "reason": "Ứng dụng kết nối trình duyệt báo host không khả dụng. Yêu cầu truy cập Firefox hết thời gian."
+    }
+  ]
+}

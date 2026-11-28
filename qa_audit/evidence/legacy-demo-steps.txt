@@ -1,0 +1,5 @@
+Trích bằng chứng lịch sử
+dist/demo-steps.txt SHA-256 8f4792dc66a5c26299edd8f43ae3ea2b427be590aa0632f139fffad0e34383da
+dist/demo-two-steps.html SHA-256 ce8e143b2ffa431165ecb4b5a7f03bb77ca0eb6f7d4151dbb9dc84f70ccd20db
+<body data-test="PASS">
+Tệp gốc trong dist/. Chưa xác định được commit và thời điểm chạy.

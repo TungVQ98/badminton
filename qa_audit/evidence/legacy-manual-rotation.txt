@@ -1,0 +1,5 @@
+Trích bằng chứng lịch sử
+dist/manual-rotation.txt SHA-256 853ddcf8366264c525e0b471cb0e1a1bd0572eced32b0aa4043b8d837c870931
+dist/manual-rotation-test.html SHA-256 2f7b740f318b6a47b3d5b39f35f1f7a64f8ddd059536e5683d7e5c7527cda28e
+<body data-test="PASS">
+Tệp gốc trong dist/. Chưa xác định được commit và thời điểm chạy.

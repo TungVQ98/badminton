@@ -1,0 +1,5 @@
+Trích bằng chứng lịch sử
+dist/lottery-sequence.txt SHA-256 e40a4092f9922d9d586782949bae545bfed03be0feedb80bcd0df983d1a1bc45
+dist/lottery-sequence.html SHA-256 9feb9649bc3efbcc131a482df2dd6ab326ad5469f064378923bf78593dc0f94e
+<body data-result="PASS">
+Tệp gốc trong dist/. Chưa xác định được commit và thời điểm chạy.

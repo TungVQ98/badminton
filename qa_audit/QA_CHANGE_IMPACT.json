@@ -1,0 +1,431 @@
+{
+  "at": "2026-11-28T06:36:07.859Z",
+  "from": "ca98bbdf9e17-4d6883ddd6be",
+  "to": "ca98bbdf9e17-619f2d868050",
+  "changed": [
+    {
+      "file": "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+      "before": "f5aa08c57e33354a486f7e1efb97cd53a7f1e17bc98642f1c980d69fbb8b08b4",
+      "after": "e55b4864401f987dd84579bb67675ed3cb5cec8c53c157df37e863ad0f2389a5"
+    }
+  ],
+  "unmapped": [],
+  "affected": [
+    {
+      "id": "QA-01-01",
+      "fromStatus": "BLOCKED",
+      "status": "BLOCKED",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-02-01",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-02-02",
+      "fromStatus": "NOT TESTED",
+      "status": "NOT TESTED",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-03-01",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-03-02",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-04-01",
+      "fromStatus": "BLOCKED",
+      "status": "BLOCKED",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-04-02",
+      "fromStatus": "NOT TESTED",
+      "status": "NOT TESTED",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-05-01",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-05-02",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-06-01",
+      "fromStatus": "NOT TESTED",
+      "status": "NOT TESTED",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-06-02",
+      "fromStatus": "NOT TESTED",
+      "status": "NOT TESTED",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-07-01",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-07-02",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-07-03",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-08-01",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-08-02",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-09-01",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-09-02",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-09-03",
+      "fromStatus": "NOT TESTED",
+      "status": "NOT TESTED",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-10-01",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-10-02",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-11-01",
+      "fromStatus": "NOT TESTED",
+      "status": "NOT TESTED",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-12-01",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-12-02",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-13-01",
+      "fromStatus": "NOT TESTED",
+      "status": "NOT TESTED",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-13-02",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-13-03",
+      "fromStatus": "NOT TESTED",
+      "status": "NOT TESTED",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-14-01",
+      "fromStatus": "NOT TESTED",
+      "status": "NOT TESTED",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-15-01",
+      "fromStatus": "NOT TESTED",
+      "status": "NOT TESTED",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-15-02",
+      "fromStatus": "NOT TESTED",
+      "status": "NOT TESTED",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-16-01",
+      "fromStatus": "NOT TESTED",
+      "status": "NOT TESTED",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-16-02",
+      "fromStatus": "NOT TESTED",
+      "status": "NOT TESTED",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-17-02",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-19-02",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-20-01",
+      "fromStatus": "NOT TESTED",
+      "status": "NOT TESTED",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-20-02",
+      "fromStatus": "NOT TESTED",
+      "status": "NOT TESTED",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-21-02",
+      "fromStatus": "NOT TESTED",
+      "status": "NOT TESTED",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-22-01",
+      "fromStatus": "NOT TESTED",
+      "status": "NOT TESTED",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-23-02",
+      "fromStatus": "NOT TESTED",
+      "status": "NOT TESTED",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-24-01",
+      "fromStatus": "BLOCKED",
+      "status": "BLOCKED",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-25-01",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-26-01",
+      "fromStatus": "NOT TESTED",
+      "status": "NOT TESTED",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-27-01",
+      "fromStatus": "NOT TESTED",
+      "status": "NOT TESTED",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-28-01",
+      "fromStatus": "NOT TESTED",
+      "status": "NOT TESTED",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-08-03",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-08-04",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-08-05",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-09-04",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-19-03",
+      "fromStatus": "FAIL",
+      "status": "FAIL",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-12-03",
+      "fromStatus": "BLOCKED",
+      "status": "BLOCKED",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    },
+    {
+      "id": "QA-04-03",
+      "fromStatus": "PASS",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+      ]
+    }
+  ],
+  "kept": [
+    "QA-17-01",
+    "QA-18-01",
+    "QA-18-02",
+    "QA-21-01",
+    "QA-22-02",
+    "QA-23-01"
+  ]
+}

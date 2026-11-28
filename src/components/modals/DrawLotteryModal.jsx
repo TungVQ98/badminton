@@ -1,0 +1,190 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { team } from '../../engine/tournamentEngine.js';
+
+export function DrawLotteryModal({ state, draws, onClose }) {
+  const [groupIdx, setGroupIdx] = useState(0);
+  const [revealedCount, setRevealedCount] = useState(0);
+  const [ballText, setBallText] = useState('–');
+  const [leftText, setLeftText] = useState('Chờ quay');
+  const [rightText, setRightText] = useState('Chờ quay');
+  const [caption, setCaption] = useState('Chuẩn bị công bố');
+  const [spinning, setSpinning] = useState(false);
+
+  const timerRef = useRef(0);
+  const autoplayRef = useRef(true);
+
+  const activeDraw = draws?.[groupIdx];
+  const entries = activeDraw
+    ? activeDraw.newIds.map((id) => [id, team(state, id).players.map((pid) => state.players[pid].name)])
+    : [];
+
+  const stopTimer = () => {
+    clearTimeout(timerRef.current);
+    timerRef.current = 0;
+  };
+
+  useEffect(() => {
+    if (!draws?.length) return;
+    autoplayRef.current = true;
+    setGroupIdx(0);
+    setRevealedCount(0);
+    setBallText('–');
+    setLeftText('Chờ quay');
+    setRightText('Chờ quay');
+    setCaption('Chuẩn bị công bố');
+    setSpinning(false);
+
+    const runStep = (gIdx, rCount) => {
+      stopTimer();
+      const d = draws[gIdx];
+      if (!d) return;
+      const list = d.newIds.map((id) => [id, team(state, id).players.map((pid) => state.players[pid].name)]);
+      if (rCount >= list.length) {
+        if (gIdx + 1 >= draws.length) return;
+        gIdx++;
+        rCount = 0;
+        setGroupIdx(gIdx);
+        setRevealedCount(0);
+      }
+      const nextList = draws[gIdx].newIds.map((id) => [id, team(state, id).players.map((pid) => state.players[pid].name)]);
+      const [id, names] = nextList[rCount];
+      setSpinning(true);
+      setLeftText('Đang quay…');
+      setRightText('Chờ quay');
+      setCaption(`Chuẩn bị công bố đội ${id}`);
+      setBallText(
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ? '–' : String(10 + Math.floor(Math.random() * 90))
+      );
+
+      timerRef.current = setTimeout(() => {
+        setBallText(String(id).padStart(2, '0'));
+        setLeftText(names[0]);
+        setRightText('Đang quay…');
+        setCaption(`Đội ${id} · VĐV thứ nhất: ${names[0]}`);
+        timerRef.current = setTimeout(() => {
+          setRightText(names[1]);
+          setRevealedCount(rCount + 1);
+          setSpinning(false);
+          setCaption(
+            rCount + 1 === nextList.length && gIdx + 1 === draws.length
+              ? `Đã công bố ${rCount + 1}/${nextList.length} đội`
+              : `Đội ${id} · ${names.join(' + ')}`
+          );
+          if (autoplayRef.current && (rCount + 1 < nextList.length || gIdx + 1 < draws.length)) {
+            timerRef.current = setTimeout(() => runStep(gIdx, rCount + 1), 1900);
+          }
+        }, 1700);
+      }, 1100);
+    };
+
+    timerRef.current = setTimeout(() => runStep(0, 0), 450);
+    return () => stopTimer();
+  }, [draws, state]);
+
+  if (!draws?.length || !activeDraw) return null;
+
+  const title =
+    activeDraw.kind === 'ROTATE'
+      ? 'Quay số đảo cặp'
+      : activeDraw.kind === 'FINAL'
+        ? 'Bốc thăm vòng tranh giải'
+        : activeDraw.kind === 'REGISTERED'
+          ? 'Cặp đăng ký · Xếp nhánh'
+          : `Bốc thăm ${entries.length} đội`;
+
+  const revealedItems = entries.slice(0, revealedCount).reverse();
+  const isFinished = groupIdx + 1 === draws.length && revealedCount === entries.length;
+
+  const handleNext = () => {
+    autoplayRef.current = false;
+    stopTimer();
+    let g = groupIdx;
+    let r = revealedCount;
+    if (r >= entries.length) {
+      if (g + 1 >= draws.length) return;
+      g++;
+      r = 0;
+      setGroupIdx(g);
+      setRevealedCount(0);
+    }
+    const list = draws[g].newIds.map((id) => [id, team(state, id).players.map((pid) => state.players[pid].name)]);
+    const [id, names] = list[r];
+    setBallText(String(id).padStart(2, '0'));
+    setLeftText(names[0]);
+    setRightText(names[1]);
+    setRevealedCount(r + 1);
+    setSpinning(false);
+    setCaption(`Đội ${id} · ${names.join(' + ')}`);
+  };
+
+  const handleShowAll = () => {
+    autoplayRef.current = false;
+    stopTimer();
+    const lastG = draws.length - 1;
+    const lastList = draws[lastG].newIds.map((id) => [id, team(state, id).players.map((pid) => state.players[pid].name)]);
+    const [id, names] = lastList[lastList.length - 1];
+    setGroupIdx(lastG);
+    setRevealedCount(lastList.length);
+    setBallText(String(id).padStart(2, '0'));
+    setLeftText(names[0]);
+    setRightText(names[1]);
+    setSpinning(false);
+    setCaption(`Đã công bố ${lastList.length}/${lastList.length} đội`);
+  };
+
+  return (
+    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="lottery-title">
+        <div className="modal-head">
+          <div>
+            <small>
+              Vòng {activeDraw.roundId}
+              {draws.length > 1 ? ` · Lượt bốc ${groupIdx + 1}/${draws.length}` : ''}
+            </small>
+            <h2 id="lottery-title">{title}</h2>
+          </div>
+          <button type="button" className="btn-sm" onClick={onClose}>
+            Đóng
+          </button>
+        </div>
+
+        <div className="lottery-stage">
+          <div className="lottery-ball" aria-hidden="true">
+            {ballText}
+          </div>
+          <div className="lottery-pair">
+            <div>
+              <small>VĐV thứ nhất</small>
+              <strong style={{ display: 'block', fontSize: 18 }}>{leftText}</strong>
+            </div>
+            <div>
+              <small>VĐV thứ hai</small>
+              <strong style={{ display: 'block', fontSize: 18 }}>{rightText}</strong>
+            </div>
+          </div>
+          <p role="status" style={{ fontWeight: 600 }}>
+            {caption}
+          </p>
+        </div>
+
+        <ol className="lottery-teams">
+          {revealedItems.map(([id, names]) => (
+            <li key={id}>
+              <strong>Đội {id}</strong>
+              <span>{names.join(' + ')}</span>
+            </li>
+          ))}
+        </ol>
+
+        <div className="btn-row" style={{ justifyContent: 'flex-end' }}>
+          <button type="button" disabled={spinning || isFinished} onClick={handleNext}>
+            {revealedCount === entries.length && groupIdx + 1 < draws.length ? 'Sang nhóm bốc tiếp theo' : 'Công bố cặp tiếp'}
+          </button>
+          <button type="button" className="btn-primary" onClick={handleShowAll}>
+            Hiện toàn bộ
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

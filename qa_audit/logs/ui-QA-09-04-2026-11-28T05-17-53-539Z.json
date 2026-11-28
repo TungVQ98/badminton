@@ -1,0 +1,29 @@
+{
+  "id": "QA-09-04",
+  "at": "2026-11-28T05:17:53.539Z",
+  "source": "ca98bbdf9e17-f4365fe86ab2",
+  "commit": "ca98bbdf9e17c149c51d26c65e89b7afd46c3b29",
+  "hashes": {
+    "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38",
+    "worker.mjs": "f51bba0da61306d81763ae5a6775db24e6e0ee2105d2fd67b55319ca0a915b41"
+  },
+  "environment": "Chromium tích hợp; main.py qa-local cổng 6774",
+  "input": "Snapshot 32 VĐV chỉ có playerId và name, mở sơ đồ và chi tiết vòng 2",
+  "actual": "API QA trả 32 VĐV đều không có skillLevel. DOM Viewer hiện 120 thẻ đội; kiểm tra sơ đồ và hộp chi tiết vòng 2 đều có tên VĐV và không có chữ undefined.",
+  "expected": "Tên vẫn hiển thị và không có chữ undefined cạnh tên",
+  "name": "Tên VĐV khi snapshot thiếu trình độ",
+  "dependencies": [
+    "liveSnapshot",
+    "pair",
+    "displayTeam",
+    "drawBlock",
+    "Viewer Worker"
+  ],
+  "status": "PASS",
+  "bug": "BUG-0004",
+  "sessionId": "QA-2026-11-28T04:03:46.048Z",
+  "attempt": 2,
+  "evidence": [
+    "logs/ui-QA-09-04-2026-11-28T05-17-53-539Z.json"
+  ]
+}

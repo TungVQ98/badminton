@@ -1,0 +1,5 @@
+Trích bằng chứng lịch sử
+dist/lottery-390.txt SHA-256 0b03cb9c03688f30e30151d24512bed196a301123a66324297621c1f102ddd18
+dist/court-lottery-test.html SHA-256 6e451bfe7907990e14b0a528dc62a9d35741b6ca4ae134d458a1f16f1bb32bb7
+<body data-test="PASS">
+Tệp gốc trong dist/. Chưa xác định được commit và thời điểm chạy.

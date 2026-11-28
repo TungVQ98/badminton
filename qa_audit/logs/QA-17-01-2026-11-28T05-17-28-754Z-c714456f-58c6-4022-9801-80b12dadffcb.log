@@ -1,0 +1,26 @@
+{
+  "id": "QA-17-01",
+  "at": "2026-11-28T05:17:28.754Z",
+  "source": "ca98bbdf9e17-f4365fe86ab2",
+  "commit": "ca98bbdf9e17c149c51d26c65e89b7afd46c3b29",
+  "hashes": {
+    "worker.mjs": "f51bba0da61306d81763ae5a6775db24e6e0ee2105d2fd67b55319ca0a915b41",
+    ".openai/hosting.json": "444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a"
+  },
+  "environment": "Node v22.22.3 · Engine VM và Worker Request/Response với R2 ghi trong bộ nhớ",
+  "input": "R2 giả lập rỗng rồi có bản ghi",
+  "name": "Đọc snapshot và ETag",
+  "expected": "200, nội dung hợp lệ và 304 khi ETag khớp",
+  "dependencies": [
+    "Worker",
+    "R2"
+  ],
+  "sessionId": "QA-2026-11-28T04:03:46.048Z",
+  "attempt": 2,
+  "evidence": [
+    "logs/QA-17-01-2026-11-28T05-17-28-754Z-c714456f-58c6-4022-9801-80b12dadffcb.log"
+  ],
+  "bug": null,
+  "actual": "Đọc rỗng 200, đọc snapshot 200 và trả 304 khi ETag trùng.",
+  "status": "PASS"
+}

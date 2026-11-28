@@ -1,0 +1,25 @@
+{
+  "id": "QA-08-03",
+  "at": "2026-11-28T04:03:15.618Z",
+  "source": "ca98bbdf9e17-2bbd7a1c9eb8",
+  "commit": "ca98bbdf9e17c149c51d26c65e89b7afd46c3b29",
+  "hashes": {
+    "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "8031000c361421aaf7326e16631394968c8f9d6f6cbe28a8adfc938c32caf127"
+  },
+  "environment": "Node v22.22.3 · Engine VM và Worker Request/Response với R2 ghi trong bộ nhớ",
+  "input": "22 đội xoay cặp, seed mặc định",
+  "name": "Mô phỏng 22 đội",
+  "expected": "Nhánh adaptive xuống 16 đội, kết thúc giải và bất biến đạt",
+  "dependencies": [
+    "TournamentGraph",
+    "Engine"
+  ],
+  "sessionId": "QA-2026-11-28T04:03:15.412Z",
+  "attempt": 1,
+  "evidence": [
+    "logs/QA-08-03-2026-11-28T04-03-15-618Z-03a6d4a9-62a1-4aef-a10e-8dcbd031fd3a.log"
+  ],
+  "bug": "BUG-0001",
+  "actual": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'adaptive'\n\n    at QA-08-03 (file:///C:/Users/Admin/Downloads/Bang-giai-cau-long-truc-tiep/qa_audit/run-smoke.mjs:82:12)\n    at file:///C:/Users/Admin/Downloads/Bang-giai-cau-long-truc-tiep/qa_audit/run-smoke.mjs:177:25\n    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)",
+  "status": "FAIL"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "QA-10-02",
+  "at": "2026-11-28T05:21:21.855Z",
+  "status": "PASS",
+  "source": "ca98bbdf9e17-f4365fe86ab2",
+  "commit": "ca98bbdf9e17c149c51d26c65e89b7afd46c3b29",
+  "attempt": 1,
+  "hashes": {
+    "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38"
+  },
+  "input": "Hoàn tất bán kết trận 2 với 21-15 rồi sửa trận 1 thành 17-21, chọn Đội 01.",
+  "actual": "BTC và Viewer đều hiển thị 17-21 ở chi tiết trận; Đội 01 chuyển vào chung kết cùng Đội 03, Đội 04 chuyển xuống tranh hạng ba cùng Đội 02. Sửa lại 21-19, Đội 04 trở lại chung kết.",
+  "expected": "Kết quả và nhánh phụ thuộc nhất quán",
+  "name": "Sửa tỷ số và đổi đội thắng",
+  "dependencies": [
+    "prepareResult",
+    "rebuildResult"
+  ],
+  "environment": "Chromium tích hợp; main.py qa-local, cổng 6774; 8 VĐV mẫu",
+  "sessionId": "QA-2026-11-28T04:03:46.048Z",
+  "evidence": [
+    "logs/ui-QA-10-02-2026-11-28T05-21-21-855Z.json"
+  ],
+  "bug": null
+}

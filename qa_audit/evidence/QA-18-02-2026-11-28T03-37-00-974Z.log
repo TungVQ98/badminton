@@ -1,0 +1,18 @@
+{
+  "id": "QA-18-02",
+  "at": "2026-11-28T03:37:00.974Z",
+  "source": "ca98bbdf9e17-2bbd7a1c9eb8",
+  "commit": "ca98bbdf9e17c149c51d26c65e89b7afd46c3b29",
+  "hashes": {
+    "worker.mjs": "f47495895d7011c78b988d5a13ec2f1bdd86ab77b272582bfaa4cbe6618b05c4",
+    ".openai/hosting.json": "444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a"
+  },
+  "environment": "Node v22.22.3 · Engine VM và Worker Request/Response với R2 ghi trong bộ nhớ",
+  "input": "Bucket giả lập với dữ liệu mẫu",
+  "evidence": [
+    "evidence/QA-18-02-2026-11-28T03-37-00-974Z.log"
+  ],
+  "bug": null,
+  "actual": "Adapter R2 giả lập nhận ghi 204 và đọc lại snapshot giống từng byte.",
+  "status": "PASS"
+}

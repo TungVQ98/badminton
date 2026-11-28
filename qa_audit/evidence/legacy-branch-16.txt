@@ -1,0 +1,5 @@
+Trích bằng chứng lịch sử
+dist/branch-16.txt SHA-256 e7a43c94ce506fe2f486ec2d504e71e352be986ef87c7a86ad28d69ae1fa7e09
+dist/branch-preview.html SHA-256 628b0919207a8d5bd543def38ea8e90210e10cd23fc772d7e8adbc22ca250bee
+<body data-test="PASS">
+Tệp gốc trong dist/. Chưa xác định được commit và thời điểm chạy.

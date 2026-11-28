@@ -1,0 +1,25 @@
+{
+  "id": "QA-02-01",
+  "at": "2026-11-28T05:14:48.578Z",
+  "source": "ca98bbdf9e17-2bbd7a1c9eb8",
+  "commit": "ca98bbdf9e17c149c51d26c65e89b7afd46c3b29",
+  "hashes": {
+    "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "8031000c361421aaf7326e16631394968c8f9d6f6cbe28a8adfc938c32caf127"
+  },
+  "environment": "Chromium trong trình duyệt tích hợp; main.py qa-local 127.0.0.1:7880; dữ liệu mẫu",
+  "name": "Bố cục và hướng dẫn bốc thăm",
+  "expected": "Nhận biết bước thiết lập và nút tiếp theo",
+  "dependencies": [
+    "demoSetup",
+    "render"
+  ],
+  "input": "TEST LAB → Giả lập theo thiết lập → Bốc thăm giả lập",
+  "actual": "CTA Bốc thăm giả lập xuất hiện sau khi mở giả lập. Bấm CTA mở dialog Bốc thăm vòng tranh giải, có Công bố cặp tiếp và Hiện toàn bộ.",
+  "status": "PASS",
+  "bug": null,
+  "sessionId": "QA-2026-11-28T04:03:46.048Z",
+  "attempt": 2,
+  "evidence": [
+    "logs/ui-QA-02-01-2026-11-28T05-14-48-578Z.json"
+  ]
+}

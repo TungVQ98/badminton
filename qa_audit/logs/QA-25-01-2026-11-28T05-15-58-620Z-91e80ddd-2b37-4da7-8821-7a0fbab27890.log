@@ -1,0 +1,27 @@
+{
+  "id": "QA-25-01",
+  "at": "2026-11-28T05:15:58.620Z",
+  "source": "ca98bbdf9e17-f4365fe86ab2",
+  "commit": "ca98bbdf9e17c149c51d26c65e89b7afd46c3b29",
+  "hashes": {
+    "worker.mjs": "f51bba0da61306d81763ae5a6775db24e6e0ee2105d2fd67b55319ca0a915b41",
+    ".openai/hosting.json": "444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a",
+    "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38"
+  },
+  "environment": "Node v22.22.3 · Engine VM và Worker Request/Response với R2 ghi trong bộ nhớ",
+  "input": "Giải mặc định, public viewer và bucket giả lập",
+  "name": "Smoke Engine và API viewer",
+  "expected": "Giải kết thúc, route viewer và API đọc được",
+  "dependencies": [
+    "Engine",
+    "Worker"
+  ],
+  "sessionId": "QA-2026-11-28T04:03:46.048Z",
+  "attempt": 2,
+  "evidence": [
+    "logs/QA-25-01-2026-11-28T05-15-58-620Z-91e80ddd-2b37-4da7-8821-7a0fbab27890.log"
+  ],
+  "bug": null,
+  "actual": "Engine hoàn tất 52 trận. Worker phục vụ HTML viewer và API đọc trả 200.",
+  "status": "PASS"
+}

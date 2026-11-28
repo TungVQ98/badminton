@@ -1,0 +1,92 @@
+{
+  "at": "2026-11-28T06:19:16.321Z",
+  "source": "ca98bbdf9e17-4d6883ddd6be",
+  "qa": "http://127.0.0.1:4863/",
+  "production": {
+    "url": "http://127.0.0.1:8765/",
+    "http": 200,
+    "operations": "read only"
+  },
+  "backup": "qa_audit/runtime/e2e-backup-20261128T061745Z",
+  "sqliteQuickCheck": "ok",
+  "navigation": [
+    {
+      "clicked": "Đôi nam",
+      "green": [
+        "Đôi nam"
+      ]
+    },
+    {
+      "clicked": "Đôi nam nữ",
+      "green": [
+        "Đôi nam nữ"
+      ]
+    },
+    {
+      "clicked": "Đôi nữ",
+      "green": [
+        "Đôi nữ"
+      ]
+    },
+    {
+      "clicked": "Vận hành",
+      "green": [
+        "Vận hành"
+      ]
+    },
+    {
+      "clicked": "Sơ đồ toàn giải",
+      "green": [
+        "Sơ đồ toàn giải"
+      ]
+    },
+    {
+      "clicked": "Cây thi đấu",
+      "green": [
+        "Cây thi đấu"
+      ]
+    },
+    {
+      "clicked": "Lịch sân",
+      "green": [
+        "Lịch sân"
+      ]
+    },
+    {
+      "clicked": "TEST LAB",
+      "green": [
+        "TEST LAB"
+      ]
+    },
+    {
+      "clicked": "Dữ liệu",
+      "green": [
+        "Dữ liệu"
+      ]
+    },
+    {
+      "clicked": "Thiết lập",
+      "green": [
+        "Thiết lập"
+      ]
+    }
+  ],
+  "setup": {
+    "mode": "Đôi nam",
+    "players": 32,
+    "names": 32,
+    "levels": 32,
+    "last": "E2E Nam 32",
+    "submitted": false
+  },
+  "note": "TEST LAB chỉ được mở để kiểm tra nút điều hướng.",
+  "reload": {
+    "names": 32,
+    "levels": 32
+  },
+  "viewer": {
+    "url": "http://127.0.0.1:4863/viewer",
+    "observed": "Đang chờ ban tổ chức công bố lịch và kết quả cho nội dung này."
+  },
+  "lastObserved": "Nút Bốc thăm giải thật đã có focus, 32/32 tên và trình độ còn sau F5."
+}

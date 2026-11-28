@@ -1,0 +1,5 @@
+Trích bằng chứng lịch sử
+dist/gated-rotation.txt SHA-256 554d9e0397634db89971e8fbd8254ac4d2b02160a68fe032f9c641ac5a12d887
+dist/gated-rotation-test.html SHA-256 f380205d18bed9213ab91c9cf783da8bc0c0701daa72c2f49bda80b0b6985e8c
+<body data-test="PASS">
+Tệp gốc trong dist/. Chưa xác định được commit và thời điểm chạy.

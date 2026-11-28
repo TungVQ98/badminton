@@ -1,0 +1,25 @@
+{
+  "id": "QA-08-01",
+  "at": "2026-11-28T05:15:58.534Z",
+  "source": "ca98bbdf9e17-f4365fe86ab2",
+  "commit": "ca98bbdf9e17c149c51d26c65e89b7afd46c3b29",
+  "hashes": {
+    "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38"
+  },
+  "environment": "Node v22.22.3 · Engine VM và Worker Request/Response với R2 ghi trong bộ nhớ",
+  "input": "16 đội mặc định",
+  "name": "Mô phỏng giải chuẩn",
+  "expected": "Giải kết thúc và kiểm tra bất biến thành công",
+  "dependencies": [
+    "TournamentGraph",
+    "Engine"
+  ],
+  "sessionId": "QA-2026-11-28T04:03:46.048Z",
+  "attempt": 2,
+  "evidence": [
+    "logs/QA-08-01-2026-11-28T05-15-58-534Z-1920b848-e3db-499b-a01d-c06906206e6d.log"
+  ],
+  "bug": null,
+  "actual": "Engine kết thúc ở DONE, verify thành công, 52 trận đã tạo.",
+  "status": "PASS"
+}

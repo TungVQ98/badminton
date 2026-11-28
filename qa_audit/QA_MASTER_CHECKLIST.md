@@ -1,0 +1,629 @@
+# Checklist QA chính thức
+
+Nguồn dữ liệu [QA_TEST_REGISTRY.json](QA_TEST_REGISTRY.json). Chỉnh registry và chạy `node qa_audit/sync.mjs`. Các mã đã cấp được giữ nguyên.
+
+Source ca98bbdf9e17-619f2d868050 · 2026-11-28T06:43:09.635Z
+
+PASS 9 · FAIL 1 · RETEST 26 · NOT TESTED 21 · BLOCKED 2 · VERIFIED 0 · IN PROGRESS 0
+
+## Quy trình mỗi phiên
+
+1. Đọc checklist, trạng thái phiên và hồ sơ lỗi. Chạy `node qa_audit/sync.mjs --impact` và xem Git status, diff, so sánh SHA-256.
+2. Phân tích ảnh hưởng trực tiếp và gián tiếp qua UI/CSS, dependency chung, API, database, cấu hình và môi trường. Mở rộng hồi quy khi phạm vi chưa rõ. Giữ nguyên PASS/VERIFIED của mục ngoài phạm vi.
+3. Chạy lại mục IN PROGRESS bị gián đoạn trước khi kết luận. Ưu tiên RETEST, FAIL, NOT TESTED và BLOCKED đã gỡ trở ngại. Chạy smoke và hồi quy tự động phù hợp.
+4. Ghi thời điểm, source, SHA-256, môi trường, dữ liệu, kết quả và bằng chứng vào lịch sử. Đồng bộ sau mỗi mục hoặc nhóm nhỏ. PASS cần bằng chứng thực thi, VERIFIED cần nghiệm thu độc lập.
+
+## QA-01 · Giao diện UI
+
+- [ ] **BLOCKED · QA-01-01 · Chủ đề sáng/tối**
+  - Trang/route và điều kiện: Vận hành · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Đổi chủ đề hai lần → Màu đổi và trở về ban đầu
+  - Kết quả thực tế: —
+  - Lần gần nhất: — · Source: — · Số lần: 0
+  - Module/dependency: render, CSS
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: — · Automation: —
+  - Lý do kiểm thử lại: Ứng dụng kết nối trình duyệt báo host không khả dụng. Yêu cầu truy cập Firefox hết thời gian.
+
+## QA-02 · Trải nghiệm UX
+
+- [ ] **RETEST · QA-02-01 · Bố cục và hướng dẫn bốc thăm**
+  - Trang/route và điều kiện: Thiết lập · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Giả lập nhanh và mở bốc thăm → Nhận biết bước thiết lập và nút tiếp theo
+  - Kết quả thực tế: CTA Bốc thăm giả lập xuất hiện sau khi mở giả lập. Bấm CTA mở dialog Bốc thăm vòng tranh giải, có Công bố cặp tiếp và Hiện toàn bộ.
+  - Lần gần nhất: 2026-11-28T05:14:48.578Z · Source: ca98bbdf9e17-2bbd7a1c9eb8 · Số lần: 2
+  - Module/dependency: demoSetup, render
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `8031000c361421aaf7326e16631394968c8f9d6f6cbe28a8adfc938c32caf127`
+  - Bug: — · Bằng chứng: [ui-QA-02-01-2026-11-28T05-14-48-578Z.json](logs/ui-QA-02-01-2026-11-28T05-14-48-578Z.json) · Automation: —
+  - Lý do kiểm thử lại: SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
+- [ ] **NOT TESTED · QA-02-02 · Điều khiển bằng bàn phím**
+  - Trang/route và điều kiện: Dialog · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Tab, Shift+Tab, Escape → Có focus rõ và đóng dialog đúng
+  - Kết quả thực tế: —
+  - Lần gần nhất: — · Source: — · Số lần: 0
+  - Module/dependency: dialog, CSS
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: — · Automation: —
+  - Lý do kiểm thử lại: —
+
+## QA-03 · Responsive
+
+- [ ] **RETEST · QA-03-01 · Viewer desktop và di động**
+  - Trang/route và điều kiện: /viewer · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: 1440 và 390 CSS px → Tương tác và đọc nội dung ở cả hai kích thước
+  - Kết quả thực tế: Ở 1440 px đọc đủ 8 tên và chọn VĐV 8; chiều rộng cuộn tài liệu 1425 px. Ở 390 px chọn QA Resume Nam 8 · #8 thành công, chiều rộng cuộn tài liệu 375 px.
+  - Lần gần nhất: 2026-11-28T05:14:48.619Z · Source: ca98bbdf9e17-2bbd7a1c9eb8 · Số lần: 3
+  - Module/dependency: viewer, CSS
+  - Tệp/SHA-256: worker.mjs `f47495895d7011c78b988d5a13ec2f1bdd86ab77b272582bfaa4cbe6618b05c4`, .openai/hosting.json `444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a`, Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `8031000c361421aaf7326e16631394968c8f9d6f6cbe28a8adfc938c32caf127`
+  - Bug: — · Bằng chứng: [ui-QA-03-01-2026-11-28T05-14-48-619Z.json](logs/ui-QA-03-01-2026-11-28T05-14-48-619Z.json) · Automation: —
+  - Lý do kiểm thử lại: SHA-256: worker.mjs · SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
+- [ ] **RETEST · QA-03-02 · Dialog bốc thăm desktop và di động**
+  - Trang/route và điều kiện: Vận hành · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: 1440 và 390 CSS px → Nút và danh sách thao tác được
+  - Kết quả thực tế: Hiện toàn bộ hoạt động ở hai kích thước. Popup rộng 366 px ở viewport 390 và 660 px ở viewport 1440. Danh sách hiện cặp QA Resume Nam 8 + QA Resume Nam 5 và ba cặp còn lại.
+  - Lần gần nhất: 2026-11-28T05:14:48.647Z · Source: ca98bbdf9e17-2bbd7a1c9eb8 · Số lần: 3
+  - Module/dependency: showDrawLottery, CSS
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `8031000c361421aaf7326e16631394968c8f9d6f6cbe28a8adfc938c32caf127`
+  - Bug: — · Bằng chứng: [ui-QA-03-02-2026-11-28T05-14-48-647Z.json](logs/ui-QA-03-02-2026-11-28T05-14-48-647Z.json) · Automation: —
+  - Lý do kiểm thử lại: SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
+
+## QA-04 · Điều hướng
+
+- [ ] **BLOCKED · QA-04-01 · Điều hướng các tab**
+  - Trang/route và điều kiện: / · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Bấm từng mục menu BTC → Nội dung và aria-current tương ứng
+  - Kết quả thực tế: —
+  - Lần gần nhất: — · Source: — · Số lần: 0
+  - Module/dependency: render, act
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: — · Automation: —
+  - Lý do kiểm thử lại: Ứng dụng kết nối trình duyệt báo host không khả dụng. Yêu cầu truy cập Firefox hết thời gian.
+- [ ] **NOT TESTED · QA-04-02 · Đi tới chi tiết vòng**
+  - Trang/route và điều kiện: Sơ đồ toàn giải · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Chọn vòng và VĐV → Cây mở tại đúng vòng và VĐV
+  - Kết quả thực tế: —
+  - Lần gần nhất: — · Source: — · Số lần: 0
+  - Module/dependency: tournamentTree, BracketRenderer
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: — · Automation: —
+  - Lý do kiểm thử lại: —
+- [ ] **RETEST · QA-04-03 · Chỉ một nút điều hướng được tô xanh**
+  - Trang/route và điều kiện: / · BTC qua main.py QA, ba giải mẫu có dữ liệu phân biệt
+  - Dữ liệu và kỳ vọng: Bấm đủ ba nội dung và bảy trang chức năng, kiểm tra mỗi lần bấm và sau F5 → Chỉ nút vừa bấm được tô xanh. Nội dung, trang và dữ liệu giải giữ đúng. Đường phân cách giữ nguyên.
+  - Kết quả thực tế: 10/10 lần bấm có đúng một nút xanh; chuyển trang giữ Đôi nữ. Tải lại khi ở Thiết lập/Đôi nam giữ Đôi nam.
+  - Lần gần nhất: 2026-11-28T06:19:54.530Z · Source: ca98bbdf9e17-4d6883ddd6be · Số lần: 3
+  - Module/dependency: renderNavigation, selectEvent, localStorage, main.py
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `f5aa08c57e33354a486f7e1efb97cd53a7f1e17bc98642f1c980d69fbb8b08b4`, main.py `4d08fb0c166f9a484a074e0a64a33a817ab7704c62bc80f921dbf21121cce6cd`
+  - Bug: — · Bằng chứng: [e2e-real-setup-20261128.json](traces/e2e-real-setup-20261128.json) · Automation: [navigation.mjs](tests/navigation.mjs)
+  - Lý do kiểm thử lại: SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
+
+## QA-05 · Đăng ký vận động viên
+
+- [ ] **RETEST · QA-05-01 · Nhập danh sách hợp lệ**
+  - Trang/route và điều kiện: Thiết lập · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: 32 VĐV mẫu → Đọc đủ VĐV và thông tin tên
+  - Kết quả thực tế: Đọc đủ 32 VĐV, kiểm tra tên đầu tiên, giới tính và trình độ.
+  - Lần gần nhất: 2026-11-28T05:15:58.470Z · Source: ca98bbdf9e17-f4365fe86ab2 · Số lần: 2
+  - Module/dependency: Engine.parse
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38`
+  - Bug: — · Bằng chứng: [QA-05-01-2026-11-28T05-15-58-470Z-7c3a2c45-49a3-4158-9039-b98ef74965fc.log](logs/QA-05-01-2026-11-28T05-15-58-470Z-7c3a2c45-49a3-4158-9039-b98ef74965fc.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
+  - Lý do kiểm thử lại: SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
+- [ ] **RETEST · QA-05-02 · Từ chối danh sách thiếu**
+  - Trang/route và điều kiện: Thiết lập · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: 31/32 VĐV → Báo lỗi và giữ giải hiện tại
+  - Kết quả thực tế: Engine từ chối 31/32 VĐV. Snapshot giải mẫu giữ nguyên.
+  - Lần gần nhất: 2026-11-28T05:15:58.711Z · Source: ca98bbdf9e17-f4365fe86ab2 · Số lần: 2
+  - Module/dependency: Engine.parse
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38`
+  - Bug: — · Bằng chứng: [QA-05-02-2026-11-28T05-15-58-711Z-f13353c2-ecdc-4cd5-aa90-65c82b693acb.log](logs/QA-05-02-2026-11-28T05-15-58-711Z-f13353c2-ecdc-4cd5-aa90-65c82b693acb.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
+  - Lý do kiểm thử lại: SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
+
+## QA-06 · Quản lý vận động viên
+
+- [ ] **NOT TESTED · QA-06-01 · Sửa tên và trình độ**
+  - Trang/route và điều kiện: Thiết lập · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Đổi tên và sức mạnh trước bốc thăm → Đội dùng dữ liệu mới
+  - Kết quả thực tế: —
+  - Lần gần nhất: — · Source: — · Số lần: 0
+  - Module/dependency: rosterEditor, read
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: — · Automation: —
+  - Lý do kiểm thử lại: —
+- [ ] **NOT TESTED · QA-06-02 · Đổi nội dung và cỡ danh sách**
+  - Trang/route và điều kiện: Thiết lập · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Nam, nữ, hỗn hợp và đổi số đội → Danh sách theo nội dung và số đội
+  - Kết quả thực tế: —
+  - Lần gần nhất: — · Source: — · Số lần: 0
+  - Module/dependency: selectEvent, rosterEditor
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: — · Automation: —
+  - Lý do kiểm thử lại: —
+
+## QA-07 · Ghép cặp và bốc thăm
+
+- [ ] **RETEST · QA-07-01 · Ghép đôi nam nữ**
+  - Trang/route và điều kiện: Thiết lập · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Danh sách hỗn hợp hợp lệ → Mỗi cặp có một nam và một nữ, đủ người
+  - Kết quả thực tế: 16 cặp hỗn hợp hợp lệ, mỗi VĐV xuất hiện đúng một lần.
+  - Lần gần nhất: 2026-11-28T05:15:58.504Z · Source: ca98bbdf9e17-f4365fe86ab2 · Số lần: 2
+  - Module/dependency: Engine.draw
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38`
+  - Bug: — · Bằng chứng: [QA-07-01-2026-11-28T05-15-58-504Z-162671c6-ff0f-4413-8bb3-b5275b48f104.log](logs/QA-07-01-2026-11-28T05-15-58-504Z-162671c6-ff0f-4413-8bb3-b5275b48f104.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
+  - Lý do kiểm thử lại: SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
+- [ ] **RETEST · QA-07-02 · Quay lần lượt và hiện tất cả**
+  - Trang/route và điều kiện: Dialog bốc thăm · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Mở bốc thăm demo 16 đội → Hiện một cặp rồi đủ 16 cặp
+  - Kết quả thực tế: DOM lịch sử ghi <body data-result="PASS"> (dist/lottery-sequence.txt). Phạm vi theo assertion của fixture.
+  - Lần gần nhất: — · Source: legacy-9feb9649bc3e · Số lần: 1
+  - Module/dependency: showDrawLottery
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: [legacy-lottery-sequence.txt](evidence/legacy-lottery-sequence.txt) · Automation: —
+  - Lý do kiểm thử lại: Log cũ ghi PASS. Cần xác nhận trên source hiện tại.
+- [ ] **RETEST · QA-07-03 · Bốc thăm vòng 2**
+  - Trang/route và điều kiện: Vận hành · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Hoàn tất vòng 1, mở danh sách chờ → Có 16 VĐV và công bố 8 đội
+  - Kết quả thực tế: Popup Vòng 2 liệt kê 16 VĐV. Sau khi bấm Bắt đầu bốc thăm rồi Hiện toàn bộ, popup có đúng 8 mục và thông báo Đã công bố 8/8 đội.
+  - Lần gần nhất: 2026-11-28T05:17:53.503Z · Source: ca98bbdf9e17-f4365fe86ab2 · Số lần: 2
+  - Module/dependency: drawRound, showRoundRoster
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38`
+  - Bug: — · Bằng chứng: [ui-QA-07-03-2026-11-28T05-17-53-503Z.json](logs/ui-QA-07-03-2026-11-28T05-17-53-503Z.json) · Automation: —
+  - Lý do kiểm thử lại: SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
+
+## QA-08 · Thuật toán thi đấu
+
+- [ ] **RETEST · QA-08-01 · Mô phỏng giải chuẩn**
+  - Trang/route và điều kiện: TEST LAB · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: 16 đội mặc định → Giải kết thúc và kiểm tra bất biến thành công
+  - Kết quả thực tế: Engine kết thúc ở DONE, verify thành công, 52 trận đã tạo.
+  - Lần gần nhất: 2026-11-28T05:15:58.534Z · Source: ca98bbdf9e17-f4365fe86ab2 · Số lần: 2
+  - Module/dependency: TournamentGraph, Engine
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38`
+  - Bug: — · Bằng chứng: [QA-08-01-2026-11-28T05-15-58-534Z-1920b848-e3db-499b-a01d-c06906206e6d.log](logs/QA-08-01-2026-11-28T05-15-58-534Z-1920b848-e3db-499b-a01d-c06906206e6d.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
+  - Lý do kiểm thử lại: SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
+- [ ] **RETEST · QA-08-02 · Sơ loại và suất miễn ở thể thức cũ**
+  - Trang/route và điều kiện: Thiết lập · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: 5 đội, bật legacy32, chưa phê duyệt rồi phê duyệt → Chặn trước phê duyệt và tạo lịch sau phê duyệt
+  - Kết quả thực tế: Thể thức cũ chặn khi chưa duyệt và mở đúng một trận sơ loại sau khi duyệt.
+  - Lần gần nhất: 2026-11-28T05:15:58.736Z · Source: ca98bbdf9e17-f4365fe86ab2 · Số lần: 2
+  - Module/dependency: TournamentGraph.plan, create
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38`
+  - Bug: — · Bằng chứng: [QA-08-02-2026-11-28T05-15-58-736Z-a39170e6-f7b0-4a2d-8149-4fa9082a80cd.log](logs/QA-08-02-2026-11-28T05-15-58-736Z-a39170e6-f7b0-4a2d-8149-4fa9082a80cd.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
+  - Lý do kiểm thử lại: SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
+- [ ] **RETEST · QA-08-03 · Mô phỏng 22 đội**
+  - Trang/route và điều kiện: Engine · TEST LAB · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: 22 đội xoay cặp, seed mặc định → Nhánh adaptive xuống 16 đội, kết thúc giải và bất biến đạt
+  - Kết quả thực tế: 22 đội, 44 VĐV, mở nhánh adaptive xuống 16 đội. Giải DONE và qua kiểm tra bất biến.
+  - Lần gần nhất: 2026-11-28T05:15:58.648Z · Source: ca98bbdf9e17-f4365fe86ab2 · Số lần: 3
+  - Module/dependency: TournamentGraph, Engine
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38`
+  - Bug: — · Bằng chứng: [QA-08-03-2026-11-28T05-15-58-648Z-6c589642-fcec-4130-a576-f5f7e567a161.log](logs/QA-08-03-2026-11-28T05-15-58-648Z-6c589642-fcec-4130-a576-f5f7e567a161.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
+  - Lý do kiểm thử lại: SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
+- [ ] **RETEST · QA-08-04 · Mô phỏng 32 đội**
+  - Trang/route và điều kiện: Engine · TEST LAB · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: 32 đội xoay cặp, seed mặc định → Vòng double-triangle xuống 16 đội, kết thúc giải và bất biến đạt
+  - Kết quả thực tế: 32 đội, 64 VĐV, vòng double-triangle xuống 16 đội. Giải DONE và qua kiểm tra bất biến.
+  - Lần gần nhất: 2026-11-28T05:15:58.679Z · Source: ca98bbdf9e17-f4365fe86ab2 · Số lần: 3
+  - Module/dependency: TournamentGraph, Engine
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38`
+  - Bug: — · Bằng chứng: [QA-08-04-2026-11-28T05-15-58-679Z-7e9c3699-c624-40cc-9209-6498e4b817ad.log](logs/QA-08-04-2026-11-28T05-15-58-679Z-7e9c3699-c624-40cc-9209-6498e4b817ad.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
+  - Lý do kiểm thử lại: SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
+- [ ] **RETEST · QA-08-05 · Khởi tạo theo quy mô được hỗ trợ**
+  - Trang/route và điều kiện: Engine · TEST LAB · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Fixed 2–64 đội và rotate 4–64 đội, seed mặc định → Lập kế hoạch, đủ VĐV, có trận mở đầu và bất biến đạt
+  - Kết quả thực tế: Tạo và kiểm tra trạng thái mở giải cho 124 cỡ/thể thức (fixed 2–64, rotate 4–64).
+  - Lần gần nhất: 2026-11-28T05:17:28.889Z · Source: ca98bbdf9e17-f4365fe86ab2 · Số lần: 2
+  - Module/dependency: TournamentGraph, Engine
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38`
+  - Bug: — · Bằng chứng: [QA-08-05-2026-11-28T05-17-28-889Z-e39c1918-82f4-42e4-bff7-957405c06e82.log](logs/QA-08-05-2026-11-28T05-17-28-889Z-e39c1918-82f4-42e4-bff7-957405c06e82.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
+  - Lý do kiểm thử lại: SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
+
+## QA-09 · Sơ đồ thi đấu
+
+- [ ] **RETEST · QA-09-01 · Sơ đồ 16 đội và chi tiết nhánh**
+  - Trang/route và điều kiện: Cây thi đấu · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Demo 16 đội → Nhánh và chi tiết tương ứng
+  - Kết quả thực tế: DOM lịch sử ghi <body data-test="PASS"> (dist/branch-16.txt). Phạm vi theo assertion của fixture.
+  - Lần gần nhất: — · Source: legacy-628b0919207a · Số lần: 1
+  - Module/dependency: BracketRenderer
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: [legacy-branch-16.txt](evidence/legacy-branch-16.txt) · Automation: —
+  - Lý do kiểm thử lại: Log cũ ghi PASS. Cần xác nhận trên source hiện tại.
+- [ ] **RETEST · QA-09-02 · Sơ đồ giải 5 đội**
+  - Trang/route và điều kiện: Cây thi đấu · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Giải 5 đội → Hiển thị giai đoạn mở đầu và các nhánh
+  - Kết quả thực tế: DOM lịch sử ghi <body data-test="PASS"> (dist/branch-5.txt). Phạm vi theo assertion của fixture.
+  - Lần gần nhất: — · Source: legacy-628b0919207a · Số lần: 1
+  - Module/dependency: BracketRenderer
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: [legacy-branch-5.txt](evidence/legacy-branch-5.txt) · Automation: —
+  - Lý do kiểm thử lại: Log cũ ghi PASS. Cần xác nhận trên source hiện tại.
+- [ ] **NOT TESTED · QA-09-03 · Zoom, kéo, TV và in**
+  - Trang/route và điều kiện: Cây thi đấu · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Cây có nhiều nút → Giữ được nội dung khi chuyển chế độ
+  - Kết quả thực tế: —
+  - Lần gần nhất: — · Source: — · Số lần: 0
+  - Module/dependency: BracketRenderer, CSS
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: — · Automation: —
+  - Lý do kiểm thử lại: —
+- [ ] **RETEST · QA-09-04 · Tên VĐV khi snapshot thiếu trình độ**
+  - Trang/route và điều kiện: /viewer · Viewer dùng snapshot QA rút gọn
+  - Dữ liệu và kỳ vọng: Snapshot 32 VĐV chỉ có playerId và name, mở sơ đồ và chi tiết vòng 2 → Tên vẫn hiển thị và không có chữ undefined cạnh tên
+  - Kết quả thực tế: API QA trả 32 VĐV đều không có skillLevel. DOM Viewer hiện 120 thẻ đội; kiểm tra sơ đồ và hộp chi tiết vòng 2 đều có tên VĐV và không có chữ undefined.
+  - Lần gần nhất: 2026-11-28T05:17:53.539Z · Source: ca98bbdf9e17-f4365fe86ab2 · Số lần: 2
+  - Module/dependency: liveSnapshot, pair, displayTeam, drawBlock, Viewer Worker
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38`, worker.mjs `f51bba0da61306d81763ae5a6775db24e6e0ee2105d2fd67b55319ca0a915b41`
+  - Bug: BUG-0004 · Bằng chứng: [ui-QA-09-04-2026-11-28T05-17-53-539Z.json](logs/ui-QA-09-04-2026-11-28T05-17-53-539Z.json) · Automation: —
+  - Lý do kiểm thử lại: SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
+
+## QA-10 · Nhập và chỉnh sửa kết quả
+
+- [ ] **RETEST · QA-10-01 · Ghi đội thắng và tỷ số**
+  - Trang/route và điều kiện: Vận hành · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Một trận đang chờ, tỷ số hợp lệ → Lưu đúng đội thắng và tỷ số
+  - Kết quả thực tế: BTC lưu thành công; Viewer đổi 0/4 → 1/4. Chi tiết trận hiện 21-17, Đội 04 THẮNG vào chung kết và Đội 01 THUA xuống tranh hạng ba.
+  - Lần gần nhất: 2026-11-28T05:21:21.855Z · Source: ca98bbdf9e17-f4365fe86ab2 · Số lần: 2
+  - Module/dependency: Engine.result, validateScore
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38`
+  - Bug: — · Bằng chứng: [ui-QA-10-01-2026-11-28T05-21-21-855Z.json](logs/ui-QA-10-01-2026-11-28T05-21-21-855Z.json) · Automation: —
+  - Lý do kiểm thử lại: SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
+- [ ] **RETEST · QA-10-02 · Sửa tỷ số và đổi đội thắng**
+  - Trang/route và điều kiện: Vận hành · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Sửa trận có kết quả → Kết quả và nhánh phụ thuộc nhất quán
+  - Kết quả thực tế: BTC và Viewer đều hiển thị 17-21 ở chi tiết trận; Đội 01 chuyển vào chung kết cùng Đội 03, Đội 04 chuyển xuống tranh hạng ba cùng Đội 02. Sửa lại 21-19, Đội 04 trở lại chung kết.
+  - Lần gần nhất: 2026-11-28T05:21:21.855Z · Source: ca98bbdf9e17-f4365fe86ab2 · Số lần: 1
+  - Module/dependency: prepareResult, rebuildResult
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38`
+  - Bug: — · Bằng chứng: [ui-QA-10-02-2026-11-28T05-21-21-855Z.json](logs/ui-QA-10-02-2026-11-28T05-21-21-855Z.json) · Automation: —
+  - Lý do kiểm thử lại: SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
+
+## QA-11 · Tính điểm và chuyển vòng
+
+- [ ] **NOT TESTED · QA-11-01 · Cập nhật điểm và vòng**
+  - Trang/route và điều kiện: Vận hành · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Hoàn tất một nhóm và vòng → Lượt sau và suất đi tiếp đúng
+  - Kết quả thực tế: —
+  - Lần gần nhất: — · Source: — · Số lần: 0
+  - Module/dependency: roundLedger, Engine
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: — · Automation: —
+  - Lý do kiểm thử lại: —
+
+## QA-12 · Đảo đồng đội
+
+- [ ] **RETEST · QA-12-01 · Chờ đủ kết quả trước khi đảo**
+  - Trang/route và điều kiện: Vận hành · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Hoàn thành từng trận cần thiết → Nút đảo chỉ mở khi đủ điều kiện
+  - Kết quả thực tế: DOM lịch sử ghi <body data-test="PASS"> (dist/gated-rotation.txt). Phạm vi theo assertion của fixture.
+  - Lần gần nhất: — · Source: legacy-f380205d18be · Số lần: 1
+  - Module/dependency: waitingRotations
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: [legacy-gated-rotation.txt](evidence/legacy-gated-rotation.txt) · Automation: —
+  - Lý do kiểm thử lại: Log cũ ghi PASS. Cần xác nhận trên source hiện tại.
+- [ ] **RETEST · QA-12-02 · Đảo cặp thủ công**
+  - Trang/route và điều kiện: Vận hành · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Mở đảo nhóm đủ điều kiện → Cặp mới hợp lệ và lượt mới mở
+  - Kết quả thực tế: DOM lịch sử ghi <body data-test="PASS"> (dist/manual-rotation.txt). Phạm vi theo assertion của fixture.
+  - Lần gần nhất: — · Source: legacy-2f7b740f318b · Số lần: 1
+  - Module/dependency: rotate, showDrawLottery
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: [legacy-manual-rotation.txt](evidence/legacy-manual-rotation.txt) · Automation: —
+  - Lý do kiểm thử lại: Log cũ ghi PASS. Cần xác nhận trên source hiện tại.
+- [ ] **RETEST · QA-12-03 · Phục hồi và xác nhận đảo cặp của giải thật**
+  - Trang/route và điều kiện: BTC → Vận hành/Cây thi đấu → Chi tiết bảng · Dữ liệu mẫu qua main.py --qa-local; xác minh trình duyệt, API và lưu trữ
+  - Dữ liệu và kỳ vọng: Giải thật QA đã hoàn tất hai lượt; 8/16/22/32 đội và nhánh lẻ/miễn → Hiện điều kiện, bốc lại trước xác nhận, lập đúng hai trận cho bốn đội, giữ tỷ số đã ghi, không đảo nhóm hai đội
+  - Kết quả thực tế: Sau 16 trận đã xác nhận, cả bốn nhóm WW/WL/LW/LL có bốn đội, không có trận và waitingRotations trả rỗng.
+  - Lần gần nhất: 2026-11-28T05:34:27.017Z · Source: ca98bbdf9e17-f4365fe86ab2 · Số lần: 1
+  - Module/dependency: Engine, BracketRenderer, localStorage, Publisher, SQLite
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38`, main.py `4d08fb0c166f9a484a074e0a64a33a817ab7704c62bc80f921dbf21121cce6cd`
+  - Bug: BUG-0006 · Bằng chứng: [p0-rotation-before.json](logs/p0-rotation-before.json) · Automation: [rotation-p0.mjs](tests/rotation-p0.mjs)
+  - Lý do kiểm thử lại: Firefox đã xác nhận đủ WW/WL/LW/LL, bốc lại và xếp hai trận cho mỗi nhóm ở cả ba giải 16 đội; chưa tái kiểm đủ phạm vi 8/22/32 và phục hồi giải cũ bằng trình duyệt.
+
+## QA-13 · Điều hành sân
+
+- [ ] **NOT TESTED · QA-13-01 · Thiết lập số hiệu sân và xếp lịch**
+  - Trang/route và điều kiện: Lịch sân · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Số sân tùy chỉnh → Không trùng sân hoặc VĐV cùng thời điểm
+  - Kết quả thực tế: —
+  - Lần gần nhất: — · Source: — · Số lần: 0
+  - Module/dependency: schedule, saveCourtSettings
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: — · Automation: —
+  - Lý do kiểm thử lại: —
+- [ ] **RETEST · QA-13-02 · Bắt đầu trận**
+  - Trang/route và điều kiện: Vận hành · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Trận chờ và trận đã bắt đầu → Chỉ trận hợp lệ chuyển đang đấu
+  - Kết quả thực tế: Trận chờ chuyển sang đang đấu, lần bắt đầu thứ hai bị từ chối.
+  - Lần gần nhất: 2026-11-28T05:15:58.764Z · Source: ca98bbdf9e17-f4365fe86ab2 · Số lần: 2
+  - Module/dependency: Engine.start
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38`
+  - Bug: — · Bằng chứng: [QA-13-02-2026-11-28T05-15-58-764Z-9f247de4-0590-405c-bbcf-acd7b71b5070.log](logs/QA-13-02-2026-11-28T05-15-58-764Z-9f247de4-0590-405c-bbcf-acd7b71b5070.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
+  - Lý do kiểm thử lại: SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
+- [ ] **NOT TESTED · QA-13-03 · Bốc thăm sân**
+  - Trang/route và điều kiện: Lịch sân · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Demo và sân khả dụng → Trận nhận sân khả dụng
+  - Kết quả thực tế: —
+  - Lần gần nhất: — · Source: — · Số lần: 0
+  - Module/dependency: schedule, showDrawLottery
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: — · Automation: —
+  - Lý do kiểm thử lại: —
+- [ ] **FAIL · QA-13-04 · Lịch dùng chung ba nội dung, VĐV đăng ký chéo**
+  - Trang/route và điều kiện: Lịch sân · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Ba giải thật 16 đội cùng số sân và hai VĐV mẫu tham dự chéo → Không có khoảng thời gian chồng lấn trên cùng sân hoặc với cùng VĐV
+  - Kết quả thực tế: API của ba lịch mở màn có 24 cặp trùng sân và 1 cặp trùng VĐV. Engine lập lịch riêng theo từng state; không có bộ phân bổ sân hoặc hồ sơ VĐV dùng chung.
+  - Lần gần nhất: 2026-11-28T06:43:09.635Z · Source: ca98bbdf9e17-619f2d868050 · Số lần: 1
+  - Module/dependency: schedule, saveCourtSettings
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `e55b4864401f987dd84579bb67675ed3cb5cec8c53c157df37e863ad0f2389a5`
+  - Bug: BUG-0007 · Bằng chứng: [full-e2e-interleaved-1795848046624.jsonl](traces/full-e2e-interleaved-1795848046624.jsonl), [shared-schedule.png](screenshots/full-e2e-interleaved-1795848046624/shared-schedule.png) · Automation: [full-e2e-firefox.mjs](tests/full-e2e-firefox.mjs)
+  - Lý do kiểm thử lại: —
+
+## QA-14 · Xác định thứ hạng và vô địch
+
+- [x] **PASS · QA-14-01 · Xếp hạng và podium**
+  - Trang/route và điều kiện: Kết quả chung cuộc · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Chạy hết giải 16 đội → Có đủ danh hiệu theo thể thức
+  - Kết quả thực tế: Ba nội dung đều có nhất, nhì, ba và hạng tư trên Viewer, đối chiếu tên VĐV và dữ liệu giải.
+  - Lần gần nhất: 2026-11-28T06:43:09.635Z · Source: ca98bbdf9e17-619f2d868050 · Số lần: 1
+  - Module/dependency: podium, Engine
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `e55b4864401f987dd84579bb67675ed3cb5cec8c53c157df37e863ad0f2389a5`
+  - Bug: — · Bằng chứng: [full-e2e-verify-1795848139417.jsonl](traces/full-e2e-verify-1795848139417.jsonl), [viewer-final-nam.png](screenshots/full-e2e-verify-1795848139417/viewer-final-nam.png), [viewer-final-mixed.png](screenshots/full-e2e-verify-1795848139417/viewer-final-mixed.png), [viewer-final-nữ.png](screenshots/full-e2e-verify-1795848139417/viewer-final-n%E1%BB%AF.png) · Automation: —
+  - Lý do kiểm thử lại: —
+
+## QA-15 · Lưu và khôi phục giải
+
+- [ ] **NOT TESTED · QA-15-01 · Khôi phục sau tải lại trang**
+  - Trang/route và điều kiện: / · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Tạo giải mẫu và reload → Giữ dữ liệu và nội dung giải đã lưu
+  - Kết quả thực tế: —
+  - Lần gần nhất: — · Source: — · Số lần: 0
+  - Module/dependency: localStorage, save
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: — · Automation: —
+  - Lý do kiểm thử lại: —
+- [ ] **NOT TESTED · QA-15-02 · Hoàn tác kết quả cuối**
+  - Trang/route và điều kiện: Dữ liệu · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Nhập kết quả làm phát sinh trận → Hoàn tác kết quả và trận phụ thuộc
+  - Kết quả thực tế: —
+  - Lần gần nhất: — · Source: — · Số lần: 0
+  - Module/dependency: save, undo
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: — · Automation: —
+  - Lý do kiểm thử lại: —
+
+## QA-16 · Import và Export
+
+- [ ] **NOT TESTED · QA-16-01 · Vòng khứ hồi JSON**
+  - Trang/route và điều kiện: Dữ liệu · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Xuất, tải và nhập JSON mẫu → Khôi phục giải tương đương
+  - Kết quả thực tế: —
+  - Lần gần nhất: — · Source: — · Số lần: 0
+  - Module/dependency: download, import, Engine.verify
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: — · Automation: —
+  - Lý do kiểm thử lại: —
+- [ ] **NOT TESTED · QA-16-02 · Xuất CSV trận**
+  - Trang/route và điều kiện: Dữ liệu · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Giải có kết quả → Header, sân, đội thắng và dấu tiếng Việt đúng
+  - Kết quả thực tế: —
+  - Lần gần nhất: — · Source: — · Số lần: 0
+  - Module/dependency: download, csv
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: — · Automation: —
+  - Lý do kiểm thử lại: —
+
+## QA-17 · Backend và API
+
+- [x] **PASS · QA-17-01 · Đọc snapshot và ETag**
+  - Trang/route và điều kiện: /api/live · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: R2 giả lập rỗng rồi có bản ghi → 200, nội dung hợp lệ và 304 khi ETag khớp
+  - Kết quả thực tế: Đọc rỗng 200, đọc snapshot 200 và trả 304 khi ETag trùng.
+  - Lần gần nhất: 2026-11-28T05:17:28.754Z · Source: ca98bbdf9e17-f4365fe86ab2 · Số lần: 2
+  - Module/dependency: Worker, R2
+  - Tệp/SHA-256: worker.mjs `f51bba0da61306d81763ae5a6775db24e6e0ee2105d2fd67b55319ca0a915b41`, .openai/hosting.json `444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a`
+  - Bug: — · Bằng chứng: [QA-17-01-2026-11-28T05-17-28-754Z-c714456f-58c6-4022-9801-80b12dadffcb.log](logs/QA-17-01-2026-11-28T05-17-28-754Z-c714456f-58c6-4022-9801-80b12dadffcb.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
+  - Lý do kiểm thử lại: —
+- [ ] **RETEST · QA-17-02 · Nhận snapshot tại BTC**
+  - Trang/route và điều kiện: /admin/sync · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: POST hợp lệ từ trang BTC → 202 và lưu snapshot
+  - Kết quả thực tế: BTC POST snapshot mẫu nhận 202. Endpoint đọc của Viewer trả đúng snapshot từng byte.
+  - Lần gần nhất: 2026-11-28T05:15:58.564Z · Source: ca98bbdf9e17-f4365fe86ab2 · Số lần: 2
+  - Module/dependency: Python HTTP, SQLite
+  - Tệp/SHA-256: main.py `4d08fb0c166f9a484a074e0a64a33a817ab7704c62bc80f921dbf21121cce6cd`, Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38`
+  - Bug: — · Bằng chứng: [QA-17-02-2026-11-28T05-15-58-564Z-552b2a29-758a-43fa-9eaf-1f40b103053d.log](logs/QA-17-02-2026-11-28T05-15-58-564Z-552b2a29-758a-43fa-9eaf-1f40b103053d.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
+  - Lý do kiểm thử lại: SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
+
+## QA-18 · Database
+
+- [x] **PASS · QA-18-01 · Lưu qua restart và tăng revision**
+  - Trang/route và điều kiện: SQLite publisher · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Ghi hai snapshot vào DB tạm → Revision tăng và snapshot mới còn sau restart
+  - Kết quả thực tế: Queued revisions 1 and 2. A separate Python process read revision 2, latest snapshot and pending state.
+  - Lần gần nhất: 2026-11-28T04:10:53.600Z · Source: ca98bbdf9e17-2bbd7a1c9eb8 · Số lần: 1
+  - Module/dependency: SQLite, Publisher
+  - Tệp/SHA-256: main.py `4d08fb0c166f9a484a074e0a64a33a817ab7704c62bc80f921dbf21121cce6cd`
+  - Bug: — · Bằng chứng: [QA-18-01-2026-11-28T04-10-53-600Z-60d620fa-3ac9-4fd5-815a-05734bfee1e5.log](logs/QA-18-01-2026-11-28T04-10-53-600Z-60d620fa-3ac9-4fd5-815a-05734bfee1e5.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
+  - Lý do kiểm thử lại: —
+- [x] **PASS · QA-18-02 · Ghi và đọc snapshot**
+  - Trang/route và điều kiện: R2 live.json · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Bucket giả lập với dữ liệu mẫu → PUT 204 và GET trả dữ liệu vừa lưu
+  - Kết quả thực tế: Adapter R2 giả lập nhận ghi 204 và đọc lại snapshot giống từng byte.
+  - Lần gần nhất: 2026-11-28T05:17:28.809Z · Source: ca98bbdf9e17-f4365fe86ab2 · Số lần: 2
+  - Module/dependency: Worker, R2
+  - Tệp/SHA-256: worker.mjs `f51bba0da61306d81763ae5a6775db24e6e0ee2105d2fd67b55319ca0a915b41`, .openai/hosting.json `444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a`
+  - Bug: — · Bằng chứng: [QA-18-02-2026-11-28T05-17-28-809Z-2ff36ac5-397e-4b02-bf3e-eafb3e825b62.log](logs/QA-18-02-2026-11-28T05-17-28-809Z-2ff36ac5-397e-4b02-bf3e-eafb3e825b62.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
+  - Lý do kiểm thử lại: —
+
+## QA-19 · Đồng bộ realtime
+
+- [ ] **NOT TESTED · QA-19-01 · Viewer nhận và đổi nội dung**
+  - Trang/route và điều kiện: /viewer · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Nam, nữ, hỗn hợp cùng snapshot → Viewer render đúng nội dung và thay đổi mới
+  - Kết quả thực tế: —
+  - Lần gần nhất: — · Source: — · Số lần: 0
+  - Module/dependency: refreshLive, selectLiveEvent
+  - Tệp/SHA-256: worker.mjs `—`, .openai/hosting.json `—`
+  - Bug: — · Bằng chứng: — · Automation: —
+  - Lý do kiểm thử lại: —
+- [ ] **RETEST · QA-19-02 · Đồng bộ BTC đến viewer local**
+  - Trang/route và điều kiện: /admin/sync → /viewer · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Hai tab QA, sửa kết quả → Viewer thấy thay đổi sau chu kỳ cập nhật
+  - Kết quả thực tế: Viewer tự đổi 0/4 → 1/4 và cập nhật nhánh chung kết khi đổi đội thắng mà không reload. Chi tiết mở lại hiện 17-21 rồi 21-19 cùng đội thắng đúng. Popup đang mở là ca riêng QA-19-03.
+  - Lần gần nhất: 2026-11-28T05:21:21.855Z · Source: ca98bbdf9e17-f4365fe86ab2 · Số lần: 2
+  - Module/dependency: Python, SQLite, fetch
+  - Tệp/SHA-256: main.py `4d08fb0c166f9a484a074e0a64a33a817ab7704c62bc80f921dbf21121cce6cd`, Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38`
+  - Bug: — · Bằng chứng: [ui-QA-19-02-2026-11-28T05-21-21-855Z.json](logs/ui-QA-19-02-2026-11-28T05-21-21-855Z.json) · Automation: —
+  - Lý do kiểm thử lại: SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
+- [x] **PASS · QA-19-03 · Tự cập nhật popup chi tiết trận đang mở**
+  - Trang/route và điều kiện: /viewer · Hai tab trên máy chủ QA; chi tiết bán kết Viewer đã mở trước khi sửa kết quả
+  - Dữ liệu và kỳ vọng: Trận 1 từ 17-21, Đội 01 thắng, sang 21-19, Đội 04 thắng → Popup đang mở cập nhật tỷ số và nhãn thắng/thua sau khi sơ đồ nhận kết quả mới
+  - Kết quả thực tế: Popup mở sẵn cập nhật cả tỷ số và đội thắng, khớp Viewer API sau sửa kết quả.
+  - Lần gần nhất: 2026-11-28T06:43:09.635Z · Source: ca98bbdf9e17-619f2d868050 · Số lần: 2
+  - Module/dependency: refreshLive, renderLive, BracketRenderer.showReferenceDetail
+  - Tệp/SHA-256: main.py `4d08fb0c166f9a484a074e0a64a33a817ab7704c62bc80f921dbf21121cce6cd`, Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `e55b4864401f987dd84579bb67675ed3cb5cec8c53c157df37e863ad0f2389a5`
+  - Bug: — · Bằng chứng: [full-e2e-full-1795847922106.jsonl](traces/full-e2e-full-1795847922106.jsonl), [viewer-before-edit.png](screenshots/full-e2e-full-1795847922106/viewer-before-edit.png), [viewer-after-edit.png](screenshots/full-e2e-full-1795847922106/viewer-after-edit.png) · Automation: —
+  - Lý do kiểm thử lại: —
+
+## QA-20 · Hiệu năng
+
+- [ ] **NOT TESTED · QA-20-01 · Mô phỏng hàng loạt**
+  - Trang/route và điều kiện: TEST LAB · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: 100 giải với seed liên tiếp → Báo số hoàn thành, lỗi, thời gian và dừng được
+  - Kết quả thực tế: —
+  - Lần gần nhất: — · Source: — · Số lần: 0
+  - Module/dependency: Engine, batch
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: — · Automation: —
+  - Lý do kiểm thử lại: —
+- [ ] **NOT TESTED · QA-20-02 · Render giải lớn**
+  - Trang/route và điều kiện: Sơ đồ toàn giải · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Nhiều vòng, desktop và di động → Đo thời gian render và độ phản hồi
+  - Kết quả thực tế: —
+  - Lần gần nhất: — · Source: — · Số lần: 0
+  - Module/dependency: BracketRenderer, CSS
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: — · Automation: —
+  - Lý do kiểm thử lại: —
+
+## QA-21 · Bảo mật
+
+- [x] **PASS · QA-21-01 · Kiểm tra quyền ghi thông thường**
+  - Trang/route và điều kiện: /api/live · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Không có khóa và khóa QA đúng → Từ chối yêu cầu thiếu khóa, ghi hợp lệ với khóa QA
+  - Kết quả thực tế: Worker trả 403 khi thiếu khóa và 204 với khóa mẫu đúng.
+  - Lần gần nhất: 2026-11-28T05:17:28.837Z · Source: ca98bbdf9e17-f4365fe86ab2 · Số lần: 2
+  - Module/dependency: Worker, Web Crypto, R2
+  - Tệp/SHA-256: worker.mjs `f51bba0da61306d81763ae5a6775db24e6e0ee2105d2fd67b55319ca0a915b41`, .openai/hosting.json `444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a`
+  - Bug: — · Bằng chứng: [QA-21-01-2026-11-28T05-17-28-837Z-174a52c2-13e6-4acd-9f31-518f6657653a.log](logs/QA-21-01-2026-11-28T05-17-28-837Z-174a52c2-13e6-4acd-9f31-518f6657653a.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
+  - Lý do kiểm thử lại: —
+- [ ] **NOT TESTED · QA-21-02 · Viewer chỉ đọc**
+  - Trang/route và điều kiện: /viewer · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Mở giao diện công khai → Không có nút sửa giải hoặc nhập khóa
+  - Kết quả thực tế: —
+  - Lần gần nhất: — · Source: — · Số lần: 0
+  - Module/dependency: viewer, renderLive
+  - Tệp/SHA-256: worker.mjs `—`, .openai/hosting.json `—`, Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: — · Automation: —
+  - Lý do kiểm thử lại: —
+
+## QA-22 · Xử lý lỗi
+
+- [ ] **NOT TESTED · QA-22-01 · JSON nhập không hợp lệ**
+  - Trang/route và điều kiện: Dữ liệu · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: File JSON hỏng hoặc schema sai → Hiện lỗi và giữ dữ liệu hiện tại
+  - Kết quả thực tế: —
+  - Lần gần nhất: — · Source: — · Số lần: 0
+  - Module/dependency: import, Engine.verify
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: — · Automation: —
+  - Lý do kiểm thử lại: —
+- [x] **PASS · QA-22-02 · Từ chối snapshot sai schema**
+  - Trang/route và điều kiện: /api/live · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: JSON mẫu thiếu trường bắt buộc → 400 và giữ snapshot
+  - Kết quả thực tế: Worker trả 400 cho snapshot sai schema và giữ nguyên bản ghi trước đó.
+  - Lần gần nhất: 2026-11-28T05:17:28.862Z · Source: ca98bbdf9e17-f4365fe86ab2 · Số lần: 2
+  - Module/dependency: Worker, R2
+  - Tệp/SHA-256: worker.mjs `f51bba0da61306d81763ae5a6775db24e6e0ee2105d2fd67b55319ca0a915b41`, .openai/hosting.json `444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a`
+  - Bug: — · Bằng chứng: [QA-22-02-2026-11-28T05-17-28-862Z-6f13fc6d-3886-4493-8842-f5bf4c3e80af.log](logs/QA-22-02-2026-11-28T05-17-28-862Z-6f13fc6d-3886-4493-8842-f5bf4c3e80af.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
+  - Lý do kiểm thử lại: —
+
+## QA-23 · Khả năng phục hồi
+
+- [x] **PASS · QA-23-01 · Thử lại sau mất kết nối**
+  - Trang/route và điều kiện: Publisher · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Endpoint QA trả lỗi rồi hoạt động → Snapshot pending được gửi lại
+  - Kết quả thực tế: Observed pending after 503, then automatic retry succeeded with the original snapshot.
+  - Lần gần nhất: 2026-11-28T04:12:14.796Z · Source: ca98bbdf9e17-2bbd7a1c9eb8 · Số lần: 3
+  - Module/dependency: Publisher, urllib, SQLite
+  - Tệp/SHA-256: main.py `4d08fb0c166f9a484a074e0a64a33a817ab7704c62bc80f921dbf21121cce6cd`
+  - Bug: — · Bằng chứng: [QA-23-01-2026-11-28T04-12-14-796Z-de165317-668d-4fb8-b749-a6ec79d4e1e3.log](logs/QA-23-01-2026-11-28T04-12-14-796Z-de165317-668d-4fb8-b749-a6ec79d4e1e3.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
+  - Lý do kiểm thử lại: —
+- [ ] **NOT TESTED · QA-23-02 · Phục hồi sau lỗi đọc**
+  - Trang/route và điều kiện: /viewer · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Backend QA ngắt rồi trả snapshot → Viewer hiển thị lại snapshot mới
+  - Kết quả thực tế: —
+  - Lần gần nhất: — · Source: — · Số lần: 0
+  - Module/dependency: refreshLive, fetch
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: — · Automation: —
+  - Lý do kiểm thử lại: —
+
+## QA-24 · Kiểm thử End-to-End
+
+- [x] **PASS · QA-24-01 · Luồng BTC đến công bố vô địch**
+  - Trang/route và điều kiện: / → /viewer · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Giải mẫu ở chế độ QA → Tạo, đấu, lưu và công bố kết quả
+  - Kết quả thực tế: Tạo và hoàn thành cả ba nội dung 16 đội bằng thao tác BTC. Cả ba xếp hạng Viewer khớp API. Luồng xen kẽ hoàn tất nhưng có lỗi lịch dùng chung ghi riêng QA-13-04.
+  - Lần gần nhất: 2026-11-28T06:43:09.635Z · Source: ca98bbdf9e17-619f2d868050 · Số lần: 1
+  - Module/dependency: UI, Engine, Python, SQLite
+  - Tệp/SHA-256: main.py `4d08fb0c166f9a484a074e0a64a33a817ab7704c62bc80f921dbf21121cce6cd`, Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `e55b4864401f987dd84579bb67675ed3cb5cec8c53c157df37e863ad0f2389a5`
+  - Bug: — · Bằng chứng: [full-e2e-acceptance.json](traces/full-e2e-acceptance.json), [full-e2e-full-1795847922106.jsonl](traces/full-e2e-full-1795847922106.jsonl), [full-e2e-interleaved-1795848046624.jsonl](traces/full-e2e-interleaved-1795848046624.jsonl), [full-e2e-verify-1795848139417.jsonl](traces/full-e2e-verify-1795848139417.jsonl) · Automation: —
+  - Lý do kiểm thử lại: —
+
+## QA-25 · Kiểm thử hồi quy
+
+- [ ] **RETEST · QA-25-01 · Smoke Engine và API viewer**
+  - Trang/route và điều kiện: / và /api/live · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Giải mặc định, public viewer và bucket giả lập → Giải kết thúc, route viewer và API đọc được
+  - Kết quả thực tế: Engine hoàn tất 52 trận. Worker phục vụ HTML viewer và API đọc trả 200.
+  - Lần gần nhất: 2026-11-28T05:15:58.620Z · Source: ca98bbdf9e17-f4365fe86ab2 · Số lần: 2
+  - Module/dependency: Engine, Worker
+  - Tệp/SHA-256: worker.mjs `f51bba0da61306d81763ae5a6775db24e6e0ee2105d2fd67b55319ca0a915b41`, .openai/hosting.json `444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a`, Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38`
+  - Bug: — · Bằng chứng: [QA-25-01-2026-11-28T05-15-58-620Z-91e80ddd-2b37-4da7-8821-7a0fbab27890.log](logs/QA-25-01-2026-11-28T05-15-58-620Z-91e80ddd-2b37-4da7-8821-7a0fbab27890.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
+  - Lý do kiểm thử lại: SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
+
+## QA-26 · Thiết lập giải
+
+- [ ] **NOT TESTED · QA-26-01 · Dự toán thời gian thuê sân**
+  - Trang/route và điều kiện: Thiết lập · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Ngân sách phút thấp → Hiện cảnh báo trước xác nhận
+  - Kết quả thực tế: —
+  - Lần gần nhất: — · Source: — · Số lần: 0
+  - Module/dependency: plan, TournamentGraph
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: — · Automation: —
+  - Lý do kiểm thử lại: —
+
+## QA-27 · TEST LAB
+
+- [ ] **NOT TESTED · QA-27-01 · Cô lập giải TEST và giải thật**
+  - Trang/route và điều kiện: TEST LAB · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Tạo hai giải mẫu rồi đổi chế độ → Dữ liệu và tác vụ publish tách riêng
+  - Kết quả thực tế: —
+  - Lần gần nhất: — · Source: — · Số lần: 0
+  - Module/dependency: mode, localStorage, queueLive
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: — · Automation: —
+  - Lý do kiểm thử lại: —
+
+## QA-28 · Khả năng tiếp cận
+
+- [ ] **NOT TESTED · QA-28-01 · Nhãn trường và trạng thái hỗ trợ đọc**
+  - Trang/route và điều kiện: / và /viewer · Dữ liệu mẫu trong môi trường QA cô lập
+  - Dữ liệu và kỳ vọng: Điều hướng bằng bàn phím và trình đọc → Nhãn, thứ tự focus và thông báo có nghĩa
+  - Kết quả thực tế: —
+  - Lần gần nhất: — · Source: — · Số lần: 0
+  - Module/dependency: HTML, ARIA, CSS
+  - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
+  - Bug: — · Bằng chứng: — · Automation: —
+  - Lý do kiểm thử lại: —

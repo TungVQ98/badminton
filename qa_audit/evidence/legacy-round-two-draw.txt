@@ -1,0 +1,5 @@
+Trích bằng chứng lịch sử
+dist/round-two-draw.txt SHA-256 689b2a183d05b55ca6362d249df1832ad0c8f7d65285482e42c2f01959d2051b
+dist/round-two-draw.html SHA-256 3598b7aa1cf886e5b64fd9897abea80adbaf31aebd032796c63252ad99cb1cd4
+<body data-test="PASS">
+Tệp gốc trong dist/. Chưa xác định được commit và thời điểm chạy.

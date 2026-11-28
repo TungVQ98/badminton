@@ -1,0 +1,21 @@
+{
+  "node": "v22.22.3",
+  "python": null,
+  "virtualenv": [],
+  "manifests": [],
+  "backend": true,
+  "frontend": "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+  "qaDatabase": "Dùng SQLite mới cho mỗi lần chạy backend; không dùng DB có sẵn.",
+  "qaPorts": [
+    "  TCP    127.0.0.1:8886         127.0.0.1:8765         SYN_SENT        2256"
+  ],
+  "chrome": [
+    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+  ],
+  "firefox": [
+    "C:\\Program Files\\Mozilla Firefox\\firefox.exe"
+  ],
+  "playwright": null,
+  "browserMcp": "Agent xác minh bằng công cụ tương tác trong phiên."
+}
+

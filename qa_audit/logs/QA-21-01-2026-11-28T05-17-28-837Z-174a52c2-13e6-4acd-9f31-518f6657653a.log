@@ -1,0 +1,27 @@
+{
+  "id": "QA-21-01",
+  "at": "2026-11-28T05:17:28.837Z",
+  "source": "ca98bbdf9e17-f4365fe86ab2",
+  "commit": "ca98bbdf9e17c149c51d26c65e89b7afd46c3b29",
+  "hashes": {
+    "worker.mjs": "f51bba0da61306d81763ae5a6775db24e6e0ee2105d2fd67b55319ca0a915b41",
+    ".openai/hosting.json": "444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a"
+  },
+  "environment": "Node v22.22.3 · Engine VM và Worker Request/Response với R2 ghi trong bộ nhớ",
+  "input": "Không có khóa và khóa QA đúng",
+  "name": "Kiểm tra quyền ghi thông thường",
+  "expected": "Từ chối yêu cầu thiếu khóa, ghi hợp lệ với khóa QA",
+  "dependencies": [
+    "Worker",
+    "Web Crypto",
+    "R2"
+  ],
+  "sessionId": "QA-2026-11-28T04:03:46.048Z",
+  "attempt": 2,
+  "evidence": [
+    "logs/QA-21-01-2026-11-28T05-17-28-837Z-174a52c2-13e6-4acd-9f31-518f6657653a.log"
+  ],
+  "bug": null,
+  "actual": "Worker trả 403 khi thiếu khóa và 204 với khóa mẫu đúng.",
+  "status": "PASS"
+}

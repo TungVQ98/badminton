@@ -1,0 +1,336 @@
+{
+  "at": "2026-11-28T06:43:09.635Z",
+  "outcome": "NOT READY",
+  "production": {
+    "url": "http://127.0.0.1:8765/",
+    "status": 200,
+    "access": "GET only"
+  },
+  "full": "traces/full-e2e-full-1795847922106.jsonl",
+  "cross": "traces/full-e2e-interleaved-1795848046624.jsonl",
+  "viewer": "traces/full-e2e-verify-1795848139417.jsonl",
+  "finals": [
+    {
+      "mode": "nam",
+      "teams": 16,
+      "total": 52,
+      "max": 12,
+      "phase": "DONE",
+      "evidence": [
+        "screenshots/full-e2e-full-1795847922106/final-nam.png",
+        "screenshots/full-e2e-interleaved-1795848046624/interleaved-final-nam.png",
+        "screenshots/full-e2e-verify-1795848139417/viewer-final-nam.png"
+      ]
+    },
+    {
+      "mode": "mixed",
+      "teams": 16,
+      "total": 52,
+      "max": 12,
+      "phase": "DONE",
+      "evidence": [
+        "screenshots/full-e2e-full-1795847922106/final-mixed.png",
+        "screenshots/full-e2e-interleaved-1795848046624/interleaved-final-mixed.png",
+        "screenshots/full-e2e-verify-1795848139417/viewer-final-mixed.png"
+      ]
+    },
+    {
+      "mode": "nữ",
+      "teams": 16,
+      "total": 52,
+      "max": 11,
+      "phase": "DONE",
+      "evidence": [
+        "screenshots/full-e2e-full-1795847922106/final-nữ.png",
+        "screenshots/full-e2e-interleaved-1795848046624/interleaved-final-nữ.png",
+        "screenshots/full-e2e-verify-1795848139417/viewer-final-nữ.png"
+      ]
+    }
+  ],
+  "bug5": {
+    "before": "traces/full-e2e-repro-1795847713870.jsonl",
+    "after": {
+      "at": "2026-11-28T06:38:51.503Z",
+      "step": "viewer-popup",
+      "updated": true,
+      "oldVisible": false,
+      "newVisible": true,
+      "winner": "Đội 12\nQA nam 20\nQA nam 22\n✓ THẮNG · Đến Bảng B · Nhánh thắng",
+      "names": [
+        "QA nam 20",
+        "QA nam 22"
+      ],
+      "before": "screenshots/full-e2e-full-1795847922106/viewer-before-edit.png",
+      "after": "screenshots/full-e2e-full-1795847922106/viewer-after-edit.png"
+    }
+  },
+  "bug6": {
+    "branchRotations": [
+      {
+        "mode": "nam",
+        "group": "V1-L3-N1",
+        "matches": 2
+      },
+      {
+        "mode": "nam",
+        "group": "V1-L3-N2",
+        "matches": 2
+      },
+      {
+        "mode": "nam",
+        "group": "V1-L3-N3",
+        "matches": 2
+      },
+      {
+        "mode": "nam",
+        "group": "V1-L3-N4",
+        "matches": 2
+      },
+      {
+        "mode": "nam",
+        "group": "V1-L5-N1",
+        "matches": 2
+      },
+      {
+        "mode": "nam",
+        "group": "V1-L5-N2",
+        "matches": 2
+      },
+      {
+        "mode": "nam",
+        "group": "V2-L3-N1",
+        "matches": 2
+      },
+      {
+        "mode": "mixed",
+        "group": "V1-L3-N1",
+        "matches": 2
+      },
+      {
+        "mode": "mixed",
+        "group": "V1-L3-N2",
+        "matches": 2
+      },
+      {
+        "mode": "mixed",
+        "group": "V1-L3-N3",
+        "matches": 2
+      },
+      {
+        "mode": "mixed",
+        "group": "V1-L3-N4",
+        "matches": 2
+      },
+      {
+        "mode": "mixed",
+        "group": "V1-L5-N1",
+        "matches": 2
+      },
+      {
+        "mode": "mixed",
+        "group": "V1-L5-N2",
+        "matches": 2
+      },
+      {
+        "mode": "mixed",
+        "group": "V2-L3-N1",
+        "matches": 2
+      },
+      {
+        "mode": "nữ",
+        "group": "V1-L3-N1",
+        "matches": 2
+      },
+      {
+        "mode": "nữ",
+        "group": "V1-L3-N2",
+        "matches": 2
+      },
+      {
+        "mode": "nữ",
+        "group": "V1-L3-N3",
+        "matches": 2
+      },
+      {
+        "mode": "nữ",
+        "group": "V1-L3-N4",
+        "matches": 2
+      },
+      {
+        "mode": "nữ",
+        "group": "V1-L5-N1",
+        "matches": 2
+      },
+      {
+        "mode": "nữ",
+        "group": "V1-L5-N2",
+        "matches": 2
+      },
+      {
+        "mode": "nữ",
+        "group": "V2-L3-N1",
+        "matches": 2
+      }
+    ]
+  },
+  "sharedSchedule": {
+    "at": "2026-11-28T06:40:51.095Z",
+    "step": "interleaved-schedule",
+    "conflictCount": 25,
+    "examples": [
+      {
+        "kind": "court",
+        "one": "nam",
+        "two": "mixed",
+        "first": 1,
+        "second": 1,
+        "court": 1
+      },
+      {
+        "kind": "player",
+        "one": "nam",
+        "two": "mixed",
+        "first": 1,
+        "second": 1,
+        "shared": [
+          "QA Shared Nam"
+        ]
+      },
+      {
+        "kind": "court",
+        "one": "nam",
+        "two": "mixed",
+        "first": 2,
+        "second": 2,
+        "court": 2
+      },
+      {
+        "kind": "court",
+        "one": "nam",
+        "two": "mixed",
+        "first": 3,
+        "second": 3,
+        "court": 3
+      },
+      {
+        "kind": "court",
+        "one": "nam",
+        "two": "mixed",
+        "first": 4,
+        "second": 4,
+        "court": 1
+      },
+      {
+        "kind": "court",
+        "one": "nam",
+        "two": "mixed",
+        "first": 5,
+        "second": 5,
+        "court": 2
+      },
+      {
+        "kind": "court",
+        "one": "nam",
+        "two": "mixed",
+        "first": 6,
+        "second": 6,
+        "court": 3
+      },
+      {
+        "kind": "court",
+        "one": "nam",
+        "two": "mixed",
+        "first": 7,
+        "second": 7,
+        "court": 1
+      },
+      {
+        "kind": "court",
+        "one": "nam",
+        "two": "mixed",
+        "first": 8,
+        "second": 8,
+        "court": 2
+      },
+      {
+        "kind": "court",
+        "one": "nam",
+        "two": "nữ",
+        "first": 1,
+        "second": 1,
+        "court": 1
+      },
+      {
+        "kind": "court",
+        "one": "nam",
+        "two": "nữ",
+        "first": 2,
+        "second": 2,
+        "court": 2
+      },
+      {
+        "kind": "court",
+        "one": "nam",
+        "two": "nữ",
+        "first": 3,
+        "second": 3,
+        "court": 3
+      },
+      {
+        "kind": "court",
+        "one": "nam",
+        "two": "nữ",
+        "first": 4,
+        "second": 4,
+        "court": 1
+      },
+      {
+        "kind": "court",
+        "one": "nam",
+        "two": "nữ",
+        "first": 5,
+        "second": 5,
+        "court": 2
+      },
+      {
+        "kind": "court",
+        "one": "nam",
+        "two": "nữ",
+        "first": 6,
+        "second": 6,
+        "court": 3
+      },
+      {
+        "kind": "court",
+        "one": "nam",
+        "two": "nữ",
+        "first": 7,
+        "second": 7,
+        "court": 1
+      }
+    ],
+    "court": 24,
+    "player": 1,
+    "screenshot": "screenshots/full-e2e-interleaved-1795848046624/shared-schedule.png"
+  },
+  "restart": {
+    "at": "2026-11-28T06:40:54.854Z",
+    "step": "qa-restart",
+    "mode": "nam",
+    "oldPid": 32824,
+    "newPid": 36812,
+    "origin": "http://127.0.0.1:9928",
+    "dataPreserved": true,
+    "screenshot": "screenshots/full-e2e-interleaved-1795848046624/after-restart.png"
+  },
+  "testedWith": "Firefox headed, isolated QA SQLite and profile, no simulation",
+  "missing": [
+    "Opening draw reroll before confirmation",
+    "Registered-pair and odd-team variants",
+    "Tablet/mobile",
+    "Per-operation console",
+    "Withdrawal, postponement, network timeout, double-click and reopen browser mid-tournament",
+    "Independent bug sign-off",
+    "Expanded team counts and all rule edge cases"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-28T05:38:54.527Z",
+  "source": "ca98bbdf9e17-1ce981afc3f4",
+  "url": "http://127.0.0.1:7208/",
+  "browser": "Chrome trên Windows",
+  "method": "Thao tác trực tiếp; đối chiếu cây trợ năng và ảnh cửa sổ",
+  "observations": [
+    [
+      "Click Cây thi đấu",
+      "Đôi nam và Cây thi đấu cùng có nền xanh; đường phân cách hiện giữa hai nhóm."
+    ],
+    [
+      "Mở Sơ đồ toàn giải, chuyển sang Đôi nam nữ qua bàn phím",
+      "Đôi nam nữ và Sơ đồ toàn giải cùng xanh; Đôi nam bỏ xanh; thanh trạng thái ghi Đôi nam nữ · QA CỤC BỘ. Viền focus rõ."
+    ],
+    [
+      "Chuyển sang Đôi nữ",
+      "Đôi nữ và Sơ đồ toàn giải cùng xanh; Đôi nam nữ bỏ xanh; thanh trạng thái ghi Đôi nữ · QA CỤC BỘ."
+    ],
+    [
+      "Chọn Lịch sân, F5 và mở lại URL trong tab mới",
+      "Đôi nữ và Lịch sân tiếp tục cùng xanh; thông báo vẫn ghi Đôi nữ."
+    ]
+  ],
+  "dataIsolation": "Kiểm tra riêng qua main.py và VM với ba giải mẫu; xem log navigation-main-qa.json."
+}

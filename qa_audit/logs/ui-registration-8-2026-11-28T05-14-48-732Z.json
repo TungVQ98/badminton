@@ -1,0 +1,9 @@
+{
+  "at": "2026-11-28T05:14:48.732Z",
+  "source": "ca98bbdf9e17-2bbd7a1c9eb8",
+  "route": "http://127.0.0.1:7880/",
+  "input": "Đôi nam, 8 VĐV mẫu, trình độ TB. Lần đầu để trống tên VĐV 8; sau đó điền QA Resume Nam 8.",
+  "rejected": "QA CỤC BỘ · VĐV số 8 cần đủ họ tên, giới tính và trình độ",
+  "accepted": "Hộp thoại xác nhận mở. Sau xác nhận, Điều hành trận đấu hiện Vòng 1 và danh sách chứa đủ 8 tên.",
+  "note": "Phạm vi UI 8 người bổ sung cho các test QA-05-01/02 vốn dùng Engine với 32/31 người."
+}

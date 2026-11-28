@@ -1,0 +1,27 @@
+{
+  "id": "QA-03-01",
+  "at": "2026-11-28T05:14:48.619Z",
+  "source": "ca98bbdf9e17-2bbd7a1c9eb8",
+  "commit": "ca98bbdf9e17c149c51d26c65e89b7afd46c3b29",
+  "hashes": {
+    "worker.mjs": "f47495895d7011c78b988d5a13ec2f1bdd86ab77b272582bfaa4cbe6618b05c4",
+    ".openai/hosting.json": "444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a",
+    "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "8031000c361421aaf7326e16631394968c8f9d6f6cbe28a8adfc938c32caf127"
+  },
+  "environment": "Chromium trong trình duyệt tích hợp; main.py qa-local 127.0.0.1:7880; dữ liệu mẫu",
+  "name": "Viewer desktop và di động",
+  "expected": "Tương tác và đọc nội dung ở cả hai kích thước",
+  "dependencies": [
+    "viewer",
+    "CSS"
+  ],
+  "input": "Viewer ở viewport 1440×900 và 390×844, nội dung Đôi nam",
+  "actual": "Ở 1440 px đọc đủ 8 tên và chọn VĐV 8; chiều rộng cuộn tài liệu 1425 px. Ở 390 px chọn QA Resume Nam 8 · #8 thành công, chiều rộng cuộn tài liệu 375 px.",
+  "status": "PASS",
+  "bug": null,
+  "sessionId": "QA-2026-11-28T04:03:46.048Z",
+  "attempt": 3,
+  "evidence": [
+    "logs/ui-QA-03-01-2026-11-28T05-14-48-619Z.json"
+  ]
+}

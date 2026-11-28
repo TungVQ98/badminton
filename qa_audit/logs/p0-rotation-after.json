@@ -1,0 +1,149 @@
+﻿{
+  "source": {
+    "main.py": "4d08fb0c166f9a484a074e0a64a33a817ab7704c62bc80f921dbf21121cce6cd",
+    "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "47447249e7fab98ba9c1e2b53e1c7924216bd2ab5b94d5276fbc0e02b7c11666"
+  },
+  "entry": "http://127.0.0.1:3020/",
+  "method": "Engine loaded from main.py; explicit result/rotate calls; no sim; not browser E2E",
+  "tests": [
+    {
+      "scope": "saved 16-team fixture",
+      "groups": [
+        "V1-L3-N1",
+        "V1-L3-N2",
+        "V1-L3-N3",
+        "V1-L3-N4"
+      ],
+      "preservedConfirmedMatches": 16,
+      "phase": "DONE",
+      "rotations": [
+        "V1-L3-N1",
+        "V1-L3-N2",
+        "V1-L3-N3",
+        "V1-L3-N4",
+        "V1-L5-N1",
+        "V1-L5-N2",
+        "V2-L3-N1"
+      ]
+    },
+    {
+      "n": 8,
+      "format": "rotate",
+      "mode": "nam",
+      "phase": "DONE",
+      "scored": 16,
+      "byes": 0,
+      "rotations": [
+        "V1-L3-N1"
+      ]
+    },
+    {
+      "n": 16,
+      "format": "rotate",
+      "mode": "nam",
+      "phase": "DONE",
+      "scored": 52,
+      "byes": 0,
+      "rotations": [
+        "V1-L3-N1",
+        "V1-L3-N2",
+        "V1-L3-N3",
+        "V1-L3-N4",
+        "V1-L5-N1",
+        "V1-L5-N2",
+        "V2-L3-N1"
+      ]
+    },
+    {
+      "n": 16,
+      "format": "rotate",
+      "mode": "mixed",
+      "phase": "DONE",
+      "scored": 52,
+      "byes": 0,
+      "rotations": [
+        "V1-L3-N1",
+        "V1-L3-N2",
+        "V1-L3-N3",
+        "V1-L3-N4",
+        "V1-L5-N1",
+        "V1-L5-N2",
+        "V2-L3-N1"
+      ]
+    },
+    {
+      "n": 32,
+      "format": "rotate",
+      "mode": "nam",
+      "phase": "DONE",
+      "scored": 124,
+      "byes": 0,
+      "rotations": [
+        "V1-L3-N1",
+        "V1-L3-N2",
+        "V1-L3-N3",
+        "V1-L3-N4",
+        "V1-L5-N1",
+        "V1-L5-N2",
+        "V1-L3-N21",
+        "V1-L3-N22",
+        "V1-L3-N23",
+        "V1-L3-N24",
+        "V1-L5-N21",
+        "V1-L5-N22",
+        "V2-L3-N1",
+        "V2-L3-N2",
+        "V2-L3-N3",
+        "V2-L3-N4",
+        "V2-L5-N1",
+        "V2-L5-N2",
+        "V3-L3-N1"
+      ]
+    },
+    {
+      "n": 22,
+      "format": "rotate",
+      "mode": "nam",
+      "phase": "ACTIVE",
+      "scored": 11,
+      "byes": 0,
+      "rotations": [],
+      "held": "BTC cần chốt cách xếp hai nhánh lẻ ở lượt 2."
+    },
+    {
+      "n": 5,
+      "format": "fixed",
+      "mode": "nam",
+      "phase": "DONE",
+      "scored": 4,
+      "byes": 3,
+      "rotations": []
+    },
+    {
+      "n": 5,
+      "format": "rotate",
+      "mode": "nam",
+      "phase": "ACTIVE",
+      "scored": 2,
+      "byes": 0,
+      "rotations": [],
+      "held": "BTC cần chốt suất nghỉ và trận bù."
+    },
+    {
+      "n": 2,
+      "format": "fixed",
+      "mode": "nam",
+      "phase": "DONE",
+      "scored": 1,
+      "byes": 0,
+      "rotations": []
+    },
+    {
+      "scope": "QA HTTP/SQLite roundtrip",
+      "accepted": 202,
+      "read": 200,
+      "bytes": 49535
+    }
+  ]
+}
+

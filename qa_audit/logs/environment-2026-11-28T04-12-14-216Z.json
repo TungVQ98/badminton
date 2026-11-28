@@ -1,0 +1,25 @@
+{
+  "node": "v22.22.3",
+  "python": {
+    "executable": "C:\\Program Files\\Maxon Cinema 4D 2025\\resource\\modules\\python\\libs\\win64\\python.exe",
+    "version": "3.11.4",
+    "sqlite": "3.42.0"
+  },
+  "virtualenv": [],
+  "manifests": [],
+  "backend": true,
+  "frontend": "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+  "qaDatabase": "Dùng SQLite mới cho mỗi lần chạy backend; không dùng DB có sẵn.",
+  "qaPorts": [
+    "  TCP    127.0.0.1:5818         127.0.0.1:8765         SYN_SENT        2256"
+  ],
+  "chrome": [
+    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+  ],
+  "firefox": [
+    "C:\\Program Files\\Mozilla Firefox\\firefox.exe"
+  ],
+  "playwright": null,
+  "browserMcp": "Agent xác minh bằng công cụ tương tác trong phiên."
+}
+
