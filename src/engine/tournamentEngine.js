@@ -99,6 +99,8 @@ export class TournamentGraph {
       ok(Number.isInteger(c[k]) && c[k] >= a && c[k] <= b, `Cấu hình không hợp lệ: ${k}`);
     }
     ok(['nam', 'nữ', 'mixed'].includes(c.mode), 'Nội dung không hợp lệ');
+    const medalBestOf = c.medalBestOf ?? 1;
+    ok([1, 3, 5].includes(medalBestOf), 'Số trận vòng tranh giải phải là 1, 3 hoặc 5.');
     let n = c.n;
     const rounds = [];
     if (fixed) {
@@ -137,7 +139,7 @@ export class TournamentGraph {
       }
       while (n > 4) {
         const k = n / 4;
-        rounds.push({ kind: n === 8 ? 'eight' : 'triangle', n, next: n / 2, matches: n === 8 ? 12 : n + k * (k + 1), max: n === 8 ? 4 : k + 2 });
+        rounds.push({ kind: n === 8 ? 'short' : 'triangle', n, next: n / 2, matches: n === 8 ? 10 : n + k * (k + 1), max: n === 8 ? 3 : k + 2 });
         n /= 2;
       }
       rounds.push({ kind: 'medal', n: 4, next: 0, matches: 4, max: 2 });
@@ -419,7 +421,7 @@ function settle(s, r, node, id, dest) {
   for (const i of t.players) s.players[i].status = 'WAITING_BRANCH';
 }
 
-function schedule(s, node, a, b, ready) {
+function schedule(s, node, a, b, ready, seriesInfo = null) {
   const people = [...team(s, a).players, ...team(s, b).players];
   const floor = Math.max(ready, ...people.map((i) => (s.lastEnd[i] === undefined ? 0 : s.lastEnd[i] + s.c.rest)));
   const starts = s.courts.map((windows) => {
@@ -446,6 +448,7 @@ function schedule(s, node, a, b, ready) {
     cycle: [team(s, a).games, team(s, b).games],
     totals: Object.fromEntries(people.map((i) => [i, s.players[i].totalMatches])),
     score: '',
+    ...(seriesInfo ? { seriesId: seriesInfo.seriesId, seriesGame: seriesInfo.seriesGame, bestOf: seriesInfo.bestOf } : {}),
   };
   s.matches.push(m);
   s.courts[j].push({ start, end });
@@ -502,7 +505,11 @@ function activate(s, r, node, ids = null, avoid) {
     return;
   }
   if (!r.plan.kind.startsWith('knockout')) ts = shuffle(ts, s).sort((a, b) => power(s, team(s, a).players) - power(s, team(s, b).players));
-  for (let j = 0; j < ts.length; j += 2) schedule(s, node, ts[j], ts[j + 1], ready);
+  const bestOf = r.plan.kind === 'medal' ? (r.bestOf ?? s.c.medalBestOf ?? 1) : 1;
+  for (let j = 0; j < ts.length; j += 2) {
+    const seriesInfo = bestOf > 1 ? { seriesId: `${node.nodeId}-S${j / 2 + 1}`, seriesGame: 1, bestOf } : null;
+    schedule(s, node, ts[j], ts[j + 1], ready, seriesInfo);
+  }
 }
 
 function adaptiveMatches(s, node, pairs, ready) {
@@ -600,13 +607,6 @@ export function resolveAdaptiveRule(s, roundIndex) {
 
 function openRound(s, ids, qualifiers = null) {
   const index = s.rounds.length + 1;
-  const planned = s.plan.rounds[index - 1];
-  if (planned.kind === 'short') {
-    s.plan.rounds[index - 1] = { ...planned, kind: 'eight', matches: 12, max: 4 };
-    s.plan.matches += 2;
-    s.plan.max += 1;
-    s.plan.lower = Math.ceil((s.plan.matches * s.c.contents) / s.c.courts) * s.c.mins;
-  }
   const plan = s.plan.rounds[index - 1];
   const r = {
     index,
@@ -686,7 +686,18 @@ export function start(s, id) {
     'Sân còn trận trước'
   );
   m.live = true;
+  if (!m.startedAt) m.startedAt = Date.now();
+  if (!Array.isArray(m.liveScores)) m.liveScores = [0, 0];
   for (const t of m.teams) for (const i of team(s, t).players) s.players[i].status = 'PLAYING';
+}
+
+export function adjustMatchLiveScore(s, id, side, delta) {
+  const m = s.matches[id - 1];
+  ok(m && m.live && m.winner === null && [0, 1].includes(side), 'Trận chưa bắt đầu hoặc đã kết thúc.');
+  const prev = Array.isArray(m.liveScores) ? m.liveScores : [0, 0];
+  const nextVal = Math.max(0, (Number(prev[side]) || 0) + delta);
+  m.liveScores = side === 0 ? [nextVal, Number(prev[1]) || 0] : [Number(prev[0]) || 0, nextVal];
+  return m.liveScores;
 }
 
 function readyNode(round, node) {
@@ -721,12 +732,36 @@ export function rotate(s, nodeId, attempt = 0, avoid) {
   s.resultLog?.push(attempt ? { rotation: nodeId, rotationAttempt: attempt, avoid } : { rotation: nodeId });
 }
 
-export function drawRound(s, index) {
+export function setSeriesBestOf(s, matchId, bestOf) {
+  ok([1, 3, 5].includes(bestOf), 'Số trận phải là 1, 3 hoặc 5.');
+  const m = s.matches[matchId - 1];
+  ok(m && m.winner === null, 'Chỉ đổi số trận khi trận chưa kết thúc.');
+  const r = s.rounds[m.roundId - 1];
+  ok(r?.plan.kind === 'medal', 'Chỉ áp dụng chọn số trận cho Vòng tranh giải.');
+  const n = r.nodes.find((node) => node.nodeId === m.nodeId);
+  if (!m.seriesId) {
+    const idx = n.matchIds.indexOf(m.id);
+    m.seriesId = `${n.nodeId}-S${idx + 1}`;
+    m.seriesGame = 1;
+  }
+  const seriesMatches = n.matchIds.map((mid) => s.matches[mid - 1]).filter((x) => x.seriesId === m.seriesId);
+  for (const sm of seriesMatches) {
+    sm.bestOf = bestOf;
+  }
+  s.resultLog?.push({ setBestOf: { matchId: m.id, bestOf } });
+}
+
+export function drawRound(s, index, bestOf = null) {
   const round = s.rounds[index - 1];
   ok(round?.awaitingDraw && round.nodes[0].nodeStatus === 'PENDING', 'Vòng này chưa sẵn sàng hoặc đã bốc thăm.');
+  if (round.plan.kind === 'medal' && bestOf !== null) {
+    ok([1, 3, 5].includes(bestOf), 'Số trận vòng tranh giải phải là 1, 3 hoặc 5.');
+    round.bestOf = bestOf;
+    s.c.medalBestOf = bestOf;
+  }
   activate(s, round, round.nodes[0], round.entry);
   round.awaitingDraw = false;
-  s.resultLog?.push({ roundDraw: index });
+  s.resultLog?.push(bestOf !== null ? { roundDraw: index, bestOf } : { roundDraw: index });
 }
 
 export function recoverRotations(s) {
@@ -772,6 +807,10 @@ export function result(s, id, w, scoreStr = '', simulated = false) {
   m.winner = w;
   m.score = scoreStr;
   m.live = false;
+  m.endedAt = Date.now();
+  if (m.startedAt) {
+    m.durationSec = Math.max(0, Math.round((m.endedAt - m.startedAt) / 1000));
+  }
   s.resultLog?.push({
     id,
     simulated,
@@ -794,8 +833,32 @@ export function result(s, id, w, scoreStr = '', simulated = false) {
       p.opponentHistory.push(...team(s, m.teams[1 - j]).players);
     }
     if (r.plan.kind !== 'adaptive' || n.layerIndex === 3) {
-      const dest = j === w ? n.winnerDestination : n.loserDestination;
-      settle(s, r, n, t.id, dest);
+      if (!(m.bestOf > 1 && m.seriesId)) {
+        const dest = j === w ? n.winnerDestination : n.loserDestination;
+        settle(s, r, n, t.id, dest);
+      }
+    }
+  }
+  if (m.bestOf > 1 && m.seriesId) {
+    const seriesMatches = n.matchIds.map((mid) => s.matches[mid - 1]).filter((x) => x.seriesId === m.seriesId);
+    const wins = [0, 0];
+    for (const sm of seriesMatches) {
+      if (sm.winner !== null) {
+        const winTeam = sm.teams[sm.winner];
+        wins[winTeam === m.teams[0] ? 0 : 1]++;
+      }
+    }
+    const winsNeeded = Math.floor(m.bestOf / 2) + 1;
+    if (wins[0] < winsNeeded && wins[1] < winsNeeded) {
+      schedule(s, n, m.teams[0], m.teams[1], m.end, {
+        seriesId: m.seriesId,
+        seriesGame: seriesMatches.length + 1,
+        bestOf: m.bestOf,
+      });
+    } else {
+      const seriesWinnerIdx = wins[0] >= winsNeeded ? 0 : 1;
+      settle(s, r, n, m.teams[seriesWinnerIdx], n.winnerDestination);
+      settle(s, r, n, m.teams[1 - seriesWinnerIdx], n.loserDestination);
     }
   }
   if (n.matchIds.every((i) => s.matches[i - 1].winner !== null)) {
@@ -904,19 +967,35 @@ export function verify(s) {
     ok(new Set(out).size === out.length && out.every((i) => r.entry.includes(i)), 'Trùng hoặc mất người khi chuyển nhánh');
     for (const n of r.nodes) {
       if (n.nodeStatus !== 'PENDING') {
+        const nodeMatches = n.matchIds.map((i) => s.matches[i - 1]);
+        const hasSeriesInNode = nodeMatches.some((m) => (m.bestOf ?? 1) > 1);
         ok(
           n.actualTeamCount === n.expectedTeamCount &&
-            n.matchIds.length * 2 === n.teamIds.length &&
+            (hasSeriesInNode ? n.matchIds.length >= n.teamIds.length / 2 : n.matchIds.length * 2 === n.teamIds.length) &&
             new Set(n.teamIds.flatMap((t) => team(s, t).players)).size === 2 * n.teamIds.length,
           'Sai quân số node'
         );
         if (n.inputSources.length) {
-          const source = n.inputSources.flatMap((u) =>
-            r.nodes
-              .find((x) => x.nodeId === u.nodeId)
-              .matchIds.map((i) => s.matches[i - 1])
-              .map((m) => m.teams[u.result === 'W' ? m.winner : 1 - m.winner])
-          );
+          const source = n.inputSources.flatMap((u) => {
+            const srcNode = r.nodes.find((x) => x.nodeId === u.nodeId);
+            const srcMatches = srcNode.matchIds.map((i) => s.matches[i - 1]);
+            if (!srcMatches.some((m) => (m.bestOf ?? 1) > 1)) {
+              return srcMatches.map((m) => m.teams[u.result === 'W' ? m.winner : 1 - m.winner]);
+            }
+            const bySeries = new Map();
+            for (const m of srcMatches) {
+              const sid = m.seriesId ?? `M${m.id}`;
+              if (!bySeries.has(sid)) bySeries.set(sid, []);
+              bySeries.get(sid).push(m);
+            }
+            return [...bySeries.values()].map((list) => {
+              const first = list[0];
+              const w0 = list.filter((x) => x.winner !== null && x.teams[x.winner] === first.teams[0]).length;
+              const w1 = list.filter((x) => x.winner !== null && x.teams[x.winner] === first.teams[1]).length;
+              const winIdx = w0 >= w1 ? 0 : 1;
+              return first.teams[u.result === 'W' ? winIdx : 1 - winIdx];
+            });
+          });
           ok([...source].sort().join() === [...n.incoming].sort().join(), 'Nguồn nhánh không khớp');
           if (!n.drawRequired) ok([...n.teamIds].sort().join() === [...n.incoming].sort().join(), 'Đổi đồng đội khi nhập nhánh');
         }
@@ -939,8 +1018,10 @@ export function verify(s) {
     }
   }
   if (s.phase === 'DONE') {
+    const hasMulti = (s.c.medalBestOf ?? 1) > 1 || s.matches.some((m) => (m.bestOf ?? 1) > 1);
     ok(
-      s.matches.length === s.plan.matches && new Set(Object.values(s.podium).flatMap((id) => team(s, id).players)).size === (s.c.format === 'fixed' ? 4 : 8),
+      (hasMulti ? s.matches.length >= s.plan.matches : s.matches.length === s.plan.matches) &&
+        new Set(Object.values(s.podium).flatMap((id) => team(s, id).players)).size === (s.c.format === 'fixed' ? 4 : 8),
       'Sai kết quả cuối'
     );
   }
@@ -948,7 +1029,7 @@ export function verify(s) {
 }
 
 export function fixture(s, m) {
-  return `${m.nodeId}|${m.teams.map((id) => [...team(s, id).players].sort((a, b) => a - b).join(',')).join('|')}`;
+  return `${m.nodeId}|${m.teams.map((id) => [...team(s, id).players].sort((a, b) => a - b).join(',')).join('|')}${m.seriesGame ? `|G${m.seriesGame}` : ''}`;
 }
 
 function replayResults(source, log, edit) {
@@ -959,13 +1040,18 @@ function replayResults(source, log, edit) {
   let removed = 0;
   let edited = false;
   for (const event of log) {
+    if (event.setBestOf) {
+      const { matchId: mid, bestOf } = event.setBestOf;
+      if (next.matches[mid - 1]?.winner === null) setSeriesBestOf(next, mid, bestOf);
+      continue;
+    }
     if (event.resolveRule) {
       if (next.rounds[event.resolveRule - 1]?.needsRule) resolveAdaptiveRule(next, event.resolveRule);
       else if (!edit || !edited) throw new Error('Không thể khôi phục bước chốt quy tắc vòng đã lưu.');
       continue;
     }
     if (event.roundDraw) {
-      if (next.rounds[event.roundDraw - 1]?.awaitingDraw) drawRound(next, event.roundDraw);
+      if (next.rounds[event.roundDraw - 1]?.awaitingDraw) drawRound(next, event.roundDraw, event.bestOf ?? null);
       else if (!edit || !edited) throw new Error('Không thể khôi phục lượt bốc thăm vòng đã lưu.');
       continue;
     }

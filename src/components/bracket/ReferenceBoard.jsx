@@ -228,7 +228,54 @@ function SingleReferenceBoard({ round, state, isViewer, pickedPlayer, all, onOpe
   const layers = [...new Set(round.nodes.map((n) => n.layerIndex))];
   const waitingIds = new Set(waitingRotations(state).map((q) => q.nodeId));
 
-  const renderRoster = (ids) => {
+  const renderRoster = (ids, nodeMatches = []) => {
+    if (nodeMatches.length > 0) {
+      const visibleMatches =
+        pickedPlayer === null
+          ? nodeMatches
+          : nodeMatches.filter((m) => m.teams.some((tid) => team(state, tid).players.includes(pickedPlayer)));
+      if (!visibleMatches.length) {
+        return (
+          <div className="ref-roster">
+            <small>Không có VĐV đã chọn</small>
+          </div>
+        );
+      }
+      return (
+        <div className="ref-match-list">
+          {visibleMatches.map((m) => {
+            const isLive = m.live && m.winner === null;
+            const isDone = m.winner !== null;
+            return (
+              <div key={m.id} className={`ref-match-pair ${isLive ? 'is-live' : isDone ? 'is-done' : ''}`}>
+                <div className="ref-match-meta">
+                  <span>
+                    Trận {m.id}
+                    {m.bestOf > 1 ? ` (${m.seriesGame}/${m.bestOf})` : ''} · Sân {m.court}
+                  </span>
+                  {isLive && <span className="ref-mini-live">● Đang đấu</span>}
+                  {isDone && (
+                    <span className="ref-mini-done">
+                      ✓ Đ{String(m.teams[m.winner]).padStart(2, '0')}
+                      {m.score ? ` · ${m.score}` : ''}
+                    </span>
+                  )}
+                </div>
+                <div className="ref-match-vs-row">
+                  <div className={`ref-match-side ${isDone && m.winner === 0 ? 'is-win' : ''}`}>
+                    <DisplayTeam state={state} teamId={m.teams[0]} isViewer={isViewer} pickedPlayer={pickedPlayer} />
+                  </div>
+                  <span className="ref-vs">vs</span>
+                  <div className={`ref-match-side ${isDone && m.winner === 1 ? 'is-win' : ''}`}>
+                    <DisplayTeam state={state} teamId={m.teams[1]} isViewer={isViewer} pickedPlayer={pickedPlayer} />
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      );
+    }
     if (!ids.length) return null;
     const visibleIds = pickedPlayer === null ? ids : ids.filter((id) => team(state, id).players.includes(pickedPlayer));
     return (
@@ -242,8 +289,8 @@ function SingleReferenceBoard({ round, state, isViewer, pickedPlayer, all, onOpe
     );
   };
 
-  const nodeWidths = medal ? [0, 46, 76] : eight ? [0, 42, 76, 46, 46] : [0, 42, 91, 100, 76, 51, 42];
-  const outWidths = medal ? [0, 76, 76] : eight ? [0, 0, 76, 46, 62] : [0, 0, 0, 100, 76, 51, 70];
+  const nodeWidths = medal ? [0, 56, 76] : eight ? [0, 56, 84, 56, 56] : [0, 56, 94, 100, 82, 58, 48];
+  const outWidths = medal ? [0, 76, 76] : eight ? [0, 0, 76, 62, 62] : [0, 0, 0, 100, 76, 51, 70];
 
   return (
     <div ref={boardRef} className="ref-board" data-ref-round={round.index}>
@@ -351,24 +398,7 @@ function SingleReferenceBoard({ round, state, isViewer, pickedPlayer, all, onOpe
                     {!isViewer && isDone && (
                       <div className="ref-action-pill is-done">✓ Đã xong {doneCount}/{nodeMatches.length}</div>
                     )}
-                    {isLive && (
-                      <div className="ref-live-matches">
-                        {liveMatches.map((m) => (
-                          <div key={m.id} className="ref-live-match">
-                            <span className="ref-live-badge">
-                              ● ĐANG DIỄN RA · Sân {m.court}
-                            </span>
-                            <div>
-                              <strong>Team 1:</strong> {teamNames(m.teams[0])}
-                            </div>
-                            <div>
-                              <strong>Team 2:</strong> {teamNames(m.teams[1])}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    {renderRoster(ids)}
+                    {renderRoster(ids, nodeMatches)}
                     {isEmpty && (
                       <div className="ref-locked-hint">
                         🔒 {layer === 1 && round.awaitingDraw ? 'Chờ bốc thăm đầu vòng' : 'Chưa mở · Chờ nhánh trước'}

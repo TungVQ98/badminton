@@ -5,6 +5,7 @@ import { TournamentGraph, team } from '../../engine/tournamentEngine.js';
 import { useLiveViewer } from '../../hooks/useLiveViewer.js';
 import { matchGroup, roundName } from '../../utils/formatters.js';
 import { WholeBracket } from '../bracket/WholeBracket.jsx';
+import { LiveTimer } from '../common/LiveTimer.jsx';
 import { Podium } from '../common/Podium.jsx';
 import { Header } from '../layout/Header.jsx';
 import { StatusBanner } from '../layout/StatusBanner.jsx';
@@ -95,20 +96,30 @@ export function LiveViewer() {
                           <span className="viewer-live-pill">
                             <span className="pulse-dot" /> ĐANG DIỄN RA
                           </span>
-                          <span className="viewer-court-pill">Sân {m.court}</span>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                            {m.startedAt && <LiveTimer startedAt={m.startedAt} />}
+                            <span className="viewer-court-pill">Sân {m.court}</span>
+                          </div>
                         </header>
                         <div className="viewer-live-meta">
-                          <strong>Trận {m.id}</strong> · {matchGroup(state, m)} · Phút {m.start}–{m.end}
+                          <strong>Trận {m.id}</strong>
+                          {m.bestOf > 1 ? ` (Lượt ${m.seriesGame}/${m.bestOf})` : ''} · {matchGroup(state, m)} · Phút {m.start}–{m.end}
                         </div>
                         <div className="viewer-live-teams">
-                          <div className="viewer-team-row">
-                            <span className="viewer-team-tag">Team 1</span>
-                            <span className="viewer-team-names">{teamPlayersText(m.teams[0])}</span>
+                          <div className="viewer-team-row" style={{ justifyContent: 'space-between' }}>
+                            <div>
+                              <span className="viewer-team-tag">Team 1</span>
+                              <span className="viewer-team-names">{teamPlayersText(m.teams[0])}</span>
+                            </div>
+                            <span className="live-score-num">{m.liveScores?.[0] ?? 0}</span>
                           </div>
                           <div className="viewer-team-vs">VS</div>
-                          <div className="viewer-team-row">
-                            <span className="viewer-team-tag">Team 2</span>
-                            <span className="viewer-team-names">{teamPlayersText(m.teams[1])}</span>
+                          <div className="viewer-team-row" style={{ justifyContent: 'space-between' }}>
+                            <div>
+                              <span className="viewer-team-tag">Team 2</span>
+                              <span className="viewer-team-names">{teamPlayersText(m.teams[1])}</span>
+                            </div>
+                            <span className="live-score-num">{m.liveScores?.[1] ?? 0}</span>
                           </div>
                         </div>
                       </article>

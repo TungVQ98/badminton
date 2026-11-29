@@ -29,7 +29,7 @@ export function SummaryBar({ state }) {
   );
 }
 
-export function OperationsPage({ state, mode, eventId, onGoSetup, onGoCourts, onStart, onWin, onEdit, onResolveRule, onRoundRoster, onOpenRotate, onRequestDelete }) {
+export function OperationsPage({ state, mode, eventId, onGoSetup, onGoCourts, onStart, onWin, onEdit, onSetBestOf, onAdjustScore, onResolveRule, onRoundRoster, onOpenRotate, onRequestDelete }) {
   const [searchText, setSearchText] = useState('');
   const [courtFilter, setCourtFilter] = useState('all');
 
@@ -210,7 +210,7 @@ export function OperationsPage({ state, mode, eventId, onGoSetup, onGoCourts, on
                 </span>
               </div>
               {next ? (
-                <MatchCard state={state} match={next} hideStatus search={qLower} onStart={onStart} onWin={onWin} onEdit={onEdit} />
+                <MatchCard state={state} match={next} hideStatus search={qLower} onStart={onStart} onWin={onWin} onEdit={onEdit} onSetBestOf={onSetBestOf} onAdjustScore={onAdjustScore} />
               ) : (
                 <p>Chưa có trận chờ trên sân này.</p>
               )}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { DEFAULT_CONFIG, EVENT_NAMES } from '../engine/constants.js';
 import {
   TournamentGraph,
+  adjustMatchLiveScore,
   cp,
   create,
   drawRound as engineDrawRound,
@@ -15,6 +16,7 @@ import {
   resolveScoreAndWinner,
   rotate,
   sample,
+  setSeriesBestOf,
   sim,
   start,
   stats,
@@ -107,6 +109,8 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
   const isSavingD1Ref = useRef(false);
   const lastDraftEditAtRef = useRef(0);
   const draftSaveTimerRef = useRef(0);
+  const liveScoreDirtyRef = useRef(false);
+  const liveScoreTimerRef = useRef(0);
 
   const currentBucket = eventData[eventId] ?? { real: null, test: null };
   const currentState = currentBucket[mode]?.state ?? null;
@@ -173,6 +177,7 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
         if (
           remote?.updatedAt &&
           remote.updatedAt > lastSyncedAtRef.current &&
+          !liveScoreDirtyRef.current &&
           Date.now() - lastDraftEditAtRef.current > 1500
         ) {
           applyRemoteSnapshot(remote);
@@ -601,6 +606,45 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     [modifyState]
   );
 
+  const adjustLiveScore = useCallback(
+    (matchId, sideIndex, delta) => {
+      try {
+        const targetEv = eventIdRef.current;
+        const targetMode = modeRef.current;
+        const bucket = eventDataRef.current[targetEv]?.[targetMode];
+        if (!bucket?.state) return;
+
+        const nextState = cp(bucket.state);
+        adjustMatchLiveScore(nextState, matchId, sideIndex, delta);
+        const updatedEvents = {
+          ...eventDataRef.current,
+          [targetEv]: {
+            ...eventDataRef.current[targetEv],
+            [targetMode]: { ...bucket, state: nextState },
+          },
+        };
+        eventDataRef.current = updatedEvents;
+        setEventData(updatedEvents);
+
+        liveScoreDirtyRef.current = true;
+        if (!liveScoreTimerRef.current) {
+          liveScoreTimerRef.current = setTimeout(() => {
+            liveScoreTimerRef.current = 0;
+            if (!liveScoreDirtyRef.current) return;
+            liveScoreDirtyRef.current = false;
+            void pushD1Document(eventDataRef.current, draftsRef.current, courtSettingsRef.current);
+            try {
+              queueLive(eventDataRef.current, targetMode);
+            } catch {}
+          }, 3000);
+        }
+      } catch (error) {
+        setNotice(error.message);
+      }
+    },
+    [pushD1Document, queueLive]
+  );
+
   const submitResult = useCallback(
     (matchId, selectedWinner, rawScore, openedState, { keepNodeModal = false } = {}) => {
       const current = eventDataRef.current[eventIdRef.current]?.[modeRef.current]?.state;
@@ -666,12 +710,25 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
   }, []);
 
   const confirmRoundDraw = useCallback(
-    (roundIndex) => {
+    (roundIndex, bestOf = null) => {
       try {
         setNotice('');
-        const next = modifyState((x) => engineDrawRound(x, roundIndex));
+        const next = modifyState((x) => engineDrawRound(x, roundIndex, bestOf));
         setRoundRosterIndex(null);
         setLotteryDraws(next.draws.filter((d) => d.nodeId === `V${roundIndex}-L1-N1`));
+      } catch (error) {
+        setNotice(error.message);
+      }
+    },
+    [modifyState]
+  );
+
+  const setMatchBestOf = useCallback(
+    (matchId, bestOf) => {
+      try {
+        setNotice('');
+        modifyState((x) => setSeriesBestOf(x, matchId, bestOf));
+        setNotice(`Đã đặt trận ${matchId} đánh theo thể thức ${bestOf} trận.`);
       } catch (error) {
         setNotice(error.message);
       }
@@ -938,10 +995,12 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     updateDemoRosterCell,
     createTestTournament,
     startMatch,
+    adjustLiveScore,
     submitResult,
     undoLast,
     deleteRealTournament,
     confirmRoundDraw,
+    setMatchBestOf,
     resolveRule,
     previewRotation,
     confirmRotation,

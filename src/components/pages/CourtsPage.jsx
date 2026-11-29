@@ -5,7 +5,7 @@ import { courtNumber } from '../../utils/formatters.js';
 import { MatchCard } from '../common/MatchCard.jsx';
 import { SummaryBar } from './OperationsPage.jsx';
 
-export function CourtsPage({ state, onGoSetup, onStart, onWin, onEdit }) {
+export function CourtsPage({ state, onGoSetup, onStart, onWin, onEdit, onSetBestOf, onAdjustScore }) {
   const [searchText, setSearchText] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
@@ -86,7 +86,7 @@ export function CourtsPage({ state, onGoSetup, onStart, onWin, onEdit }) {
             </summary>
             <div className="court-grid" style={{ marginTop: 10 }}>
               {list.map((m) => (
-                <MatchCard key={m.id} state={state} match={m} search={qLower} onStart={onStart} onWin={onWin} onEdit={onEdit} />
+                <MatchCard key={m.id} state={state} match={m} search={qLower} onStart={onStart} onWin={onWin} onEdit={onEdit} onSetBestOf={onSetBestOf} onAdjustScore={onAdjustScore} />
               ))}
             </div>
           </details>

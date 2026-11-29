@@ -12,6 +12,7 @@ export const DEFAULT_CONFIG = {
   budget: 300,
   seed: 824,
   contents: 1,
+  medalBestOf: 1,
 };
 
 export const EVENT_NAMES = {
@@ -26,7 +27,6 @@ export const FUNCTION_PAGES = [
   ['graph', 'Cây thi đấu'],
   ['courts', 'Lịch sân'],
   ['setup', 'Thiết lập'],
-  ['lab', 'TEST LAB'],
   ['export', 'Dữ liệu'],
 ];
 

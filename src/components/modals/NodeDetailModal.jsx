@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
-import { Check, Edit3, Play } from 'lucide-react';
+import { Check, Edit3, Minus, Play, Plus } from 'lucide-react';
 import { TournamentGraph, roundLedger, team, waitingRotations } from '../../engine/tournamentEngine.js';
 import { courtNumber, destLabel, nodeTitle, rankLabel } from '../../utils/formatters.js';
 import { DisplayTeam, DrawBlock, referenceOutcome } from '../bracket/BracketHelpers.jsx';
+import { LiveTimer, formatElapsedSeconds } from '../common/LiveTimer.jsx';
 
-function QuickMatchCard({ state, match, round, node, isViewer, onStart, onQuickSave, onEdit }) {
+function QuickMatchCard({ state, match, round, node, isViewer, onStart, onQuickSave, onEdit, onSetBestOf, onAdjustScore }) {
   const [scoreText, setScoreText] = useState(match.score ?? '');
   const [error, setError] = useState('');
+  const isLive = !!match.live && match.winner === null;
+  const liveScores = Array.isArray(match.liveScores) ? match.liveScores : [0, 0];
 
   const handlePickTeam = (sideIndex) => {
     setError('');
@@ -31,11 +34,19 @@ function QuickMatchCard({ state, match, round, node, isViewer, onStart, onQuickS
     <article className={`v-match ${match.live && match.winner === null ? 'v-match-live' : match.winner === null ? 'v-match-pending' : ''}`} data-match={match.id}>
       <header>
         <b>
-          Trận {match.id} · Sân {isViewer ? match.court : courtNumber(state, match.court)}
+          Trận {match.id}
+          {match.bestOf > 1 ? ` (Lượt ${match.seriesGame}/${match.bestOf})` : ''} · Sân{' '}
+          {isViewer ? match.court : courtNumber(state, match.court)}
         </b>
-        <small>
-          {match.winner !== null ? 'Đã xác nhận' : match.live ? '● Đang đấu' : 'Chờ đấu'} · phút {match.start}–{match.end}
-        </small>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          {isLive && match.startedAt && <LiveTimer startedAt={match.startedAt} />}
+          {match.winner !== null && match.durationSec !== undefined && (
+            <small>⏱ {formatElapsedSeconds(match.durationSec)}</small>
+          )}
+          <small>
+            {match.winner !== null ? 'Đã xác nhận' : isLive ? '● Đang đấu' : 'Chờ đấu'} · phút {match.start}–{match.end}
+          </small>
+        </div>
       </header>
 
       {match.teams.map((tid, j) => {
@@ -57,7 +68,24 @@ function QuickMatchCard({ state, match, round, node, isViewer, onStart, onQuickS
 
         return (
           <div key={tid} className={`v-side ${done ? (won ? 'won' : 'lost') : ''}`}>
-            <DisplayTeam state={state} teamId={tid} isViewer={isViewer} />
+            <div className="match-side-top">
+              <DisplayTeam state={state} teamId={tid} isViewer={isViewer} />
+              {isLive && (
+                <div className="live-stepper" aria-label={`Điểm trực tiếp Team ${j + 1}`}>
+                  {!isViewer && onAdjustScore && (
+                    <button type="button" className="btn-step" aria-label="Trừ 1 điểm" onClick={() => onAdjustScore(match.id, j, -1)}>
+                      <Minus size={13} />
+                    </button>
+                  )}
+                  <span className="live-score-num">{liveScores[j] ?? 0}</span>
+                  {!isViewer && onAdjustScore && (
+                    <button type="button" className="btn-step is-plus" aria-label="Cộng 1 điểm" onClick={() => onAdjustScore(match.id, j, 1)}>
+                      <Plus size={13} />
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
             {done ? (
               <b>
                 {won ? '✓ THẮNG' : '↘ THUA'} · {destText}
@@ -73,6 +101,23 @@ function QuickMatchCard({ state, match, round, node, isViewer, onStart, onQuickS
           </div>
         );
       })}
+
+      {match.winner === null && !isViewer && round.plan.kind === 'medal' && (!match.seriesGame || match.seriesGame === 1) && onSetBestOf && (
+        <div className="quick-score-row" style={{ marginTop: 6 }}>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 700 }}>
+            <span>Số trận cặp này:</span>
+            <select
+              value={match.bestOf ?? 1}
+              onChange={(e) => onSetBestOf(match.id, Number(e.target.value))}
+              style={{ padding: '4px 8px', fontSize: 12.5 }}
+            >
+              <option value={1}>1 trận (Thắng 1)</option>
+              <option value={3}>3 trận (Thắng 2/3)</option>
+              <option value={5}>5 trận (Thắng 3/5)</option>
+            </select>
+          </label>
+        </div>
+      )}
 
       {match.winner === null && !isViewer && onQuickSave && (
         <form onSubmit={handleSaveScoreOnly} className="quick-score-row">
@@ -128,6 +173,8 @@ export function NodeDetailModal({
   onStart,
   onQuickSave,
   onEdit,
+  onSetBestOf,
+  onAdjustScore,
 }) {
   if (!modal) return null;
   const { nodeId, branch } = modal;
@@ -194,6 +241,8 @@ export function NodeDetailModal({
                     onStart={onStart}
                     onQuickSave={onQuickSave}
                     onEdit={onEdit}
+                    onSetBestOf={onSetBestOf}
+                    onAdjustScore={onAdjustScore}
                   />
                 ))}
               </div>

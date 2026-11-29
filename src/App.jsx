@@ -10,7 +10,6 @@ import { OverviewPage } from './components/pages/OverviewPage.jsx';
 import { GraphPage } from './components/pages/GraphPage.jsx';
 import { CourtsPage } from './components/pages/CourtsPage.jsx';
 import { SetupPage } from './components/pages/SetupPage.jsx';
-import { DemoSetupPage, LabPage } from './components/pages/LabPage.jsx';
 import { ExportPage } from './components/pages/ExportPage.jsx';
 import { ResultEditorModal } from './components/modals/ResultEditorModal.jsx';
 import { NodeDetailModal } from './components/modals/NodeDetailModal.jsx';
@@ -96,32 +95,27 @@ function OrganizerConsole({ user, onLogout }) {
 
   return (
     <>
-      <Header
-        isViewer={false}
-        user={user}
-        onLogout={onLogout}
-        page={store.page}
-        mode={store.mode}
-        state={x}
-        hasTest={!!store.currentBucket.test}
-        onDemo={store.startDemoSetup}
-        onRoundRoster={(idx) => store.setRoundRosterIndex(idx)}
-        onOpenRotate={(nodeId) => {
-          store.setRotationDraft(null);
-          openNodeDetail(nodeId);
-        }}
-        onOpenLottery={openLottery}
-        onSimStep={store.runSimStep}
-        onSwitchReal={store.switchToReal}
-        onResumeTest={store.resumeTest}
-      />
+      <div className="sticky-chrome">
+        <Header
+          isViewer={false}
+          user={user}
+          onLogout={onLogout}
+          state={x}
+          onRoundRoster={(idx) => store.setRoundRosterIndex(idx)}
+          onOpenRotate={(nodeId) => {
+            store.setRotationDraft(null);
+            openNodeDetail(nodeId);
+          }}
+          onOpenLottery={openLottery}
+        />
 
-      <Navigation
-        eventId={store.eventId}
-        page={store.page}
-        onSelectEvent={store.selectEvent}
-        onSelectPage={store.setPage}
-      />
+        <Navigation
+          eventId={store.eventId}
+          page={store.page}
+          onSelectEvent={store.selectEvent}
+          onSelectPage={store.setPage}
+        />
+      </div>
 
       <StatusBanner
         isViewer={false}
@@ -158,14 +152,6 @@ function OrganizerConsole({ user, onLogout }) {
             />
           )}
 
-          {store.page === 'demo-setup' && (
-            <DemoSetupPage
-              demoDraft={store.demoDraft}
-              onUpdateCell={store.updateDemoRosterCell}
-              onConfirmDraw={() => store.createTestTournament(true)}
-            />
-          )}
-
           {store.page === 'setup' && (
             <SetupPage
               cfg={store.cfg}
@@ -182,22 +168,6 @@ function OrganizerConsole({ user, onLogout }) {
               onPreviewPlan={store.computePlanPreview}
               onGoOverview={() => store.setPage('overview')}
               onCreateReal={store.createRealTournament}
-            />
-          )}
-
-          {store.page === 'lab' && (
-            <LabPage
-              dis={store.dis}
-              policy={store.policy}
-              report={store.report}
-              mode={store.mode}
-              state={x}
-              onChangeDis={store.setDis}
-              onChangePolicy={store.setPolicy}
-              onCreateTest={() => store.createTestTournament(false)}
-              onSimStep={store.runSimStep}
-              onRunBatch={store.runBatch}
-              onStopBatch={store.stopBatch}
             />
           )}
 
@@ -260,6 +230,9 @@ function OrganizerConsole({ user, onLogout }) {
               onStart={store.startMatch}
               onWin={openResultEditor}
               onEdit={(id) => openResultEditor(id)}
+              onSetBestOf={store.setMatchBestOf}
+              onAdjustScore={store.adjustLiveScore}
+              onSetBestOf={store.setMatchBestOf}
               onResolveRule={store.resolveRule}
               onRoundRoster={(idx) => store.setRoundRosterIndex(idx)}
               onOpenRotate={(nodeId) => {
@@ -279,6 +252,9 @@ function OrganizerConsole({ user, onLogout }) {
               onStart={store.startMatch}
               onWin={openResultEditor}
               onEdit={(id) => openResultEditor(id)}
+              onSetBestOf={store.setMatchBestOf}
+              onAdjustScore={store.adjustLiveScore}
+              onSetBestOf={store.setMatchBestOf}
               onResolveRule={store.resolveRule}
               onRoundRoster={(idx) => store.setRoundRosterIndex(idx)}
               onOpenRotate={(nodeId) => {
@@ -312,6 +288,8 @@ function OrganizerConsole({ user, onLogout }) {
           store.submitResult(matchId, sideIndex, scoreText, x, { keepNodeModal: true })
         }
         onEdit={(id) => openResultEditor(id)}
+        onSetBestOf={store.setMatchBestOf}
+        onAdjustScore={store.adjustLiveScore}
       />
 
       <DrawLotteryModal
@@ -324,7 +302,7 @@ function OrganizerConsole({ user, onLogout }) {
         state={x}
         roundIndex={store.roundRosterIndex}
         onClose={() => store.setRoundRosterIndex(null)}
-        onConfirmDraw={store.confirmRoundDraw}
+        onConfirmDraw={(idx, bestOf) => store.confirmRoundDraw(idx, bestOf)}
       />
 
       <DeleteTournamentModal

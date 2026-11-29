@@ -159,6 +159,21 @@ export function SetupPage({
           />
           <small>Để trống để đánh số từ 1.</small>
         </label>
+
+        {cfg.format !== 'fixed' && (
+          <label>
+            Số trận vòng tranh giải (4 đội)
+            <select
+              id="medal-best-of"
+              value={cfg.medalBestOf ?? 1}
+              onChange={(e) => onUpdateConfig('medalBestOf', Number(e.target.value))}
+            >
+              <option value={1}>1 trận (Thắng 1)</option>
+              <option value={3}>3 trận (Thắng 2/3)</option>
+              <option value={5}>5 trận (Thắng 3/5)</option>
+            </select>
+          </label>
+        )}
       </div>
 
       {courtStatus && (
