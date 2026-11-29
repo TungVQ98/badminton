@@ -27,9 +27,7 @@ export function Header({
     <header className="app-header">
       <div className="brand">
         <span className="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-            <path d="m9.6 13.9-2.8-2.8 5.6-7.8 8.3 8.3-7.8 5.6-3.3-3.3Zm0 0 6.9-6.5m-3.6 9.8 5.6-7.6M8.1 12.4l6.3-7.1M7 11.6l-2.7 2.7a3.8 3.8 0 0 0 5.4 5.4l2.7-2.7" />
-          </svg>
+          <img src="https://res.cloudinary.com/dvbxj8sdd/image/upload/v1795882269/128_aw4qyn.png" alt="VQ Badminton" />
         </span>
         <div>
           <h1>VQ Badminton</h1>

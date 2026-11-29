@@ -170,7 +170,7 @@ app.put('/api/btc/tournament', requireAuth, async (c) => {
   }
   JSON.parse(body); // validate JSON
   const user = c.get('user');
-  const now = Math.floor(Date.now() / 1000);
+  const now = Date.now();
   await c.env.DB.prepare(
     `INSERT INTO tournaments (id, payload, updated_at, updated_by)
      VALUES ('default', ?, ?, ?)
@@ -207,12 +207,13 @@ app.post('/api/btc/tournament/delete', requireAuth, async (c) => {
       return c.json({ error: 'Mật khẩu xác thực không đúng.' }, 403);
     }
 
-    const now = Math.floor(Date.now() / 1000);
+    const now = Date.now();
     const row = await c.env.DB.prepare('SELECT payload FROM tournaments WHERE id = ?').bind('default').first();
     if (row?.payload) {
       const data = JSON.parse(row.payload);
-      if (data && data[eventId]) {
-        data[eventId] = { ...data[eventId], real: null };
+      const eventsMap = data?.events ?? data;
+      if (eventsMap && eventsMap[eventId]) {
+        eventsMap[eventId] = { ...eventsMap[eventId], real: null };
         await c.env.DB.prepare(
           `INSERT INTO tournaments (id, payload, updated_at, updated_by)
            VALUES ('default', ?, ?, ?)

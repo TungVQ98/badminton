@@ -12,6 +12,7 @@ import {
   prepareResult,
   recoverRotations,
   resolveAdaptiveRule,
+  resolveScoreAndWinner,
   rotate,
   sample,
   sim,
@@ -22,56 +23,41 @@ import {
   verify,
 } from '../engine/tournamentEngine.js';
 import {
-  clearTournamentState,
-  loadInitialEventData,
-  loadSetupForEvent,
-  persistCourtSettings,
-  persistDraft,
-  persistEventId,
-  persistPage,
-  persistTournamentState,
-  readPersistedState,
-  restoreSavedPage,
+  computeSetupForEvent,
+  createEmptyRemoteState,
+  normalizeRemoteState,
 } from '../services/storageService.js';
 import {
   buildEventsSnapshot,
   fetchPublisherStatus,
   pushLiveJob,
-  readPendingOutbox,
   readStoredLiveKey,
-  savePendingOutbox,
   saveStoredLiveKey,
 } from '../services/liveSyncService.js';
 import { buildMatchesCsv, downloadTextFile, parseCourtIds } from '../utils/formatters.js';
-import { deleteBtcTournamentRemote, getAccessToken, saveBtcTournamentRemote } from '../services/authService.js';
+import {
+  deleteBtcTournamentRemote,
+  loadBtcTournamentRemote,
+  saveBtcTournamentRemote,
+} from '../services/authService.js';
 
 export function useTournamentStore({ localPublisher, qaLocal }) {
-  const initialRef = useRef(null);
-  if (!initialRef.current) {
-    const loaded = loadInitialEventData(false);
-    const setup = loadSetupForEvent(loaded.initialEventId, loaded.eventData[loaded.initialEventId]);
-    const initialLiveKey = readStoredLiveKey(localPublisher);
-    const initialOutbox = readPendingOutbox();
-    initialRef.current = {
-      ...loaded,
-      ...setup,
-      initialLiveKey,
-      initialOutbox,
-      initialPage: restoreSavedPage(),
-    };
-  }
-  const init = initialRef.current;
+  const initialEmpty = useRef(createEmptyRemoteState()).current;
+  const initialSetup = useRef(computeSetupForEvent('nam', initialEmpty.events, initialEmpty.drafts, initialEmpty.courtSettings)).current;
 
-  const [eventData, setEventData] = useState(init.eventData);
-  const [eventId, setEventId] = useState(init.initialEventId);
+  const [eventData, setEventData] = useState(initialEmpty.events);
+  const [drafts, setDrafts] = useState(initialEmpty.drafts);
+  const [courtSettings, setCourtSettings] = useState(initialEmpty.courtSettings);
+  const [eventId, setEventId] = useState('nam');
   const [mode, setMode] = useState('real');
-  const [page, setPageState] = useState(init.initialPage);
-  const [cfg, setCfg] = useState(init.cfg);
-  const [roster, setRoster] = useState(init.roster);
-  const [approved, setApproved] = useState(init.approved);
-  const [courtInput, setCourtInput] = useState(init.courtInput);
+  const [page, setPageState] = useState('run');
+  const [cfg, setCfg] = useState(initialSetup.cfg);
+  const [roster, setRoster] = useState(initialSetup.roster);
+  const [approved, setApproved] = useState(initialSetup.approved);
+  const [courtInput, setCourtInput] = useState(initialSetup.courtInput);
   const [courtStatus, setCourtStatus] = useState('');
-  const [notice, setNotice] = useState(init.loadNotice);
+  const [notice, setNotice] = useState('Đang tải dữ liệu từ D1…');
+  const [d1Ready, setD1Ready] = useState(false);
   const [planPreview, setPlanPreview] = useState(null);
 
   // View & UI states
@@ -92,50 +78,139 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
 
   // Modals
   const [rotationDraft, setRotationDraft] = useState(null);
-  const [resultModal, setResultModal] = useState(null); // { matchId, selectedWinner }
-  const [nodeDetailModal, setNodeDetailModal] = useState(null); // { nodeId, branch }
-  const [lotteryDraws, setLotteryDraws] = useState(null); // array of draws
+  const [resultModal, setResultModal] = useState(null);
+  const [nodeDetailModal, setNodeDetailModal] = useState(null);
+  const [lotteryDraws, setLotteryDraws] = useState(null);
   const [roundRosterIndex, setRoundRosterIndex] = useState(null);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
 
-  // Live sync refs & state
-  const liveKeyRef = useRef(init.initialLiveKey);
-  const pendingLiveRef = useRef(init.initialOutbox);
+  // Live sync refs & state (in-memory only, no localStorage)
+  const liveKeyRef = useRef(readStoredLiveKey(localPublisher));
+  const pendingLiveRef = useRef(null);
   const liveBusyRef = useRef(false);
   const liveRetryRef = useRef(0);
-  const [liveMessage, setLiveMessage] = useState(
-    init.initialOutbox
-      ? init.initialLiveKey
-        ? 'Đang chờ đồng bộ…'
-        : 'Có dữ liệu chờ gửi. Chọn lại tệp mã đồng bộ.'
-      : ''
-  );
+  const [liveMessage, setLiveMessage] = useState('');
 
-  // Refs for latest state in async callbacks
+  // D1 Sync refs
   const eventDataRef = useRef(eventData);
   eventDataRef.current = eventData;
+  const draftsRef = useRef(drafts);
+  draftsRef.current = drafts;
+  const courtSettingsRef = useRef(courtSettings);
+  courtSettingsRef.current = courtSettings;
   const eventIdRef = useRef(eventId);
   eventIdRef.current = eventId;
   const modeRef = useRef(mode);
   modeRef.current = mode;
+
+  const lastSyncedAtRef = useRef(0);
+  const isSavingD1Ref = useRef(false);
+  const lastDraftEditAtRef = useRef(0);
+  const draftSaveTimerRef = useRef(0);
 
   const currentBucket = eventData[eventId] ?? { real: null, test: null };
   const currentState = currentBucket[mode]?.state ?? null;
 
   const setPage = useCallback((nextPage) => {
     setPageState(nextPage);
-    if (nextPage !== 'demo-setup') {
-      persistPage(nextPage);
+  }, []);
+
+  const pushD1Document = useCallback(async (nextEvents, nextDrafts, nextCourtSettings) => {
+    isSavingD1Ref.current = true;
+    try {
+      const res = await saveBtcTournamentRemote({
+        events: nextEvents,
+        drafts: nextDrafts,
+        courtSettings: nextCourtSettings,
+      });
+      if (res?.updatedAt) {
+        lastSyncedAtRef.current = Math.max(lastSyncedAtRef.current, res.updatedAt);
+      }
+    } catch (err) {
+      setNotice(`Lỗi đồng bộ D1: ${err.message}`);
+    } finally {
+      isSavingD1Ref.current = false;
     }
   }, []);
+
+  const applyRemoteSnapshot = useCallback((remote) => {
+    if (!remote) return;
+    const { state: norm, loadNotice } = normalizeRemoteState(remote.data);
+    eventDataRef.current = norm.events;
+    draftsRef.current = norm.drafts;
+    courtSettingsRef.current = norm.courtSettings;
+    setEventData(norm.events);
+    setDrafts(norm.drafts);
+    setCourtSettings(norm.courtSettings);
+
+    const setup = computeSetupForEvent(eventIdRef.current, norm.events, norm.drafts, norm.courtSettings);
+    setCfg(setup.cfg);
+    setRoster(setup.roster);
+    setApproved(setup.approved);
+    setCourtInput(setup.courtInput);
+
+    if (remote.updatedAt) {
+      lastSyncedAtRef.current = remote.updatedAt;
+    }
+    if (loadNotice) setNotice(loadNotice);
+  }, []);
+
+  // Initial D1 load + 3s two-way sync polling
+  useEffect(() => {
+    let active = true;
+
+    const pullFromD1 = async (isInitial = false) => {
+      if (isSavingD1Ref.current) return;
+      try {
+        const remote = await loadBtcTournamentRemote();
+        if (!active) return;
+        if (isInitial) {
+          if (remote?.data) applyRemoteSnapshot(remote);
+          setD1Ready(true);
+          setNotice((prev) => (prev === 'Đang tải dữ liệu từ D1…' ? '' : prev));
+          return;
+        }
+        if (
+          remote?.updatedAt &&
+          remote.updatedAt > lastSyncedAtRef.current &&
+          Date.now() - lastDraftEditAtRef.current > 1500
+        ) {
+          applyRemoteSnapshot(remote);
+        }
+      } catch {
+        if (isInitial && active) {
+          setD1Ready(true);
+          setNotice('Không thể tải dữ liệu từ D1.');
+        }
+      }
+    };
+
+    void pullFromD1(true);
+    const intervalId = setInterval(() => void pullFromD1(false), 3000);
+    const onFocus = () => void pullFromD1(false);
+    const onVisibility = () => {
+      if (!document.hidden) void pullFromD1(false);
+    };
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      active = false;
+      clearInterval(intervalId);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [applyRemoteSnapshot]);
 
   const sendLive = useCallback(async () => {
     const key = liveKeyRef.current;
     const job = pendingLiveRef.current;
-    if (liveBusyRef.current || !key || !job) return;
+    if (liveBusyRef.current || !job) return;
+    if (!key && !localPublisher) {
+      // On Cloudflare, authFetch uses JWT cookie / accessToken automatically
+    }
     if (job.mode === 'test' && !qaLocal) {
       pendingLiveRef.current = null;
-      savePendingOutbox(null);
       return;
     }
     clearTimeout(liveRetryRef.current);
@@ -144,16 +219,14 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
       await pushLiveJob({ job, liveKey: key, localPublisher });
       if (pendingLiveRef.current === job) {
         pendingLiveRef.current = null;
-        const saved = readPendingOutbox();
-        if (saved?.revision === job.revision) savePendingOutbox(null);
         setLiveMessage(localPublisher ? 'Đã lưu vào hàng đợi trên máy.' : `Đã đồng bộ lúc ${new Date().toLocaleTimeString('vi-VN')}`);
       }
     } catch (error) {
       if (error.code === 403) liveKeyRef.current = '';
-      setLiveMessage(liveKeyRef.current ? 'Chưa đồng bộ được · Dữ liệu đang chờ gửi lại.' : error.message);
+      setLiveMessage('Chưa đồng bộ được · Dữ liệu đang chờ gửi lại.');
     } finally {
       liveBusyRef.current = false;
-      if (pendingLiveRef.current && liveKeyRef.current) {
+      if (pendingLiveRef.current) {
         if (pendingLiveRef.current === job) {
           liveRetryRef.current = setTimeout(() => void sendLive(), 3000);
         } else {
@@ -168,20 +241,17 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
       if (targetMode !== 'real' && !qaLocal) return;
       const payload = buildEventsSnapshot(nextEventData, targetMode);
       if (!payload) return;
-      const job = {
+      pendingLiveRef.current = {
         mode: targetMode,
         revision: crypto.randomUUID(),
         snapshot: JSON.stringify(payload),
       };
-      pendingLiveRef.current = job;
-      savePendingOutbox(job);
-      setLiveMessage('Đang chờ đồng bộ…');
+      setLiveMessage('Đang đồng bộ trực tiếp…');
       void sendLive();
     },
     [qaLocal, sendLive]
   );
 
-  // Sync polling for localPublisher
   useEffect(() => {
     const checkStatus = async () => {
       try {
@@ -200,7 +270,7 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
           );
         }
       } catch {
-        setLiveMessage('Chưa kết nối được với main.py.');
+        setLiveMessage('Chưa kết nối được với máy chủ.');
       }
     };
 
@@ -234,28 +304,26 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
       ok(next.c.mode === targetEventId, 'Tệp dữ liệu thuộc nội dung thi đấu khác.');
       verify(next);
       const record = { state: next, undo };
-      persistTournamentState(targetMode, targetEventId, record);
-      const updated = {
+      const updatedEvents = {
         ...eventDataRef.current,
         [targetEventId]: {
           ...eventDataRef.current[targetEventId],
           [targetMode]: record,
         },
       };
-      eventDataRef.current = updated;
-      setEventData(updated);
-      if (targetMode === 'real' && getAccessToken()) {
-        void saveBtcTournamentRemote(updated).catch(() => {});
-      }
-      if (localPublisher || liveKeyRef.current || pendingLiveRef.current || getAccessToken()) {
-        try {
-          queueLive(updated, targetMode);
-        } catch {
-          setLiveMessage('Kết quả đã lưu trên máy · Chưa tạo được bản đồng bộ.');
-        }
+      eventDataRef.current = updatedEvents;
+      setEventData(updatedEvents);
+
+      // Persist 100% to D1 SQL immediately
+      void pushD1Document(updatedEvents, draftsRef.current, courtSettingsRef.current);
+
+      try {
+        queueLive(updatedEvents, targetMode);
+      } catch {
+        setLiveMessage('Đã lưu lên D1 · Chưa tạo được bản đồng bộ live.');
       }
     },
-    [localPublisher, queueLive]
+    [pushD1Document, queueLive]
   );
 
   const modifyState = useCallback(
@@ -273,16 +341,28 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     [saveState]
   );
 
-  const updateSetupDraft = useCallback(
-    (nextCfg, nextRoster, nextApproved, nextCourtInput) => {
-      persistDraft(eventIdRef.current, {
-        cfg: nextCfg,
-        roster: nextRoster,
-        approved: nextApproved,
-        courtInput: nextCourtInput,
-      });
+  const scheduleDraftSyncToD1 = useCallback(
+    (nextCfg, nextRoster, nextApproved, nextCourtInput, nextCourtSettings = courtSettingsRef.current) => {
+      lastDraftEditAtRef.current = Date.now();
+      const targetEv = eventIdRef.current;
+      const nextDrafts = {
+        ...draftsRef.current,
+        [targetEv]: {
+          cfg: nextCfg,
+          roster: nextRoster,
+          approved: nextApproved,
+          courtInput: nextCourtInput,
+        },
+      };
+      draftsRef.current = nextDrafts;
+      setDrafts(nextDrafts);
+
+      clearTimeout(draftSaveTimerRef.current);
+      draftSaveTimerRef.current = setTimeout(() => {
+        void pushD1Document(eventDataRef.current, draftsRef.current, nextCourtSettings);
+      }, 400);
     },
-    []
+    [pushD1Document]
   );
 
   const selectEvent = useCallback(
@@ -290,8 +370,7 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
       if (!Object.hasOwn(EVENT_NAMES, id)) return;
       setEventId(id);
       eventIdRef.current = id;
-      persistEventId(id);
-      const setup = loadSetupForEvent(id, eventDataRef.current[id]);
+      const setup = computeSetupForEvent(id, eventDataRef.current, draftsRef.current, courtSettingsRef.current);
       setCfg(setup.cfg);
       setRoster(setup.roster);
       setApproved(setup.approved);
@@ -321,11 +400,11 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     (field, value) => {
       setCfg((prev) => {
         const next = { ...prev, [field]: value };
-        updateSetupDraft(next, roster, approved, courtInput);
+        scheduleDraftSyncToD1(next, roster, approved, courtInput);
         return next;
       });
     },
-    [approved, courtInput, roster, updateSetupDraft]
+    [approved, courtInput, roster, scheduleDraftSyncToD1]
   );
 
   const updateCourtsSettings = useCallback(
@@ -334,9 +413,16 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
       const nextCfg = { ...cfg, courts: nextCourts, courtIds: parsedIds };
       setCfg(nextCfg);
       setCourtInput(nextCourtInput);
-      updateSetupDraft(nextCfg, roster, approved, nextCourtInput);
+
+      const nextCourtSettings = {
+        ...courtSettingsRef.current,
+        [eventIdRef.current]: { courts: nextCourts, input: nextCourtInput },
+      };
+      courtSettingsRef.current = nextCourtSettings;
+      setCourtSettings(nextCourtSettings);
+
+      scheduleDraftSyncToD1(nextCfg, roster, approved, nextCourtInput, nextCourtSettings);
       try {
-        persistCourtSettings(eventIdRef.current, nextCourts, nextCourtInput);
         TournamentGraph.plan({ ...DEFAULT_CONFIG, courts: nextCourts, courtIds: parsedIds });
         const active = currentState;
         if (active?.c.courts === nextCourts && JSON.stringify(active.c.courtIds) !== JSON.stringify(parsedIds)) {
@@ -347,13 +433,13 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
         setCourtStatus(
           active && active.c.courts !== nextCourts
             ? `Đã lưu cho giải mới. Muốn đổi số hiệu sân của giải này, giữ nguyên ${active.c.courts} sân.`
-            : 'Đã lưu số hiệu sân.'
+            : 'Đã lưu số hiệu sân lên D1.'
         );
       } catch (error) {
         setCourtStatus(error.message);
       }
     },
-    [approved, cfg, currentBucket, currentState, mode, roster, saveState, updateSetupDraft]
+    [approved, cfg, currentBucket, currentState, mode, roster, saveState, scheduleDraftSyncToD1]
   );
 
   const updateRosterCell = useCallback(
@@ -363,11 +449,11 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
         const row = [...(next[index] ?? ['', cfg.mode === 'mixed' ? '' : cfg.mode, ''])];
         row[col] = value;
         next[index] = row;
-        updateSetupDraft(cfg, next, approved, courtInput);
+        scheduleDraftSyncToD1(cfg, next, approved, courtInput);
         return next;
       });
     },
-    [approved, cfg, courtInput, updateSetupDraft]
+    [approved, cfg, courtInput, scheduleDraftSyncToD1]
   );
 
   const fillSampleRoster = useCallback(() => {
@@ -377,19 +463,19 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
         .split('\n')
         .map((line) => line.split('|').map((v) => v.trim()));
       setRoster(lines);
-      updateSetupDraft(cfg, lines, approved, courtInput);
-      setNotice('Đã điền danh sách VĐV mẫu theo cấu hình.');
+      scheduleDraftSyncToD1(cfg, lines, approved, courtInput);
+      setNotice('Đã điền danh sách VĐV mẫu và lưu lên D1.');
     } catch (error) {
       setNotice(error.message);
     }
-  }, [approved, cfg, courtInput, dis, updateSetupDraft]);
+  }, [approved, cfg, courtInput, dis, scheduleDraftSyncToD1]);
 
   const toggleApproved = useCallback(
     (checked) => {
       setApproved(checked);
-      updateSetupDraft(cfg, roster, checked, courtInput);
+      scheduleDraftSyncToD1(cfg, roster, checked, courtInput);
     },
-    [cfg, courtInput, roster, updateSetupDraft]
+    [cfg, courtInput, roster, scheduleDraftSyncToD1]
   );
 
   const computePlanPreview = useCallback(() => {
@@ -494,7 +580,7 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
         if (fromDemo) {
           setLotteryDraws(next.draws.filter((d) => d.roundId === 1 && d.kind !== 'ROTATE'));
         } else {
-          setNotice('Đã tạo giải TEST theo cấu hình. Bạn có thể bấm Chạy Trận / Chạy Toàn giải.');
+          setNotice('Đã tạo giải TEST theo cấu hình và lưu lên D1.');
         }
       } catch (error) {
         setNotice(error.message);
@@ -516,11 +602,11 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
   );
 
   const submitResult = useCallback(
-    (matchId, winner, rawScore, openedState) => {
+    (matchId, selectedWinner, rawScore, openedState, { keepNodeModal = false } = {}) => {
       const current = eventDataRef.current[eventIdRef.current]?.[modeRef.current]?.state;
       const matchObj = current?.matches[matchId - 1];
-      ok(matchObj && openedState === current, 'Giải đã thay đổi. Hãy mở lại trận để ghi kết quả.');
-      const score = validateScore(rawScore.trim(), winner);
+      ok(matchObj && (openedState ? openedState === current : true), 'Giải đã thay đổi. Hãy mở lại trận để ghi kết quả.');
+      const { winner, score } = resolveScoreAndWinner(rawScore, selectedWinner);
       if (winner === matchObj.winner && score === (matchObj.score ?? '')) {
         setResultModal(null);
         return;
@@ -538,7 +624,7 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
       saveState(change.next, current);
       setNotice((isNew ? 'Đã lưu kết quả trận ' : 'Đã sửa kết quả trận ') + matchObj.id + (change.removed ? ` · ${change.removed} kết quả cần nhập lại` : ''));
       setResultModal(null);
-      setNodeDetailModal(null);
+      if (!keepNodeModal) setNodeDetailModal(null);
     },
     [saveState]
   );
@@ -557,28 +643,27 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     }
   }, [currentBucket, mode, saveState]);
 
-  const deleteRealTournament = useCallback(
-    async (password) => {
-      const targetEventId = eventIdRef.current;
-      await deleteBtcTournamentRemote(targetEventId, password);
-      clearTournamentState('real', targetEventId);
-      const updated = {
-        ...eventDataRef.current,
-        [targetEventId]: {
-          ...eventDataRef.current[targetEventId],
-          real: null,
-        },
-      };
-      eventDataRef.current = updated;
-      setEventData(updated);
-      setViewRound(null);
-      setPickedPlayer(null);
-      setOverviewPlayer(null);
-      setCollapsed(new Set());
-      setNotice(`Đã xoá toàn bộ giải thật ${EVENT_NAMES[targetEventId]}.`);
-    },
-    []
-  );
+  const deleteRealTournament = useCallback(async (password) => {
+    const targetEventId = eventIdRef.current;
+    const res = await deleteBtcTournamentRemote(targetEventId, password);
+    if (res?.deletedAt) {
+      lastSyncedAtRef.current = Math.max(lastSyncedAtRef.current, res.deletedAt);
+    }
+    const updated = {
+      ...eventDataRef.current,
+      [targetEventId]: {
+        ...eventDataRef.current[targetEventId],
+        real: null,
+      },
+    };
+    eventDataRef.current = updated;
+    setEventData(updated);
+    setViewRound(null);
+    setPickedPlayer(null);
+    setOverviewPlayer(null);
+    setCollapsed(new Set());
+    setNotice(`Đã xoá toàn bộ giải thật ${EVENT_NAMES[targetEventId]} trên D1.`);
+  }, []);
 
   const confirmRoundDraw = useCallback(
     (roundIndex) => {
@@ -627,12 +712,16 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
   );
 
   const confirmRotation = useCallback(
-    (nodeId) => {
+    async (nodeId) => {
       try {
         setNotice('');
         ok(rotationDraft?.source === currentState && rotationDraft.nodeId === nodeId, 'Bản bốc thăm đã hết hiệu lực. Vui lòng bốc thăm lại.');
-        const persisted = readPersistedState(mode, eventId);
-        ok(JSON.stringify(persisted?.state) === JSON.stringify(currentState), 'Giải đã thay đổi trong tab khác. Tải lại để tiếp tục.');
+        const remote = await loadBtcTournamentRemote();
+        const remoteEvents = remote?.data?.events ?? remote?.data ?? {};
+        const remoteState = remoteEvents?.[eventId]?.[mode]?.state;
+        if (remoteState) {
+          ok(JSON.stringify(remoteState) === JSON.stringify(currentState), 'Giải đã thay đổi ở máy khác. Đang tải lại dữ liệu mới nhất.');
+        }
         modifyState((x) => rotate(x, nodeId, rotationDraft.attempt, rotationDraft.avoid));
         setRotationDraft(null);
       } catch (error) {
@@ -732,7 +821,7 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
           recoverRotations(x);
           saveState(x);
           setPage('run');
-          setNotice('Đã khôi phục dữ liệu JSON.');
+          setNotice('Đã khôi phục dữ liệu JSON lên D1.');
         }
       } catch (error) {
         setNotice(error.message);
@@ -790,7 +879,7 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
   }, []);
 
   return {
-    // State
+    d1Ready,
     eventData,
     eventId,
     mode,
@@ -822,7 +911,6 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     lotteryDraws,
     roundRosterIndex,
     deleteModalOpen,
-    // Setters & Actions
     setPage,
     setNotice,
     setOverviewPlayer,

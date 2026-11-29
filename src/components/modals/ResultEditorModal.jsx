@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { team } from '../../engine/tournamentEngine.js';
+import { resolveScoreAndWinner, team } from '../../engine/tournamentEngine.js';
 import { matchGroup } from '../../utils/formatters.js';
 import { TeamBadge } from '../common/TeamBadge.jsx';
 
@@ -65,15 +65,24 @@ export function ResultEditorModal({ state, modal, onClose, onSubmit }) {
             </label>
 
             <label>
-              Tỷ số theo thứ tự hai đội
+              Tỷ số theo thứ tự hai đội (tùy chọn)
               <input
                 id="result-score"
                 value={score}
-                onChange={(e) => setScore(e.target.value)}
-                placeholder="21-17 hoặc 21-17, 19-21, 21-18"
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setScore(val);
+                  try {
+                    if (val.trim()) {
+                      const resolved = resolveScoreAndWinner(val, winner);
+                      setWinner(resolved.winner);
+                    }
+                  } catch {}
+                }}
+                placeholder="21-9 hoặc 9-21 (bên cao hơn tự động thắng)"
                 autoComplete="off"
               />
-              <small>Theo thứ tự hai đội trong trận. Có thể để trống nếu chỉ ghi nhận đội thắng.</small>
+              <small>Có thể để trống nếu chỉ chọn đội thắng. Nếu nhập tỷ số (VD 21-9 hoặc 9-21), bên điểm cao hơn tự động là đội thắng.</small>
             </label>
           </div>
 

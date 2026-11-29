@@ -99,7 +99,7 @@ export async function loadBtcTournamentRemote() {
   const res = await authFetch('/api/btc/tournament', { cache: 'no-store' });
   if (!res.ok) return null;
   const data = await res.json().catch(() => null);
-  return data?.data ?? null;
+  return data;
 }
 
 export async function deleteBtcTournamentRemote(eventId, password) {

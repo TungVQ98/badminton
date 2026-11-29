@@ -307,7 +307,10 @@ function OrganizerConsole({ user, onLogout }) {
         onPreviewRotate={store.previewRotation}
         onConfirmRotate={store.confirmRotation}
         onOpenLottery={openLottery}
-        onWin={openResultEditor}
+        onStart={store.startMatch}
+        onQuickSave={(matchId, sideIndex, scoreText) =>
+          store.submitResult(matchId, sideIndex, scoreText, x, { keepNodeModal: true })
+        }
         onEdit={(id) => openResultEditor(id)}
       />
 

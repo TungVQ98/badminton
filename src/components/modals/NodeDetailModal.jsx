@@ -1,7 +1,119 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Check, Edit3, Play } from 'lucide-react';
 import { TournamentGraph, roundLedger, team, waitingRotations } from '../../engine/tournamentEngine.js';
-import { nodeTitle, rankLabel } from '../../utils/formatters.js';
-import { DisplayTeam, DrawBlock, FullMatch, referenceOutcome } from '../bracket/BracketHelpers.jsx';
+import { courtNumber, destLabel, nodeTitle, rankLabel } from '../../utils/formatters.js';
+import { DisplayTeam, DrawBlock, referenceOutcome } from '../bracket/BracketHelpers.jsx';
+
+function QuickMatchCard({ state, match, round, node, isViewer, onStart, onQuickSave, onEdit }) {
+  const [scoreText, setScoreText] = useState(match.score ?? '');
+  const [error, setError] = useState('');
+
+  const handlePickTeam = (sideIndex) => {
+    setError('');
+    try {
+      onQuickSave(match.id, sideIndex, scoreText);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleSaveScoreOnly = (e) => {
+    e.preventDefault();
+    setError('');
+    try {
+      onQuickSave(match.id, match.winner ?? 0, scoreText);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  return (
+    <article className={`v-match ${match.live && match.winner === null ? 'v-match-live' : match.winner === null ? 'v-match-pending' : ''}`} data-match={match.id}>
+      <header>
+        <b>
+          Trận {match.id} · Sân {isViewer ? match.court : courtNumber(state, match.court)}
+        </b>
+        <small>
+          {match.winner !== null ? 'Đã xác nhận' : match.live ? '● Đang đấu' : 'Chờ đấu'} · phút {match.start}–{match.end}
+        </small>
+      </header>
+
+      {match.teams.map((tid, j) => {
+        const done = match.winner !== null;
+        const won = match.winner === j;
+        const d = won ? node.winnerDestination : node.loserDestination;
+        let destText = 'Chờ kết quả';
+        if (done) {
+          if (round.X?.some((row) => row.id === tid)) destText = 'Bị loại';
+          else if (round.needsRule) destText = 'Chờ BTC chốt lượt sau';
+          else if (round.plan.kind === 'adaptive' && node.layerIndex < 3) destText = 'Tính thành tích 2 trận đầu';
+          else if (d === 'Q') destText = 'Khóa vé';
+          else if (d === 'X') destText = 'Bị loại';
+          else if (d.startsWith('V')) {
+            const target = round.nodes.find((x) => x.nodeId === d);
+            destText = `Đến ${target ? nodeTitle(target, round.nodes) : d}`;
+          } else destText = destLabel(d);
+        }
+
+        return (
+          <div key={tid} className={`v-side ${done ? (won ? 'won' : 'lost') : ''}`}>
+            <DisplayTeam state={state} teamId={tid} isViewer={isViewer} />
+            {done ? (
+              <b>
+                {won ? '✓ THẮNG' : '↘ THUA'} · {destText}
+              </b>
+            ) : (
+              !isViewer &&
+              onQuickSave && (
+                <button type="button" className="btn-primary btn-sm" style={{ marginTop: 6 }} onClick={() => handlePickTeam(j)}>
+                  <Check size={13} /> Chọn Team {j + 1} thắng
+                </button>
+              )
+            )}
+          </div>
+        );
+      })}
+
+      {match.winner === null && !isViewer && onQuickSave && (
+        <form onSubmit={handleSaveScoreOnly} className="quick-score-row">
+          <input
+            type="text"
+            value={scoreText}
+            onChange={(e) => setScoreText(e.target.value)}
+            placeholder="Tỷ số (tùy chọn): 21-9 hoặc 9-21"
+            aria-label={`Tỷ số trận ${match.id}`}
+          />
+          {scoreText.trim() && (
+            <button type="submit" className="btn-primary btn-sm">
+              Lưu tỷ số
+            </button>
+          )}
+          {!match.live && onStart && (
+            <button type="button" className="btn-sm" onClick={() => onStart(match.id)}>
+              <Play size={13} /> Bắt đầu
+            </button>
+          )}
+        </form>
+      )}
+
+      {error && (
+        <p className="callout callout-danger" role="alert" style={{ margin: '6px 0 0', padding: '6px 8px', fontSize: 12.5 }}>
+          {error}
+        </p>
+      )}
+
+      {match.score && <div style={{ marginTop: 4 }}><strong>Tỷ số:</strong> {match.score}</div>}
+
+      {!isViewer && match.winner !== null && onEdit && (
+        <div style={{ marginTop: 6 }}>
+          <button type="button" className="btn-sm" onClick={() => onEdit(match.id)}>
+            <Edit3 size={13} /> Sửa kết quả
+          </button>
+        </div>
+      )}
+    </article>
+  );
+}
 
 export function NodeDetailModal({
   state,
@@ -13,7 +125,8 @@ export function NodeDetailModal({
   onPreviewRotate,
   onConfirmRotate,
   onOpenLottery,
-  onWin,
+  onStart,
+  onQuickSave,
   onEdit,
 }) {
   if (!modal) return null;
@@ -65,23 +178,33 @@ export function NodeDetailModal({
           </button>
         </div>
 
-        <section>
-          <h3>{branch === undefined ? 'Đội trong nhóm' : outcomeLabel}</h3>
-          {ids.length > 0 ? (
-            <div className="ref-dialog-teams">
-              {ids.map((id) => (
-                <DisplayTeam key={id} state={state} teamId={id} isViewer={isViewer} />
-              ))}
-            </div>
-          ) : round.plan.kind === 'playin' && !output ? (
-            <p>Chờ bốc thăm và xếp sân.</p>
-          ) : (
-            <p>Chờ kết quả nhánh nguồn.</p>
-          )}
-        </section>
+        {(!output || matches.length > 0) && (
+          <section style={{ marginBottom: 16 }}>
+            <h3>{output ? 'Trận đã phân nhánh' : 'Các trận trong bảng (chọn đội thắng trực tiếp)'}</h3>
+            {matches.length > 0 ? (
+              <div className="ref-dialog-matches">
+                {matches.map((m) => (
+                  <QuickMatchCard
+                    key={m.id}
+                    state={state}
+                    match={m}
+                    round={round}
+                    node={node}
+                    isViewer={isViewer}
+                    onStart={onStart}
+                    onQuickSave={onQuickSave}
+                    onEdit={onEdit}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p>Chưa có lịch đấu cho nhóm này.</p>
+            )}
+          </section>
+        )}
 
         {waiting && (
-          <section style={{ marginTop: 14 }}>
+          <section style={{ marginBottom: 14 }}>
             <h3>VĐV trước khi đảo</h3>
             <ul>
               {ids
@@ -135,25 +258,25 @@ export function NodeDetailModal({
         )}
 
         {!waiting && !output && draw && (
-          <div style={{ marginTop: 12 }}>
+          <div style={{ marginBottom: 12 }}>
             <DrawBlock state={state} draw={draw} isViewer={isViewer} onOpenLottery={onOpenLottery} />
           </div>
         )}
 
-        {(!output || matches.length > 0) && (
-          <section style={{ marginTop: 14 }}>
-            <h3>{output ? 'Trận đã phân nhánh' : 'Các trận trong nhóm'}</h3>
-            {matches.length > 0 ? (
-              <div className="ref-dialog-matches">
-                {matches.map((m) => (
-                  <FullMatch key={m.id} state={state} match={m} round={round} node={node} isViewer={isViewer} onWin={onWin} onEdit={onEdit} />
-                ))}
-              </div>
-            ) : (
-              <p>Chưa có lịch đấu cho nhóm này.</p>
-            )}
-          </section>
-        )}
+        <section>
+          <h3>{branch === undefined ? 'Đội trong nhóm' : outcomeLabel}</h3>
+          {ids.length > 0 ? (
+            <div className="ref-dialog-teams">
+              {ids.map((id) => (
+                <DisplayTeam key={id} state={state} teamId={id} isViewer={isViewer} />
+              ))}
+            </div>
+          ) : round.plan.kind === 'playin' && !output ? (
+            <p>Chờ bốc thăm và xếp sân.</p>
+          ) : (
+            <p>Chờ kết quả nhánh nguồn.</p>
+          )}
+        </section>
       </div>
     </div>
   );

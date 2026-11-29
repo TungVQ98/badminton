@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Maximize2, Minimize2, ZoomIn, ZoomOut } from 'lucide-react';
-import { TournamentGraph, team } from '../../engine/tournamentEngine.js';
+import { TournamentGraph, team, waitingRotations } from '../../engine/tournamentEngine.js';
 import { courtNumber, nodeTitle, roundName } from '../../utils/formatters.js';
 import { PrintFixtures } from '../bracket/BracketHelpers.jsx';
 import { WholeBracket } from '../bracket/WholeBracket.jsx';
@@ -16,6 +16,7 @@ export function OverviewPage({
   onOpenRound,
   onOpenDetail,
   onResolveRule,
+  onRoundRoster,
 }) {
   const [fullDiagram, setFullDiagram] = useState(false);
   const [diagramView, setDiagramView] = useState({ x: 12, y: 12, scale: 1 });
@@ -72,6 +73,53 @@ export function OverviewPage({
 
   const selection = state?.players?.[overviewPlayer];
   const held = state?.rounds?.find((r) => r.needsRule);
+  const waitingRotationIds = new Set(waitingRotations(state).map((n) => n.nodeId));
+  const waitingDrawRound = !isViewer && state ? state.rounds.find((r) => r.awaitingDraw) : null;
+  const actionableNodes = !isViewer && state
+    ? [
+        ...(held
+          ? [
+              {
+                nodeId: `resolve-rule-${held.index}`,
+                roundIndex: held.index,
+                label:
+                  held.nodes[1]?.nodeStatus === 'PENDING'
+                    ? `Vòng ${held.index} · Xếp Lượt 2${held.resting ? ` & Trận bù Đ${held.resting}` : ''}`
+                    : `Vòng ${held.index} · Chốt vé sớm & chia nhóm tranh vé`,
+                isRuleResolve: true,
+              },
+            ]
+          : []),
+        ...(waitingDrawRound
+          ? [
+              {
+                nodeId: `round-draw-${waitingDrawRound.index}`,
+                roundIndex: waitingDrawRound.index,
+                label: `Vòng ${waitingDrawRound.index} · Bốc thăm đầu vòng (${waitingDrawRound.entry.length} VĐV)`,
+                isRoundDraw: true,
+              },
+            ]
+          : []),
+        ...state.rounds.flatMap((r) =>
+          r.nodes
+            .map((n) => {
+              const matches = (n.matchIds ?? []).map((id) => state.matches[id - 1]).filter(Boolean);
+              const pendingCount = matches.filter((m) => m.winner === null).length;
+              const isLive = matches.some((m) => m.live && m.winner === null);
+              const isRotate = waitingRotationIds.has(n.nodeId);
+              if (!isRotate && pendingCount === 0) return null;
+              return {
+                nodeId: n.nodeId,
+                label: `Vòng ${r.index} · ${nodeTitle(n, r.nodes)}`,
+                pendingCount,
+                isLive,
+                isRotate,
+              };
+            })
+            .filter(Boolean)
+        ),
+      ]
+    : [];
   const labels = {
     Q: 'Đi tiếp',
     X: 'Bị loại',
@@ -93,7 +141,15 @@ export function OverviewPage({
   };
 
   const bracketElement = (
-    <WholeBracket rounds={rounds} state={state} player={selection?.playerId ?? null} isViewer={isViewer} onOpenDetail={onOpenDetail} />
+    <WholeBracket
+      rounds={rounds}
+      state={state}
+      player={selection?.playerId ?? null}
+      isViewer={isViewer}
+      onOpenDetail={onOpenDetail}
+      onOpenRoundDraw={onRoundRoster}
+      onResolveRule={onResolveRule}
+    />
   );
 
   return (
@@ -116,6 +172,7 @@ export function OverviewPage({
       <h2>Sơ đồ toàn giải</h2>
       <p>
         {rounds[0].n} đội xuất phát · {rounds.length} vòng · {rounds.reduce((n, r) => n + r.matches, 0)} trận dự kiến
+        {!isViewer && ' · Bấm vào bất kỳ bảng nào để xem trận và chọn đội thắng ngay.'}
       </p>
 
       <div className="overview-bar">
@@ -143,6 +200,48 @@ export function OverviewPage({
           <Maximize2 size={14} /> Toàn màn hình
         </button>
       </div>
+
+      {!isViewer && state && (
+        <div className="overview-action-bar">
+          <div className="overview-action-head">
+            <strong>Thao tác nhanh trên sơ đồ:</strong>
+            <span className="ref-action-pill is-blue">⚡ Viền xanh: Bấm chọn đội thắng</span>
+            <span className="ref-action-pill is-amber">● Vàng: Đang đấu</span>
+            <span className="ref-action-pill is-purple">⟳ Tím: Chờ đảo cặp</span>
+            <span className="ref-action-pill is-locked">🔒 Xám nét đứt: Chưa mở</span>
+          </div>
+          {actionableNodes.length > 0 && (
+            <div className="btn-row" style={{ margin: '8px 0 0' }}>
+              <span className="action-arrow-inline" aria-hidden="true">👉</span>
+              <small style={{ fontWeight: 700 }}>Cần xử lý ngay:</small>
+              {actionableNodes.map((item) => (
+                <button
+                  key={item.nodeId}
+                  type="button"
+                  className={`btn-sm ${item.isRotate || item.isRoundDraw || item.isRuleResolve ? 'btn-mint' : 'btn-primary'}`}
+                  onClick={() =>
+                    item.isRuleResolve
+                      ? onResolveRule?.(item.roundIndex)
+                      : item.isRoundDraw
+                        ? onRoundRoster?.(item.roundIndex)
+                        : onOpenDetail?.(item.nodeId)
+                  }
+                >
+                  {item.isRuleResolve
+                    ? `👉 ${item.label}`
+                    : item.isRoundDraw
+                      ? `🎲 ${item.label}`
+                    : item.isRotate
+                      ? `⟳ ${item.label} (Đảo cặp)`
+                      : item.isLive
+                        ? `● ${item.label} (${item.pendingCount} trận)`
+                        : `⚡ ${item.label} (${item.pendingCount} trận)`}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       <div id="diagram-host">
 
@@ -225,8 +324,9 @@ export function OverviewPage({
         )}
       </div>
 
-      <h3 style={{ marginTop: 22 }}>Chi tiết theo vòng</h3>
-      <ol className="overview-flow">
+      <details className="panel-details" style={{ marginTop: 22 }}>
+        <summary>Chi tiết theo vòng ({rounds.length} vòng)</summary>
+        <ol className="overview-flow" style={{ marginTop: 12 }}>
         {rounds.map((plan, i) => {
           const index = i + 1;
           const round = state?.rounds?.[i];
@@ -330,6 +430,7 @@ export function OverviewPage({
           );
         })}
       </ol>
+      </details>
 
       <h3>Xếp hạng chung cuộc</h3>
       {state && Object.keys(state.podium).length > 0 ? (

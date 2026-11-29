@@ -361,11 +361,12 @@ def handler_for(publisher, page, origin, qa=False):
                         trow = db.execute("SELECT payload FROM tournaments WHERE id = 'default'").fetchone()
                         if trow and trow[0]:
                             tdata = json.loads(trow[0])
-                            if isinstance(tdata, dict) and event_id in tdata and isinstance(tdata[event_id], dict):
-                                tdata[event_id]["real"] = None
+                            events_map = tdata.get("events") if isinstance(tdata, dict) and isinstance(tdata.get("events"), dict) else tdata
+                            if isinstance(events_map, dict) and event_id in events_map and isinstance(events_map[event_id], dict):
+                                events_map[event_id]["real"] = None
                                 db.execute(
                                     "UPDATE tournaments SET payload = ?, updated_at = ?, updated_by = ? WHERE id = 'default'",
-                                    (json.dumps(tdata), int(time.time()), user["username"]),
+                                    (json.dumps(tdata), int(time.time() * 1000), user["username"]),
                                 )
                     snap_raw = publisher.snapshot()
                     if snap_raw and snap_raw != b"null":
@@ -418,7 +419,7 @@ def handler_for(publisher, page, origin, qa=False):
                 self.reply_json(400, {"error": "Payload không hợp lệ."})
                 return
             if self.path == "/api/btc/tournament":
-                now = int(time.time())
+                now = int(time.time() * 1000)
                 with publisher.connect() as db:
                     db.execute(
                         "INSERT INTO tournaments VALUES ('default', ?, ?, ?) "

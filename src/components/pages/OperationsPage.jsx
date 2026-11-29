@@ -1,7 +1,7 @@
-import React from 'react';
-import { Calendar, Dices, RotateCcw, Trash2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { Calendar, Dices, RotateCcw, Search, Trash2 } from 'lucide-react';
 import { EVENT_NAMES } from '../../engine/constants.js';
-import { pending, stats, waitingRotations } from '../../engine/tournamentEngine.js';
+import { pending, stats, team, waitingRotations } from '../../engine/tournamentEngine.js';
 import { courtNumber, nodeTitle, roundDrawName } from '../../utils/formatters.js';
 import { LatestResult } from '../common/LatestResult.jsx';
 import { MatchCard } from '../common/MatchCard.jsx';
@@ -30,6 +30,9 @@ export function SummaryBar({ state }) {
 }
 
 export function OperationsPage({ state, mode, eventId, onGoSetup, onGoCourts, onStart, onWin, onEdit, onResolveRule, onRoundRoster, onOpenRotate, onRequestDelete }) {
+  const [searchText, setSearchText] = useState('');
+  const [courtFilter, setCourtFilter] = useState('all');
+
   if (!state) {
     return (
       <section>
@@ -122,6 +125,7 @@ export function OperationsPage({ state, mode, eventId, onGoSetup, onGoCourts, on
       {waitingDraw ? (
         <div className="callout callout-info" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
           <span>
+            <span className="action-arrow-inline" aria-hidden="true">👉</span>{' '}
             <strong>{roundDrawName(waitingDraw)}</strong> đang chờ bốc thăm {waitingDraw.entry.length} VĐV.
           </span>
           {onRoundRoster && (
@@ -134,6 +138,7 @@ export function OperationsPage({ state, mode, eventId, onGoSetup, onGoCourts, on
         rotations.length > 0 && (
           <div className="callout callout-info" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <span>
+              <span className="action-arrow-inline" aria-hidden="true">👉</span>{' '}
               <strong>Chờ BTC quay đảo cặp</strong> để xếp trận tiếp theo ({rotations.length} nhóm sẵn sàng).
             </span>
             {onOpenRotate && (
@@ -149,11 +154,53 @@ export function OperationsPage({ state, mode, eventId, onGoSetup, onGoCourts, on
         )
       )}
 
+      <div className="filter-bar">
+        <label className="viewer-search-label" style={{ flex: '1 1 240px', maxWidth: 360 }}>
+          <Search size={15} />
+          <input
+            type="search"
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            placeholder="Tìm VĐV, mã đội (Đ01), hoặc số trận…"
+            style={{ border: 0, width: '100%', padding: '7px 4px', background: 'transparent' }}
+          />
+        </label>
+        <div className="v-tools-group">
+          {[
+            ['all', 'Tất cả sân'],
+            ['live', 'Đang đánh'],
+            ['waiting', 'Chờ đánh'],
+          ].map(([k, label]) => (
+            <button
+              key={k}
+              type="button"
+              className={`btn-sm ${courtFilter === k ? 'selected' : ''}`}
+              onClick={() => setCourtFilter(k)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="court-grid">
         {Array.from({ length: state.c.courts }, (_, index) => {
           const court = index + 1;
           const queue = queueAll.filter((m) => m.court === court);
           const next = queue[0];
+          if (courtFilter === 'live' && !next?.live) return null;
+          if (courtFilter === 'waiting' && (!next || next.live)) return null;
+          const qLower = searchText.trim().toLocaleLowerCase();
+          if (qLower) {
+            const matchHits = queue.some((m) => {
+              if (String(m.id) === qLower) return true;
+              return m.teams.some((tid) => {
+                if (`đ${String(tid).padStart(2, '0')}`.includes(qLower) || `đ${tid}` === qLower) return true;
+                return team(state, tid).players.some((pid) => state.players[pid].name.toLocaleLowerCase().includes(qLower));
+              });
+            });
+            if (!matchHits) return null;
+          }
           return (
             <section key={court} className="court-panel">
               <div className="court-title">
@@ -163,15 +210,15 @@ export function OperationsPage({ state, mode, eventId, onGoSetup, onGoCourts, on
                 </span>
               </div>
               {next ? (
-                <MatchCard state={state} match={next} hideStatus onStart={onStart} onWin={onWin} onEdit={onEdit} />
+                <MatchCard state={state} match={next} hideStatus search={qLower} onStart={onStart} onWin={onWin} onEdit={onEdit} />
               ) : (
                 <p>Chưa có trận chờ trên sân này.</p>
               )}
               {queue.length > 1 && (
                 <p>
                   <small>
-                    Tiếp theo: Trận {queue[1].id} · <TeamBadge state={state} teamId={queue[1].teams[0]} /> gặp{' '}
-                    <TeamBadge state={state} teamId={queue[1].teams[1]} />
+                    Tiếp theo: Trận {queue[1].id} · <TeamBadge state={state} teamId={queue[1].teams[0]} search={qLower} /> gặp{' '}
+                    <TeamBadge state={state} teamId={queue[1].teams[1]} search={qLower} />
                     {queue.length > 2 ? ` và ${queue.length - 2} trận khác` : ''}
                   </small>
                 </p>

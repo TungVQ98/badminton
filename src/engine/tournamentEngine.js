@@ -1116,6 +1116,27 @@ export function stats(s) {
   };
 }
 
+export function resolveScoreAndWinner(raw, fallbackWinner = 0) {
+  const trimmed = String(raw ?? '').trim();
+  if (!trimmed) {
+    ok([0, 1].includes(fallbackWinner), 'Vui lòng chọn đội thắng.');
+    return { winner: fallbackWinner, score: '' };
+  }
+  const games = trimmed.split(/[,;\n]+/).map((game) => game.trim().match(/^(\d{1,3})\s*[-–—:]\s*(\d{1,3})$/));
+  ok(games.every(Boolean), 'Nhập mỗi ván theo dạng 21-9 hoặc 9-21, cách nhau bằng dấu phẩy.');
+  const wins = [0, 0];
+  const scores = games.map(([, left, right]) => {
+    const a = Number(left);
+    const b = Number(right);
+    ok(a !== b, 'Tỷ số của một ván đã kết thúc không thể hòa.');
+    wins[Number(b > a)]++;
+    return `${a}-${b}`;
+  });
+  ok(wins[0] !== wins[1], 'Tổng số ván thắng của hai đội đang bằng nhau.');
+  const winner = wins[1] > wins[0] ? 1 : 0;
+  return { winner, score: scores.join(', ') };
+}
+
 export function validateScore(raw, winner) {
   if (!raw) return '';
   const games = raw.split(/[,;\n]+/).map((game) => game.trim().match(/^(\d{1,3})\s*[-–—:]\s*(\d{1,3})$/));

@@ -63,22 +63,6 @@ export function saveStoredLiveKey(value) {
   } catch {}
 }
 
-export function readPendingOutbox() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.LIVE_OUTBOX);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
-export function savePendingOutbox(job) {
-  try {
-    if (job) localStorage.setItem(STORAGE_KEYS.LIVE_OUTBOX, JSON.stringify(job));
-    else localStorage.removeItem(STORAGE_KEYS.LIVE_OUTBOX);
-  } catch {}
-}
-
 export async function pushLiveJob({ job, liveKey, localPublisher }) {
   const options = { body: job.snapshot, signal: AbortSignal.timeout(10000) };
   let response;

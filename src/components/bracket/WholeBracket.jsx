@@ -21,8 +21,21 @@ function PlayinStage({ round, state, onOpenDetail }) {
       <div className="ref-board" data-ref-round={index}>
         <svg className="overview-wire" aria-hidden="true" />
         <div className="ref-row" style={{ '--row-width': '42%' }}>
-          <section className="ref-card ref-keep" data-ref={node.nodeId}>
-            <button className="ref-open" type="button" aria-haspopup="dialog" onClick={() => onOpenDetail?.(node.nodeId)}>
+          <section
+            className={`ref-card ref-keep ${onOpenDetail ? 'is-clickable' : ''}`}
+            data-ref={node.nodeId}
+            data-detail={`detail:${node.nodeId}`}
+            onClick={onOpenDetail ? () => onOpenDetail(node.nodeId) : undefined}
+          >
+            <button
+              className="ref-open"
+              type="button"
+              aria-haspopup="dialog"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenDetail?.(node.nodeId);
+              }}
+            >
               <span className="ref-label">
                 Bảng A · Lượt 1 – {plan.n} đội
               </span>
@@ -34,16 +47,42 @@ function PlayinStage({ round, state, onOpenDetail }) {
           </section>
         </div>
         <div className="ref-row" style={{ '--row-width': '76%' }}>
-          <section className="ref-card ref-result ref-in" data-ref={`${node.nodeId}-0`}>
-            <button className="ref-open" type="button" aria-haspopup="dialog" onClick={() => onOpenDetail?.(node.nodeId, 0)}>
+          <section
+            className={`ref-card ref-result ref-in ${onOpenDetail ? 'is-clickable' : ''}`}
+            data-ref={`${node.nodeId}-0`}
+            data-detail={`detail:${node.nodeId}:0`}
+            onClick={onOpenDetail ? () => onOpenDetail(node.nodeId, 0) : undefined}
+          >
+            <button
+              className="ref-open"
+              type="button"
+              aria-haspopup="dialog"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenDetail?.(node.nodeId, 0);
+              }}
+            >
               <span className="ref-label">{plan.matches} đội thắng · Đi tiếp</span>
               <small style={{ display: 'block' }}>
                 {matches.filter((m) => m.winner !== null).length}/{plan.matches} đội đã xác định
               </small>
             </button>
           </section>
-          <section className="ref-card ref-result ref-out" data-ref={`${node.nodeId}-1`}>
-            <button className="ref-open" type="button" aria-haspopup="dialog" onClick={() => onOpenDetail?.(node.nodeId, 1)}>
+          <section
+            className={`ref-card ref-result ref-out ${onOpenDetail ? 'is-clickable' : ''}`}
+            data-ref={`${node.nodeId}-1`}
+            data-detail={`detail:${node.nodeId}:1`}
+            onClick={onOpenDetail ? () => onOpenDetail(node.nodeId, 1) : undefined}
+          >
+            <button
+              className="ref-open"
+              type="button"
+              aria-haspopup="dialog"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenDetail?.(node.nodeId, 1);
+              }}
+            >
               <span className="ref-label">{plan.matches} đội thua · Bị loại</span>
               <small style={{ display: 'block' }}>
                 {round.X?.length ?? 0}/{plan.matches} đội đã xác định
@@ -65,7 +104,7 @@ function PlayinStage({ round, state, onOpenDetail }) {
   );
 }
 
-function AllTournamentTree({ rounds, state, player }) {
+function AllTournamentTree({ rounds, state, player, onOpenDetail }) {
   const treeRef = useRef(null);
   const terminalNames = {
     Q: 'Suất đi tiếp',
@@ -136,14 +175,52 @@ function AllTournamentTree({ rounds, state, player }) {
                 <div key={layer} className="all-tree-row">
                   {nodes
                     .filter((n) => n.layerIndex === layer)
-                    .map((n) => (
-                      <div key={n.nodeId} className={`all-tree-card ${n.teamIds?.some(contains) ? 'all-tree-picked' : ''}`} data-tree-node={n.nodeId}>
-                        <strong>{nodeTitle(n, nodes)}</strong>
-                        <small>
-                          {n.actualTeamCount || n.expectedTeamCount} đội · {n.expectedTeamCount / 2} trận · Lượt {layer}
-                        </small>
-                      </div>
-                    ))}
+                    .map((n) => {
+                      const matches = (n.matchIds ?? []).map((id) => state?.matches?.[id - 1]).filter(Boolean);
+                      const pendingCount = matches.filter((m) => m.winner === null).length;
+                      const isLive = matches.some((m) => m.live && m.winner === null);
+                      const isDone = matches.length > 0 && pendingCount === 0;
+                      const isLocked = matches.length === 0 && !(n.teamIds?.length || n.incoming?.length);
+                      const stateCls = isLive
+                        ? 'all-tree-live'
+                        : pendingCount > 0
+                          ? 'all-tree-action'
+                          : isDone
+                            ? 'all-tree-done'
+                            : isLocked
+                              ? 'all-tree-locked'
+                              : '';
+                      return (
+                        <button
+                          key={n.nodeId}
+                          type="button"
+                          disabled={isLocked}
+                          className={`all-tree-card ${isLocked ? '' : 'all-tree-btn'} ${stateCls} ${n.teamIds?.some(contains) ? 'all-tree-picked' : ''}`}
+                          data-tree-node={n.nodeId}
+                          onClick={() => !isLocked && onOpenDetail?.(n.nodeId)}
+                        >
+                          <strong>{nodeTitle(n, nodes)}</strong>
+                          <small>
+                            {n.actualTeamCount || n.expectedTeamCount} đội · {n.expectedTeamCount / 2} trận · Lượt {layer}
+                          </small>
+                          {pendingCount > 0 && (
+                            <span className="action-pointer is-blue" style={{ marginTop: 4 }}>
+                              👇 Bấm · {pendingCount} trận chờ
+                            </span>
+                          )}
+                          {isDone && (
+                            <span className="ref-action-pill is-done" style={{ marginTop: 4 }}>
+                              ✓ Đã xong
+                            </span>
+                          )}
+                          {isLocked && (
+                            <span className="ref-locked-hint" style={{ marginTop: 2 }}>
+                              🔒 Chưa mở
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
                   {layer === 1 && plan.automatic > 0 && (
                     <div
                       className={`all-tree-card all-tree-bye ${round?.byes?.some(contains) ? 'all-tree-picked' : ''}`}
@@ -181,7 +258,7 @@ function AllTournamentTree({ rounds, state, player }) {
   );
 }
 
-export function WholeBracket({ rounds, state, player, isViewer = false, onOpenDetail }) {
+export function WholeBracket({ rounds, state, player, isViewer = false, onOpenDetail, onOpenRoundDraw, onResolveRule }) {
   const hostRef = useRef(null);
 
   const stages = useMemo(
@@ -201,7 +278,7 @@ export function WholeBracket({ rounds, state, player, isViewer = false, onOpenDe
   }, [stages]);
 
   if (!useAllRef) {
-    return <AllTournamentTree rounds={rounds} state={state} player={player} />;
+    return <AllTournamentTree rounds={rounds} state={state} player={player} onOpenDetail={onOpenDetail} />;
   }
 
   return (
@@ -217,7 +294,7 @@ export function WholeBracket({ rounds, state, player, isViewer = false, onOpenDe
       <div className="full-bracket" tabIndex={0} aria-label="Sơ đồ toàn giải từ trên xuống">
         {stages.slice(0, firstStandard).map((round) =>
           round.plan.kind === 'adaptive' ? (
-            <AdaptiveStage key={round.index} round={round} state={state} pickedPlayer={player} onOpenDetail={onOpenDetail} />
+            <AdaptiveStage key={round.index} round={round} state={state} isViewer={isViewer} pickedPlayer={player} onOpenDetail={onOpenDetail} onResolveRule={onResolveRule} />
           ) : (
             <PlayinStage key={round.index} round={round} state={state} onOpenDetail={onOpenDetail} />
           )
@@ -227,7 +304,7 @@ export function WholeBracket({ rounds, state, player, isViewer = false, onOpenDe
             <h3>
               Vòng {r.index} · {r.plan.n} đội{r.plan.kind === 'medal' ? ' · Tranh giải' : ''}
             </h3>
-            <ReferenceTree round={r} state={state} isViewer={isViewer} pickedPlayer={player} all onOpenDetail={onOpenDetail} />
+            <ReferenceTree round={r} state={state} isViewer={isViewer} pickedPlayer={player} all onOpenDetail={onOpenDetail} onOpenRoundDraw={onOpenRoundDraw} />
             {r.plan.next > 0 && (
               <div className="full-link">
                 {r.plan.next} đội vào Vòng {r.index + 1}
