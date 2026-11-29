@@ -386,7 +386,7 @@ summary:focus-visible {
 
 .court-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
   gap: 14px;
   align-items: start;
   margin: 14px 0 18px;
@@ -1517,7 +1517,9 @@ input[type="file"]::file-selector-button {
 /* Live Viewer Dedicated UI */
 .viewer-workspace {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 22px;
+  min-width: 0;
 }
 
 .viewer-topbar {
@@ -1565,7 +1567,9 @@ input[type="file"]::file-selector-button {
 
 .viewer-section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+  min-width: 0;
 }
 
 .viewer-section-head {
@@ -1601,7 +1605,7 @@ input[type="file"]::file-selector-button {
 
 .viewer-live-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 14px;
 }
 
@@ -2259,4 +2263,177 @@ input[type="file"]::file-selector-button {
   font-weight: 850;
   color: #0f172a;
   font-variant-numeric: tabular-nums;
+}
+
+/* Full Responsive Support: iPad (<= 1024px) & iPhone / Mobile (<= 640px) */
+html,
+body {
+  overflow-x: hidden;
+}
+
+.full-bracket,
+.all-tree-scroll,
+#viewport,
+.roster-editor,
+.round-standings {
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 1024px) {
+  .app-header {
+    padding: 14px 18px;
+  }
+  .app-nav,
+  .status-banner {
+    padding-inline: 18px;
+  }
+  .app-main {
+    padding: 16px 16px 40px;
+  }
+  .workspace {
+    padding: 18px;
+    border-radius: 14px;
+  }
+  .parallel-pools {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  .roster-table th:nth-child(2),
+  .roster-table td:nth-child(2) {
+    min-width: 160px;
+  }
+  .roster-table th:nth-child(3),
+  .roster-table td:nth-child(3) {
+    min-width: 110px;
+  }
+  .roster-table th:nth-child(4),
+  .roster-table td:nth-child(4) {
+    min-width: 96px;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-header {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .brand {
+    gap: 10px;
+  }
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+  }
+  .brand h1 {
+    font-size: 18px;
+  }
+  .brand small {
+    font-size: 11px;
+  }
+  .toolbar {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .toolbar button,
+  .btc-user-pill {
+    font-size: 12px;
+    padding: 5px 9px;
+  }
+  .app-nav {
+    padding: 8px 10px;
+    gap: 6px;
+    scrollbar-width: none;
+  }
+  .app-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .nav-btn {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  .status-banner {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+  .app-main {
+    padding: 12px 10px calc(28px + env(safe-area-inset-bottom));
+  }
+  .workspace {
+    padding: 14px 12px;
+    border-radius: 12px;
+  }
+  .operations-head,
+  .viewer-section-head,
+  .overview-bar,
+  .filter-bar {
+    gap: 10px;
+  }
+  .filter-bar .viewer-search-label {
+    max-width: 100% !important;
+    width: 100%;
+  }
+  .v-tools-group {
+    width: 100%;
+    overflow-x: auto;
+  }
+  .match-card,
+  .court-panel,
+  .viewer-live-card {
+    padding: 11px;
+  }
+  .match-side-top {
+    flex-wrap: wrap;
+  }
+  .btn-step {
+    width: 34px;
+    height: 34px;
+  }
+  .live-score-num {
+    font-size: 18px;
+    min-width: 28px;
+  }
+  .modal-backdrop {
+    padding: 8px;
+    align-items: end;
+  }
+  .modal-card {
+    padding: 14px;
+    border-radius: 16px 16px 12px 12px;
+    max-height: 92dvh;
+  }
+  .modal-head {
+    position: sticky;
+    top: -14px;
+    background: #fff;
+    z-index: 5;
+    padding-top: 6px;
+  }
+  .danger-zone {
+    padding: 12px;
+  }
+  .danger-zone .btn-danger {
+    width: 100%;
+  }
+  .viewer-team-vs {
+    padding-left: 0;
+  }
+  .viewer-event-btn {
+    padding: 7px 10px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .viewer-controls,
+  .viewer-search-label,
+  .viewer-search-label select {
+    width: 100%;
+  }
 }

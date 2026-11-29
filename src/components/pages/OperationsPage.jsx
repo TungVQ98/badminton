@@ -32,6 +32,7 @@ export function SummaryBar({ state }) {
 export function OperationsPage({ state, mode, eventId, onGoSetup, onGoCourts, onStart, onWin, onEdit, onSetBestOf, onAdjustScore, onResolveRule, onRoundRoster, onOpenRotate, onRequestDelete }) {
   const [searchText, setSearchText] = useState('');
   const [courtFilter, setCourtFilter] = useState('all');
+  const [selectedCourt, setSelectedCourt] = useState(null);
 
   if (!state) {
     return (
@@ -174,16 +175,99 @@ export function OperationsPage({ state, mode, eventId, onGoSetup, onGoCourts, on
             <button
               key={k}
               type="button"
-              className={`btn-sm ${courtFilter === k ? 'selected' : ''}`}
-              onClick={() => setCourtFilter(k)}
+              className={`btn-sm ${courtFilter === k && selectedCourt === null ? 'selected' : ''}`}
+              onClick={() => {
+                setCourtFilter(k);
+                setSelectedCourt(null);
+              }}
             >
               {label}
             </button>
           ))}
         </div>
+        <div className="v-tools-group" role="group" aria-label="Lọc theo sân">
+          {Array.from({ length: state.c.courts }, (_, idx) => {
+            const c = idx + 1;
+            const cQueue = queueAll.filter((m) => m.court === c);
+            const hasLive = cQueue.some((m) => m.live);
+            return (
+              <button
+                key={c}
+                type="button"
+                className={`btn-sm ${selectedCourt === c ? 'selected' : ''}`}
+                onClick={() => setSelectedCourt(selectedCourt === c ? null : c)}
+              >
+                {hasLive ? '● ' : ''}Sân {courtNumber(state, c)} ({cQueue.length})
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      <div className="court-grid">
+      {selectedCourt !== null ? (
+        (() => {
+          const qLower = searchText.trim().toLocaleLowerCase();
+          const matchesQuery = (m) => {
+            if (!qLower) return true;
+            if (String(m.id) === qLower) return true;
+            return m.teams.some((tid) => {
+              if (`đ${String(tid).padStart(2, '0')}`.includes(qLower) || `đ${tid}` === qLower) return true;
+              return team(state, tid).players.some((pid) => state.players[pid].name.toLocaleLowerCase().includes(qLower));
+            });
+          };
+          const pendingForCourt = queueAll
+            .filter((m) => m.court === selectedCourt)
+            .filter((m) => (courtFilter === 'live' ? m.live : courtFilter === 'waiting' ? !m.live : true))
+            .filter(matchesQuery);
+          const doneForCourt = state.matches
+            .filter((m) => m.court === selectedCourt && m.winner !== null)
+            .filter(matchesQuery)
+            .sort((a, b) => b.id - a.id);
+
+          return (
+            <section className="court-panel" style={{ marginBottom: 18 }}>
+              <div className="court-title">
+                <h3>
+                  Sân {courtNumber(state, selectedCourt)} · Danh sách đầy đủ ({pendingForCourt.length} trận chờ/đang đánh)
+                </h3>
+                <button type="button" className="btn-sm" onClick={() => setSelectedCourt(null)}>
+                  Xem tất cả sân
+                </button>
+              </div>
+              {pendingForCourt.length > 0 ? (
+                <div className="court-grid" style={{ margin: '6px 0' }}>
+                  {pendingForCourt.map((m) => (
+                    <MatchCard
+                      key={m.id}
+                      state={state}
+                      match={m}
+                      search={qLower}
+                      onStart={onStart}
+                      onWin={onWin}
+                      onEdit={onEdit}
+                      onSetBestOf={onSetBestOf}
+                      onAdjustScore={onAdjustScore}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <p>Không có trận đang chờ hoặc đang đánh trên sân này.</p>
+              )}
+              {doneForCourt.length > 0 && (
+                <details className="panel-details">
+                  <summary>Các trận đã xong trên Sân {courtNumber(state, selectedCourt)} ({doneForCourt.length})</summary>
+                  <div className="court-grid" style={{ marginTop: 10 }}>
+                    {doneForCourt.map((m) => (
+                      <MatchCard key={m.id} state={state} match={m} search={qLower} onEdit={onEdit} />
+                    ))}
+                  </div>
+                </details>
+              )}
+            </section>
+          );
+        })()
+      ) : (
+        <div className="court-grid">
         {Array.from({ length: state.c.courts }, (_, index) => {
           const court = index + 1;
           const queue = queueAll.filter((m) => m.court === court);
@@ -226,7 +310,8 @@ export function OperationsPage({ state, mode, eventId, onGoSetup, onGoCourts, on
             </section>
           );
         })}
-      </div>
+        </div>
+      )}
 
       <LatestResult state={state} onEdit={onEdit} onViewCourts={onGoCourts} />
       <RoundStandings state={state} round={activeRound} />
