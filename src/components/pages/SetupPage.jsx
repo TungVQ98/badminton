@@ -91,6 +91,7 @@ export function SetupPage({
   return (
     <section>
       <h2>1. Thiết lập giải</h2>
+      <p><a href="#athlete-roster">Nhập danh sách VĐV từ máy hoặc từ ảnh</a></p>
       <div className="fields">
         <label>
           Thể thức

@@ -3331,8 +3331,8 @@
         "src/worker/athleteWorkflow.js"
       ],
       "ui": true,
-      "status": "PASS",
-      "reason": null,
+      "status": "RETEST",
+      "reason": "SHA-256: src/components/pages/AthleteWorkflowPages.jsx · SHA-256: src/worker/athleteWorkflow.js · Phạm vi chưa rõ: package-lock.json",
       "history": [
         {
           "at": "2026-12-09T18:27:42.153Z",
@@ -3355,6 +3355,15 @@
             "screenshots/athlete-workflow/roster.png"
           ]
         }
+      ],
+      "changes": [
+        {
+          "at": "2026-12-09T18:41:37.576Z",
+          "source": "93c45ab5b259-1ffba33db797",
+          "from": "PASS",
+          "status": "RETEST",
+          "reason": "SHA-256: src/components/pages/AthleteWorkflowPages.jsx · SHA-256: src/worker/athleteWorkflow.js · Phạm vi chưa rõ: package-lock.json"
+        }
       ]
     },
     {
@@ -3376,8 +3385,8 @@
         "src/worker/athleteWorkflow.js"
       ],
       "ui": true,
-      "status": "PASS",
-      "reason": null,
+      "status": "RETEST",
+      "reason": "SHA-256: src/components/pages/AthleteWorkflowPages.jsx · SHA-256: src/worker/athleteWorkflow.js · Phạm vi chưa rõ: package-lock.json",
       "history": [
         {
           "at": "2026-12-09T18:27:42.153Z",
@@ -3400,6 +3409,15 @@
             "screenshots/athlete-workflow/attendance-desktop.png"
           ]
         }
+      ],
+      "changes": [
+        {
+          "at": "2026-12-09T18:41:37.576Z",
+          "source": "93c45ab5b259-1ffba33db797",
+          "from": "PASS",
+          "status": "RETEST",
+          "reason": "SHA-256: src/components/pages/AthleteWorkflowPages.jsx · SHA-256: src/worker/athleteWorkflow.js · Phạm vi chưa rõ: package-lock.json"
+        }
       ]
     },
     {
@@ -3421,8 +3439,8 @@
         "migrations/0001_athlete_workflow.sql"
       ],
       "ui": false,
-      "status": "PASS",
-      "reason": null,
+      "status": "RETEST",
+      "reason": "SHA-256: src/worker/athleteWorkflow.js · Phạm vi chưa rõ: package-lock.json",
       "history": [
         {
           "at": "2026-12-09T18:27:42.153Z",
@@ -3443,6 +3461,15 @@
           "evidence": [
             "logs/athlete-workflow-d1-qa.log"
           ]
+        }
+      ],
+      "changes": [
+        {
+          "at": "2026-12-09T18:41:37.576Z",
+          "source": "93c45ab5b259-1ffba33db797",
+          "from": "PASS",
+          "status": "RETEST",
+          "reason": "SHA-256: src/worker/athleteWorkflow.js · Phạm vi chưa rõ: package-lock.json"
         }
       ]
     },
@@ -3465,8 +3492,8 @@
         "migrations/0001_athlete_workflow.sql"
       ],
       "ui": false,
-      "status": "PASS",
-      "reason": null,
+      "status": "RETEST",
+      "reason": "SHA-256: src/components/pages/AthleteWorkflowPages.jsx · SHA-256: src/worker/athleteWorkflow.js · Phạm vi chưa rõ: package-lock.json",
       "history": [
         {
           "at": "2026-12-09T18:27:42.153Z",
@@ -3487,6 +3514,15 @@
           "evidence": [
             "logs/athlete-workflow-d1-qa.log"
           ]
+        }
+      ],
+      "changes": [
+        {
+          "at": "2026-12-09T18:41:37.576Z",
+          "source": "93c45ab5b259-1ffba33db797",
+          "from": "PASS",
+          "status": "RETEST",
+          "reason": "SHA-256: src/components/pages/AthleteWorkflowPages.jsx · SHA-256: src/worker/athleteWorkflow.js · Phạm vi chưa rõ: package-lock.json"
         }
       ]
     },
@@ -3509,8 +3545,8 @@
         "migrations/0001_athlete_workflow.sql"
       ],
       "ui": true,
-      "status": "PASS",
-      "reason": null,
+      "status": "RETEST",
+      "reason": "SHA-256: src/worker/athleteWorkflow.js · Phạm vi chưa rõ: package-lock.json",
       "history": [
         {
           "at": "2026-12-09T18:27:42.153Z",
@@ -3534,6 +3570,15 @@
             "screenshots/athlete-workflow/draw-ready.png"
           ]
         }
+      ],
+      "changes": [
+        {
+          "at": "2026-12-09T18:41:37.576Z",
+          "source": "93c45ab5b259-1ffba33db797",
+          "from": "PASS",
+          "status": "RETEST",
+          "reason": "SHA-256: src/worker/athleteWorkflow.js · Phạm vi chưa rõ: package-lock.json"
+        }
       ]
     },
     {
@@ -3555,8 +3600,8 @@
         "src/App.jsx"
       ],
       "ui": true,
-      "status": "PASS",
-      "reason": null,
+      "status": "RETEST",
+      "reason": "SHA-256: src/components/pages/AthleteWorkflowPages.jsx · SHA-256: src/App.jsx · Phạm vi chưa rõ: package-lock.json",
       "history": [
         {
           "at": "2026-12-09T18:27:42.153Z",
@@ -3579,6 +3624,15 @@
             "screenshots/athlete-workflow/attendance-mobile.png"
           ]
         }
+      ],
+      "changes": [
+        {
+          "at": "2026-12-09T18:41:37.576Z",
+          "source": "93c45ab5b259-1ffba33db797",
+          "from": "PASS",
+          "status": "RETEST",
+          "reason": "SHA-256: src/components/pages/AthleteWorkflowPages.jsx · SHA-256: src/App.jsx · Phạm vi chưa rõ: package-lock.json"
+        }
       ]
     },
     {
@@ -3600,8 +3654,8 @@
         "src/engine/tournamentEngine.js"
       ],
       "ui": false,
-      "status": "PASS",
-      "reason": null,
+      "status": "RETEST",
+      "reason": "SHA-256: src/worker/athleteWorkflow.js · Phạm vi chưa rõ: package-lock.json",
       "history": [
         {
           "at": "2026-12-09T18:27:42.153Z",
@@ -3622,6 +3676,15 @@
           "evidence": [
             "logs/athlete-workflow-d1-qa.log"
           ]
+        }
+      ],
+      "changes": [
+        {
+          "at": "2026-12-09T18:41:37.576Z",
+          "source": "93c45ab5b259-1ffba33db797",
+          "from": "PASS",
+          "status": "RETEST",
+          "reason": "SHA-256: src/worker/athleteWorkflow.js · Phạm vi chưa rõ: package-lock.json"
         }
       ]
     },
@@ -3644,8 +3707,8 @@
         "package.json"
       ],
       "ui": false,
-      "status": "PASS",
-      "reason": null,
+      "status": "RETEST",
+      "reason": "SHA-256: src/worker/athleteWorkflow.js · SHA-256: package.json · Phạm vi chưa rõ: package-lock.json",
       "history": [
         {
           "at": "2026-12-09T18:27:42.153Z",
@@ -3666,6 +3729,15 @@
           "evidence": [
             "logs/athlete-workflow-d1-qa.log"
           ]
+        }
+      ],
+      "changes": [
+        {
+          "at": "2026-12-09T18:41:37.576Z",
+          "source": "93c45ab5b259-1ffba33db797",
+          "from": "PASS",
+          "status": "RETEST",
+          "reason": "SHA-256: src/worker/athleteWorkflow.js · SHA-256: package.json · Phạm vi chưa rõ: package-lock.json"
         }
       ]
     },
@@ -3712,6 +3784,54 @@
       "status": "BLOCKED",
       "reason": "Wrangler chưa đăng nhập Cloudflare.",
       "history": []
+    },
+    {
+      "id": "QA-05-08",
+      "group": "QA-05",
+      "name": "Nhập VĐV từ Thiết lập, tệp và ảnh",
+      "route": "Thiết lập và Bốc thăm",
+      "condition": "Chrome headless và Wrangler D1 local",
+      "input": "CSV, XLSX, PNG và VĐV thiếu giới tính/trình độ",
+      "expected": "Xem trước, thêm, lưu D1; chỉ chặn bốc thăm khi thông tin của VĐV có mặt còn thiếu",
+      "dependencies": [
+        "Nhập VĐV",
+        "OCR Tesseract",
+        "D1",
+        "Cổng bốc thăm"
+      ],
+      "files": [
+        "src/App.jsx",
+        "src/components/pages/SetupPage.jsx",
+        "src/components/pages/AthleteWorkflowPages.jsx",
+        "src/services/athleteImport.js",
+        "src/worker/athleteWorkflow.js"
+      ],
+      "status": "PASS",
+      "history": [
+        {
+          "at": "2026-12-09T18:41:37.576Z",
+          "status": "PASS",
+          "source": "93c45ab5b259-dee566a8d274",
+          "commit": "93c45ab5b259b9409217a13f010c9ff521bb32d6",
+          "hashes": {
+            "src/App.jsx": "3eaa18ea4fb79c8f4c66e30f61da3c52f7b51f7a7ad8492f52b5e85ff8d87c02",
+            "src/components/pages/SetupPage.jsx": "9d3e2f922035bac81a31b26e2720be6aad90f503fc4e972b3f391adbe9ca4132",
+            "src/components/pages/AthleteWorkflowPages.jsx": "b159f1a98ec72e1864cc511ca79bf3d278f4ff8d673dbcf0d0b8896a9b569c10",
+            "src/services/athleteImport.js": "6a74c1427bf71c748932b0c97d85546f5095f01051e60cac1b59e0cc68d54057",
+            "src/worker/athleteWorkflow.js": "af5f0b01c8466af767e79e40c54004cd11fd92f494ee9f55d72991a1daf5519c"
+          },
+          "environment": "Chrome headless và Wrangler D1 local",
+          "input": "CSV, XLSX, PNG và VĐV thiếu giới tính/trình độ",
+          "expected": "Xem trước, thêm, lưu D1; chỉ chặn bốc thăm khi thông tin của VĐV có mặt còn thiếu",
+          "actual": "Chrome nhập CSV, XLSX, PNG thành công. Worker lưu hồ sơ thiếu, chặn bốc thăm, rồi cho phép bốc thăm khi đã bổ sung.",
+          "sessionId": "full-e2e-verify-1795848139417",
+          "evidence": [
+            "logs/athlete-import-qa.log"
+          ],
+          "bug": null
+        }
+      ],
+      "ui": true
     }
   ],
   "bugs": [
@@ -3960,8 +4080,8 @@
   "session": {
     "id": "full-e2e-verify-1795848139417",
     "phase": "NOT READY · Còn chờ nghiệm thu UI toàn giải và Cloudflare production",
-    "updatedAt": "2026-12-09T18:27:42.153Z",
-    "lastCompletedTestCase": "QA-25-02",
+    "updatedAt": "2026-12-09T18:41:37.576Z",
+    "lastCompletedTestCase": "QA-05-08",
     "blockers": [
       "BUG-0007 P1: lịch dùng chung trùng sân và VĐV; BUG-0005/BUG-0006 còn chờ nghiệm thu độc lập và các phạm vi chưa phủ."
     ],
@@ -3970,25 +4090,25 @@
     "server": {
       "status": "READY",
       "mode": "qa-local",
-      "pid": 32460,
-      "port": 1323,
-      "origin": "http://127.0.0.1:1323",
-      "btc": "http://127.0.0.1:1323/",
-      "viewer": "http://127.0.0.1:1323/viewer",
+      "pid": 18096,
+      "port": 12417,
+      "origin": "http://127.0.0.1:12417",
+      "btc": "http://127.0.0.1:12417/",
+      "viewer": "http://127.0.0.1:12417/viewer",
       "hashes": {
         "main.py": "14ffb34c340859f307b4834fdd51cb75803dd5059ef5ee3fc5a693d616d5bbd6",
-        "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "696fc60e425835124f2047ae53c3519068ee654fd3b3780d22f05280ab455d2d"
+        "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "5d6b1c99386acb6dc9a6da3f2d3eb74eda9e2e6433f605f9871e47ea3248f637"
       },
       "python": {
         "executable": "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
         "version": "3.13.5",
         "sqlite": "3.49.1"
       },
-      "database": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-FowTSr\\vq-qa-1323.sqlite3",
-      "log": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-FowTSr\\server.log",
-      "startedAt": "2026-12-09T18:22:56.838Z",
+      "database": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-mNzf0h\\vq-qa-12417.sqlite3",
+      "log": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-mNzf0h\\server.log",
+      "startedAt": "2026-12-09T18:40:08.970Z",
       "reused": false,
-      "evidence": "logs/server-bootstrap-2026-12-09T18-22-57-097Z.json"
+      "evidence": "logs/server-bootstrap-2026-12-09T18-40-09-226Z.json"
     },
     "browserEvidence": "logs/browser-bootstrap-2026-11-28T04-17-48-058Z.json",
     "registrationEvidence": "logs/ui-registration-8-2026-11-28T05-14-48-732Z.json",
@@ -4038,19 +4158,19 @@
     }
   },
   "source": {
-    "id": "2ac44e25a664-f495d6a374f4",
-    "commit": "2ac44e25a6641811b04932604136089d09728abc",
+    "id": "93c45ab5b259-dee566a8d274",
+    "commit": "93c45ab5b259b9409217a13f010c9ff521bb32d6",
     "hashes": {
       ".openai/hosting.json": "444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a",
-      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "696fc60e425835124f2047ae53c3519068ee654fd3b3780d22f05280ab455d2d",
+      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "8bfb66b7485ce43f915cc7a0059cb85506a814b534769acf4e2bef54dbe55647",
       "db.sql": "d0017dcb91e0e6e7f2446232eda388cceefcea51621a3db6d9245e6fac4fadcb",
       "index.html": "a24c1dee1df87a7b740e419e49fa0f0e59c5f6a1e61054bd0b12990477f1fb8c",
       "main.py": "14ffb34c340859f307b4834fdd51cb75803dd5059ef5ee3fc5a693d616d5bbd6",
       "migrations/0001_athlete_workflow.sql": "f9f3820a68e483e1e0aebc24f4041e825578f72b125424d249a5bba185c719e9",
-      "package-lock.json": "3fb598db65463b939aa7101ef0a8674df819c7e2c0685e2bf6906922c19becde",
-      "package.json": "2d6c7c7336979e7098fec70153650f9e69b24d6403bdb96a1736e748c287fc5b",
+      "package-lock.json": "5f7ee1e1b77f9a426204d539ff4d0e6b873e42af8d9d698721fa9e70228941d2",
+      "package.json": "3cb8f7f036f62989ebc333bfa5189685ee8d40de8f92d1adf92acc26fae5e3cb",
       "schema.sql": "b69a3b9fd3a6f548edb8d19d3f4cd6aa3ba323972a749195a29f29dcece295fa",
-      "src/App.jsx": "c1b326b0a119a8e7b5512868b3fddc1c613db4a712d7b1d89055393d11c61edb",
+      "src/App.jsx": "3eaa18ea4fb79c8f4c66e30f61da3c52f7b51f7a7ad8492f52b5e85ff8d87c02",
       "src/components/auth/LoginPage.jsx": "6ad0d5f5ac48c2734a04423e6897375112c3df276903adda0dac32ee1fd3e43e",
       "src/components/bracket/BracketHelpers.jsx": "8ffd2550e2cd75f23ff092afb154720354d9853bdd0315399572eaa98a2f38ad",
       "src/components/bracket/LayerTree.jsx": "a017ff9c6c2183ef7f20e3867bf75c4d2bc0a31b9e8507e99b59ccda650059ec",
@@ -4070,14 +4190,14 @@
       "src/components/modals/NodeDetailModal.jsx": "4f6a20867a04401fd45ddc02e14f05acc27c4a35a82857c4e3da68698f5be982",
       "src/components/modals/ResultEditorModal.jsx": "3f0bc903bb3553f51b09c23c64f3156b2f408b5c6e5231fb8ad3fa56485a713d",
       "src/components/modals/RoundRosterModal.jsx": "adb63fbb00e9fb53045186201bbb599b44da834d3b42a10ed39ed7608397b724",
-      "src/components/pages/AthleteWorkflowPages.jsx": "7c811faae75de48b69605049ad241f9945ece30a3b444ebc581e477ff51eaf30",
+      "src/components/pages/AthleteWorkflowPages.jsx": "b159f1a98ec72e1864cc511ca79bf3d278f4ff8d673dbcf0d0b8896a9b569c10",
       "src/components/pages/CourtsPage.jsx": "9d6bf4d1a78a92b7f5eca94caeef8b8a1001add1e6c2f5d3a67fc09a8ab14603",
       "src/components/pages/ExportPage.jsx": "76044b656f7932ae58e88e1ee71d5d9bce37f897ef1ca3b36685a8c0509c3380",
       "src/components/pages/GraphPage.jsx": "2baa6dc74f6c24bf9dfc76f1bddde3a5e4f5828e8c9c6b09a1d33c1c50d4eb5c",
       "src/components/pages/LabPage.jsx": "337b2a613b3e80179f069b18e4cd153a0d6de7d683faf40409b7f1e5367e0589",
       "src/components/pages/OperationsPage.jsx": "568f7db7f9e4abdb54aacbd7308bdece560112c9b61aa5843f883b7c9b5824a9",
       "src/components/pages/OverviewPage.jsx": "d91cb615504d4434bb8921c6dff96ddb2cd1b9daa6b05d336feb4562a95b4dbe",
-      "src/components/pages/SetupPage.jsx": "e2dc836be1cebc6e534919c05c0748a30a6ead8f3b548550f60609153319a1d5",
+      "src/components/pages/SetupPage.jsx": "9d3e2f922035bac81a31b26e2720be6aad90f503fc4e972b3f391adbe9ca4132",
       "src/components/viewer/LiveViewer.jsx": "2d19eec2a12cd9e3d0c77c5363d325291fda047827fe7fc5eac62bf2c1814dd7",
       "src/engine/constants.js": "6b0631c130f380bc061ab2310703257283665c7e975f43590b878c09ba552ca6",
       "src/engine/tournamentEngine.js": "ac556049a2bc7aa0ddf36c5be3f0a561b600e89480fc52e8daa92bf66a2a7cd9",
@@ -4085,64 +4205,70 @@
       "src/hooks/useLiveViewer.js": "4e918037550cc67e04b784b99feaf6f9df76c74484661f163526c374de97f7ee",
       "src/hooks/useTournamentStore.js": "06d5fb94f6863bca42ee7ad0d4175ac5a0997c7f47df8f14d150089ea8202b97",
       "src/main.jsx": "ed7ea9b736b0ad02b42f4f737b7f48b8bb8245e277e54f0b1fe15840a3b77e8c",
+      "src/services/athleteImport.js": "6a74c1427bf71c748932b0c97d85546f5095f01051e60cac1b59e0cc68d54057",
       "src/services/authService.js": "5f201632d5e688275a95bd178c50662c1cbcfa93b20fad6ddc32ab04f515df9b",
       "src/services/liveSyncService.js": "229071948314151598cc685f7142f56360771925cdd78ca82ef2d7f8382d8277",
       "src/services/storageService.js": "4a499e17360d453ce8fbe55b34d97dc24f1790c539f38ea93a0b77e310d06a06",
       "src/styles/app.css": "7406612e897edbd643dc655727fcc8165daa1b94280f78d32b2330b637861e0b",
       "src/utils/formatters.js": "fd19b8c9aa99c276adb2b48dc34b5c791384f128284d923cbfb5f49b275db547",
       "src/utils/svgConnectors.js": "80ccb1b3b65c67c12cbd5a03b15ab4fea61aa9417de570c7e8099c17e142e71e",
-      "src/worker/athleteWorkflow.js": "8ee341c79e7915a5a1d888f3e0a633a68a7dc09df748bad7fbab9eecd7da1065",
+      "src/worker/athleteWorkflow.js": "af5f0b01c8466af767e79e40c54004cd11fd92f494ee9f55d72991a1daf5519c",
       "src/worker/crypto.js": "244b5921ab9e74747c3c9f9e75f8855c5321ad995bf6d9dda51c98b69022a8a5",
       "src/worker/index.js": "e18c0eecbd0752f75c21d82a8edfa71a2873af908a54ba6cbdfe63fa8a5ccace",
       "vite.config.js": "45d57c1307694d341ef15016f69ed5bf68435856540c8c38f552d13c9fdb78c2",
       "worker.mjs": "09bd51994b900e2d825ba20ba5d252a029dc109406b3a61df51f5bf21658de0b"
     },
-    "gitStatus": "M .gitignore\n M CLOUDFLARE_DEPLOY.md\n M Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html\n M package.json\n M src/App.jsx\n M src/components/layout/Navigation.jsx\n M src/components/pages/SetupPage.jsx\n M src/engine/constants.js\n M src/hooks/useTournamentStore.js\n M src/styles/app.css\n M src/worker/index.js\n?? migrations/\n?? src/components/pages/AthleteWorkflowPages.jsx\n?? src/hooks/useAthleteWorkflow.js\n?? src/worker/athleteWorkflow.js",
-    "diffSummary": ".gitignore                                      |   1 +\n CLOUDFLARE_DEPLOY.md                            |  27 +++++\n Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html |  25 ++--\n package.json                                    |   2 +-\n src/App.jsx                                     |  46 ++++++--\n src/components/layout/Navigation.jsx            |   9 +-\n src/components/pages/SetupPage.jsx              | 105 +----------------\n src/engine/constants.js                         |   3 +\n src/hooks/useTournamentStore.js                 |  71 ++++-------\n src/styles/app.css                              | 150 ++++++++++++++++++++++++\n src/worker/index.js                             | 103 +++++++++-------\n 11 files changed, 318 insertions(+), 224 deletions(-)"
+    "gitStatus": "M Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html\n M package-lock.json\n M package.json\n M src/App.jsx\n M src/components/pages/AthleteWorkflowPages.jsx\n M src/components/pages/SetupPage.jsx\n M src/worker/athleteWorkflow.js\n?? src/services/athleteImport.js",
+    "diffSummary": "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html |  43 +++-\n package-lock.json                               | 286 +++++++++++++++++++++++-\n package.json                                    |   5 +-\n src/App.jsx                                     |   4 +-\n src/components/pages/AthleteWorkflowPages.jsx   |  83 +++++--\n src/components/pages/SetupPage.jsx              |   1 +\n src/worker/athleteWorkflow.js                   |  12 +-\n 7 files changed, 398 insertions(+), 36 deletions(-)"
   },
   "impact": {
-    "at": "2026-12-09T18:27:42.153Z",
-    "from": "2ac44e25a664-af7f3fc273c6",
-    "to": "2ac44e25a664-f495d6a374f4",
+    "at": "2026-12-09T18:41:37.576Z",
+    "from": "93c45ab5b259-f495d6a374f4",
+    "to": "93c45ab5b259-dee566a8d274",
     "changed": [
       {
         "file": "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "before": "d922f6f23530b29f31013bccc0c280f364624476d79f55bdc31f417444288636",
-        "after": "696fc60e425835124f2047ae53c3519068ee654fd3b3780d22f05280ab455d2d"
+        "before": "696fc60e425835124f2047ae53c3519068ee654fd3b3780d22f05280ab455d2d",
+        "after": "8bfb66b7485ce43f915cc7a0059cb85506a814b534769acf4e2bef54dbe55647"
+      },
+      {
+        "file": "package-lock.json",
+        "before": "3fb598db65463b939aa7101ef0a8674df819c7e2c0685e2bf6906922c19becde",
+        "after": "5f7ee1e1b77f9a426204d539ff4d0e6b873e42af8d9d698721fa9e70228941d2"
       },
       {
         "file": "package.json",
-        "before": "1630b8ab133637e2a2b6750ba99262650a8d28674cc71eb7c3af3d511880ed83",
-        "after": "2d6c7c7336979e7098fec70153650f9e69b24d6403bdb96a1736e748c287fc5b"
+        "before": "2d6c7c7336979e7098fec70153650f9e69b24d6403bdb96a1736e748c287fc5b",
+        "after": "3cb8f7f036f62989ebc333bfa5189685ee8d40de8f92d1adf92acc26fae5e3cb"
+      },
+      {
+        "file": "src/App.jsx",
+        "before": "c1b326b0a119a8e7b5512868b3fddc1c613db4a712d7b1d89055393d11c61edb",
+        "after": "3eaa18ea4fb79c8f4c66e30f61da3c52f7b51f7a7ad8492f52b5e85ff8d87c02"
       },
       {
         "file": "src/components/pages/AthleteWorkflowPages.jsx",
-        "before": "918a7c6921311f8478f45f69f5e59c8b4ab1cf5d4f495f00f7b5e1a539943a19",
-        "after": "7c811faae75de48b69605049ad241f9945ece30a3b444ebc581e477ff51eaf30"
+        "before": "7c811faae75de48b69605049ad241f9945ece30a3b444ebc581e477ff51eaf30",
+        "after": "b159f1a98ec72e1864cc511ca79bf3d278f4ff8d673dbcf0d0b8896a9b569c10"
       },
       {
-        "file": "src/hooks/useTournamentStore.js",
-        "before": "bb63434ce61e60e1301c2365979c0894f0bc032a99e5060084627e10cac4af63",
-        "after": "06d5fb94f6863bca42ee7ad0d4175ac5a0997c7f47df8f14d150089ea8202b97"
-      },
-      {
-        "file": "src/styles/app.css",
-        "before": "73acfb344cea6a7313fdf42e9465b141ee29db63e69198d74093beffc54817ae",
-        "after": "7406612e897edbd643dc655727fcc8165daa1b94280f78d32b2330b637861e0b"
+        "file": "src/components/pages/SetupPage.jsx",
+        "before": "e2dc836be1cebc6e534919c05c0748a30a6ead8f3b548550f60609153319a1d5",
+        "after": "9d3e2f922035bac81a31b26e2720be6aad90f503fc4e972b3f391adbe9ca4132"
       },
       {
         "file": "src/worker/athleteWorkflow.js",
-        "before": "04ec5ad7772c3ed73c4a8f803e49ac5d8478a5feafff7935b952399641b18527",
-        "after": "8ee341c79e7915a5a1d888f3e0a633a68a7dc09df748bad7fbab9eecd7da1065"
+        "before": "8ee341c79e7915a5a1d888f3e0a633a68a7dc09df748bad7fbab9eecd7da1065",
+        "after": "af5f0b01c8466af767e79e40c54004cd11fd92f494ee9f55d72991a1daf5519c"
       },
       {
-        "file": "src/worker/index.js",
-        "before": "ffb25834f22b386e3fe421e6e2606e17a7d2fa5ce093435046a3fe199563ab63",
-        "after": "e18c0eecbd0752f75c21d82a8edfa71a2873af908a54ba6cbdfe63fa8a5ccace"
+        "file": "src/services/athleteImport.js",
+        "before": null,
+        "after": "6a74c1427bf71c748932b0c97d85546f5095f01051e60cac1b59e0cc68d54057"
       }
     ],
     "unmapped": [
-      "src/hooks/useTournamentStore.js"
+      "package-lock.json"
     ],
     "affected": [
       {
@@ -4151,7 +4277,7 @@
         "status": "BLOCKED",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4160,7 +4286,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4169,7 +4295,7 @@
         "status": "NOT TESTED",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4178,7 +4304,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4187,7 +4313,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4196,7 +4322,7 @@
         "status": "BLOCKED",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4205,7 +4331,7 @@
         "status": "NOT TESTED",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4214,7 +4340,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4223,7 +4349,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4232,7 +4358,7 @@
         "status": "NOT TESTED",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4241,7 +4367,7 @@
         "status": "NOT TESTED",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4250,7 +4376,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4259,7 +4385,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4268,7 +4394,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4277,7 +4403,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4286,7 +4412,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4295,7 +4421,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4304,7 +4430,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4313,7 +4439,7 @@
         "status": "NOT TESTED",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4322,7 +4448,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4331,7 +4457,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4340,7 +4466,7 @@
         "status": "NOT TESTED",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4349,7 +4475,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4358,7 +4484,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4367,7 +4493,7 @@
         "status": "NOT TESTED",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4376,7 +4502,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4385,7 +4511,7 @@
         "status": "NOT TESTED",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4394,7 +4520,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4403,7 +4529,7 @@
         "status": "NOT TESTED",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4412,7 +4538,7 @@
         "status": "NOT TESTED",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4421,7 +4547,7 @@
         "status": "NOT TESTED",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4430,7 +4556,7 @@
         "status": "NOT TESTED",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4438,7 +4564,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4447,7 +4573,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4455,7 +4581,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4463,7 +4589,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4471,7 +4597,7 @@
         "fromStatus": "NOT TESTED",
         "status": "NOT TESTED",
         "reason": [
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4480,7 +4606,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4489,7 +4615,7 @@
         "status": "NOT TESTED",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4498,7 +4624,7 @@
         "status": "NOT TESTED",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4506,7 +4632,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4515,7 +4641,7 @@
         "status": "NOT TESTED",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4524,7 +4650,7 @@
         "status": "NOT TESTED",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4532,7 +4658,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4540,7 +4666,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4549,7 +4675,7 @@
         "status": "NOT TESTED",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4558,7 +4684,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4567,7 +4693,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4576,7 +4702,7 @@
         "status": "NOT TESTED",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4585,7 +4711,7 @@
         "status": "NOT TESTED",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4594,7 +4720,7 @@
         "status": "NOT TESTED",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4603,7 +4729,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4612,7 +4738,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4621,7 +4747,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4630,7 +4756,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4639,7 +4765,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4648,7 +4774,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4657,7 +4783,7 @@
         "status": "RETEST",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4666,7 +4792,7 @@
         "status": "FAIL",
         "reason": [
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4674,87 +4800,86 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
+          "SHA-256: src/components/pages/SetupPage.jsx",
           "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
         "id": "QA-05-04",
-        "fromStatus": "NOT TESTED",
-        "status": "NOT TESTED",
+        "fromStatus": "PASS",
+        "status": "RETEST",
         "reason": [
           "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
           "SHA-256: src/worker/athleteWorkflow.js",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
         "id": "QA-05-05",
-        "fromStatus": "NOT TESTED",
-        "status": "NOT TESTED",
+        "fromStatus": "PASS",
+        "status": "RETEST",
         "reason": [
           "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
           "SHA-256: src/worker/athleteWorkflow.js",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
         "id": "QA-05-06",
-        "fromStatus": "NOT TESTED",
-        "status": "NOT TESTED",
+        "fromStatus": "PASS",
+        "status": "RETEST",
         "reason": [
           "SHA-256: src/worker/athleteWorkflow.js",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
         "id": "QA-05-07",
-        "fromStatus": "NOT TESTED",
-        "status": "NOT TESTED",
+        "fromStatus": "PASS",
+        "status": "RETEST",
         "reason": [
           "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
           "SHA-256: src/worker/athleteWorkflow.js",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
         "id": "QA-07-04",
-        "fromStatus": "NOT TESTED",
-        "status": "NOT TESTED",
+        "fromStatus": "PASS",
+        "status": "RETEST",
         "reason": [
-          "SHA-256: src/worker/index.js",
           "SHA-256: src/worker/athleteWorkflow.js",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
         "id": "QA-28-02",
-        "fromStatus": "NOT TESTED",
-        "status": "NOT TESTED",
+        "fromStatus": "PASS",
+        "status": "RETEST",
         "reason": [
           "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
-          "SHA-256: src/styles/app.css",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "SHA-256: src/App.jsx",
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
         "id": "QA-08-06",
-        "fromStatus": "NOT TESTED",
-        "status": "NOT TESTED",
+        "fromStatus": "PASS",
+        "status": "RETEST",
         "reason": [
-          "SHA-256: src/worker/index.js",
           "SHA-256: src/worker/athleteWorkflow.js",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
         "id": "QA-25-02",
-        "fromStatus": "NOT TESTED",
-        "status": "NOT TESTED",
+        "fromStatus": "PASS",
+        "status": "RETEST",
         "reason": [
           "SHA-256: src/worker/athleteWorkflow.js",
           "SHA-256: package.json",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4763,9 +4888,8 @@
         "status": "NOT TESTED",
         "reason": [
           "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
-          "SHA-256: src/worker/index.js",
           "SHA-256: src/worker/athleteWorkflow.js",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       },
       {
@@ -4773,8 +4897,20 @@
         "fromStatus": "BLOCKED",
         "status": "BLOCKED",
         "reason": [
-          "SHA-256: src/worker/index.js",
-          "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+          "Phạm vi chưa rõ: package-lock.json"
+        ]
+      },
+      {
+        "id": "QA-05-08",
+        "fromStatus": "NOT TESTED",
+        "status": "NOT TESTED",
+        "reason": [
+          "SHA-256: src/App.jsx",
+          "SHA-256: src/components/pages/SetupPage.jsx",
+          "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
+          "SHA-256: src/services/athleteImport.js",
+          "SHA-256: src/worker/athleteWorkflow.js",
+          "Phạm vi chưa rõ: package-lock.json"
         ]
       }
     ],

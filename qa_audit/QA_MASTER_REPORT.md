@@ -1,10 +1,10 @@
 # Báo cáo QA
 
-Source 2ac44e25a664-f495d6a374f4 · 2026-12-09T18:27:42.153Z
+Source 93c45ab5b259-dee566a8d274 · 2026-12-09T18:41:37.576Z
 
-28 nhóm · 70 test case · 11.4% đạt
+28 nhóm · 71 test case · 1.4% đạt
 
-PASS 8 · FAIL 1 · RETEST 36 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN PROGRESS 0
+PASS 1 · FAIL 1 · RETEST 44 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN PROGRESS 0
 
 ## Kết luận · NO-GO
 
@@ -27,6 +27,7 @@ Nghiệp vụ thiết yếu chưa đạt: QA-05-01, QA-07-01, QA-07-03, QA-08-01
 - QA-28-02 · PASS · Chrome xác nhận chiều rộng, nút chính và hai kiểu hiển thị. · [athlete-workflow-d1-qa.log](logs/athlete-workflow-d1-qa.log), [attendance-mobile.png](screenshots/athlete-workflow/attendance-mobile.png)
 - QA-08-06 · PASS · 9 mô phỏng Engine hoàn tất. Giải QA 14 đội ghi kết quả, qua các vòng và kết thúc qua API, podium khớp Viewer. · [athlete-workflow-d1-qa.log](logs/athlete-workflow-d1-qa.log)
 - QA-25-02 · PASS · Wrangler local áp dụng migration và deploy dry-run. SQLite kiểm tra migration lặp và rollback nguyên tử. · [athlete-workflow-d1-qa.log](logs/athlete-workflow-d1-qa.log)
+- QA-05-08 · PASS · Chrome nhập CSV, XLSX, PNG thành công. Worker lưu hồ sơ thiếu, chặn bốc thăm, rồi cho phép bốc thăm khi đã bổ sung. · [athlete-import-qa.log](logs/athlete-import-qa.log)
 
 ## Lỗi tồn đọng và tái phát
 

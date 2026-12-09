@@ -186,11 +186,11 @@ function OrganizerConsole({ user, onLogout }) {
               onUpdateConfig={store.updateConfigField}
               onUpdateCourts={store.updateCourtsSettings}
               onPreviewPlan={store.computePlanPreview}
-              onGoOverview={() => store.setPage('overview')}
+              onGoOverview={() => selectPage('overview')}
             />
           )}
 
-          {store.page === 'athletes' && <AthleteRosterPage key={store.eventId} workflow={workflow} config={store.cfg}
+          {(store.page === 'setup' || store.page === 'athletes') && <AthleteRosterPage key={store.eventId} workflow={workflow} config={store.cfg}
             onDirty={value => { dirty.current = value; }} onAttendance={() => store.setPage('attendance')} />}
           {store.page === 'attendance' && <AttendancePage key={store.eventId} workflow={workflow} eventId={store.eventId}
             onSelectEvent={selectEvent} onDraw={() => selectPage('draw')} />}

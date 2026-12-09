@@ -4,6 +4,7 @@ import { EVENT_NAMES, SKILL_LEVELS } from '../../engine/constants.js';
 import { sample } from '../../engine/tournamentEngine.js';
 import { drawEligibility } from '../../worker/athleteWorkflow.js';
 import { authFetch } from '../../services/authService.js';
+import { parseAthleteText, readAthleteFile } from '../../services/athleteImport.js';
 
 const statusLabels = { PENDING: 'Chưa điểm danh', PRESENT: 'Đã có mặt', ABSENT: 'Vắng mặt' };
 const skillRank = player => SKILL_LEVELS.indexOf(player.level);
@@ -67,6 +68,10 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance }) {
   const [order, setOrder] = useState('skill-desc');
   const [query, setQuery] = useState('');
   const [paste, setPaste] = useState('');
+  const [importBusy, setImportBusy] = useState(false);
+  const [importProgress, setImportProgress] = useState(null);
+  const [importError, setImportError] = useState('');
+  const [importPreview, setImportPreview] = useState('');
   const [metadata, setMetadata] = useState(null);
   const [linkedId, setLinkedId] = useState('');
   const roster = draft ?? data?.roster ?? [];
@@ -75,9 +80,11 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance }) {
   const matches = tier(roster, order).filter(player => searchKey(player.name + ' ' + player.code).includes(searchKey(query)));
   const availableLinks = [...new Map((data?.events ?? []).filter(event => event.eventId !== config.mode)
     .flatMap(event => event.roster).map(player => [player.id, player])).values()]
-    .filter(player => !roster.some(row => row.id === player.id) && (config.mode === 'mixed' || config.mode === player.gender));
+    .filter(player => player.gender && !roster.some(row => row.id === player.id) && (config.mode === 'mixed' || config.mode === player.gender));
   const invalid = !roster.length || roster.some(player => !player.name.trim() || !player.code.trim()
-    || !SKILL_LEVELS.includes(player.level) || !['nam', 'nữ'].includes(player.gender))
+    || (player.level && !SKILL_LEVELS.includes(player.level))
+    || (player.gender && (config.mode === 'mixed' ? !['nam', 'nữ'].includes(player.gender) : player.gender !== config.mode)))
+    || roster.length > 256
     || new Set(roster.map(player => player.code.trim().toUpperCase())).size !== roster.length;
   const levels = SKILL_LEVELS.filter(level => roster.some(player => player.level === level));
 
@@ -97,6 +104,34 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance }) {
     const id = crypto.randomUUID();
     return { id, code: 'VQ-' + id.slice(0, 8).toUpperCase(), name, gender, level, note: '' };
   }
+  function appendImported(rows) {
+    if (!rows.length || roster.length + rows.length > 256) {
+      setImportError(rows.length ? 'Danh sách tối đa 256 VĐV.' : 'Không tìm thấy họ tên VĐV.');
+      return false;
+    }
+    edit([...roster, ...rows.map(row => newPlayer(...row))]);
+    setImportError('');
+    return true;
+  }
+
+  async function importFile(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setImportBusy(true);
+    setImportProgress(null);
+    setImportError('');
+    setImportPreview('');
+    try {
+      const rows = await readAthleteFile(file, setImportProgress);
+      if (!rows.length) throw new Error('Không tìm thấy họ tên VĐV trong tệp.');
+      setImportPreview(rows.map(row => row.join('\t')).join('\n'));
+    } catch (error) {
+      setImportError(error.message || 'Không đọc được tệp. Hãy thử ảnh rõ hơn hoặc dùng tệp danh sách.');
+    } finally {
+      setImportBusy(false);
+    }
+  }
   function update(id, key, value) {
     edit(roster.map(player => player.id === id ? { ...player, [key]: value } : player));
   }
@@ -114,7 +149,7 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance }) {
     }
   }
 
-  return <section className="athlete-workflow">
+  return <section id="athlete-roster" className="athlete-workflow">
     <h2>Quản lý VĐV · {EVENT_NAMES[config.mode]}</h2>
     <Feedback workflow={workflow} />
     <p>{draft ? 'Có thay đổi chưa lưu' : data?.rosterVersion ? 'Đã lưu vào D1' : 'Chưa có danh sách chính thức'}</p>
@@ -127,7 +162,7 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance }) {
       <Sort order={order} onChange={setOrder} />
       <button onClick={() => setOrder('skill-desc')}>Tự động sắp xếp theo trình độ</button>
     </div>
-    <fieldset disabled={locked || !!action}>
+    <fieldset disabled={locked || !!action || importBusy}>
       <div className="workflow-tools">
         <label>Tên giải <input maxLength={120} value={metadata?.title ?? data?.title ?? ''} onChange={e => {
           setMetadata({ ...metadata, title: e.target.value }); edit(roster);
@@ -155,17 +190,32 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance }) {
           setLinkedId('');
         }}>Thêm đăng ký</button>
       </div>}
+      <div className="workflow-tools">
+        <label>Nhập từ tệp hoặc ảnh
+          <input type="file" accept=".xlsx,.csv,.tsv,.txt,.png,.jpg,.jpeg,.webp,.bmp" onChange={importFile} />
+        </label>
+      </div>
+      {importBusy && <p role="status">Đang đọc tệp{importProgress === null ? '…' : ` · OCR ${importProgress}%`}</p>}
+      {importError && <p role="alert">{importError}</p>}
+      {importPreview && <div className="workflow-tools">
+        <label>Danh sách đọc được · Kiểm tra và chỉnh sửa trước khi thêm
+          <textarea rows={6} value={importPreview} onChange={event => setImportPreview(event.target.value)} />
+        </label>
+        <button onClick={() => {
+          try {
+            if (appendImported(parseAthleteText(importPreview, '\t'))) setImportPreview('');
+          } catch (error) { setImportError(error.message); }
+        }}>Thêm vào danh sách</button>
+        <button onClick={() => setImportPreview('')}>Hủy nhập tệp</button>
+      </div>}
       <details><summary>Dán danh sách từ Excel</summary>
         <label>Họ tên, giới tính, trình độ (cột phân cách bằng tab)
           <textarea value={paste} onChange={e => setPaste(e.target.value)} />
         </label>
         <button disabled={!paste.trim()} onClick={() => {
-          const rows = paste.split(/\r?\n/).filter(line => line.trim()).map(line => {
-            const [name, gender, level] = line.split('\t').map(value => value.trim());
-            return newPlayer(name, gender?.toLowerCase(), level?.toUpperCase());
-          });
-          edit([...roster, ...rows]);
-          setPaste('');
+          try {
+            if (appendImported(parseAthleteText(paste, '\t'))) setPaste('');
+          } catch (error) { setImportError(error.message); }
         }}>Thêm các dòng đã dán</button>
       </details>
       <div className="workflow-roster">
@@ -178,19 +228,24 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance }) {
             <label>Mã VĐV <input value={player.code} readOnly /></label>
             <label>Họ tên <input value={player.name} onChange={e => update(player.id, 'name', e.target.value)} />
               {duplicate && <small>Trùng tên</small>}</label>
-            <label>Giới tính <select value={player.gender} disabled={config.mode !== 'mixed'}
+            <label>Giới tính <select value={player.gender}
               onChange={e => update(player.id, 'gender', e.target.value)}>
-              <option value="">Chọn</option><option value="nam">Nam</option><option value="nữ">Nữ</option>
+              <option value="">Để trống</option>
+              {config.mode !== 'nữ' && <option value="nam">Nam</option>}
+              {config.mode !== 'nam' && <option value="nữ">Nữ</option>}
+              {player.gender && config.mode !== 'mixed' && player.gender !== config.mode
+                && <option value={player.gender}>Không phù hợp nội dung</option>}
             </select></label>
             <label>Trình độ <select value={player.level} onChange={e => update(player.id, 'level', e.target.value)}>
-              <option value="">Chọn</option>{SKILL_LEVELS.map(level => <option key={level}>{level}</option>)}
+              <option value="">Để trống</option>{SKILL_LEVELS.map(level => <option key={level}>{level}</option>)}
             </select></label>
             <label>Ghi chú <input value={player.note} onChange={e => update(player.id, 'note', e.target.value)} /></label>
             <button aria-label={`Xóa VĐV ${player.name || index + 1}`} onClick={() => edit(roster.filter(row => row.id !== player.id))}>Xóa</button>
           </div>;
         })}
       </div>
-      {draft && invalid && <p>Điền họ tên, giới tính, trình độ hợp lệ và mã riêng cho từng VĐV.</p>}
+      {draft && invalid && <p>Kiểm tra họ tên, mã VĐV, giới tính đã nhập và giới hạn 256 VĐV.</p>}
+      <p>Có thể lưu và điểm danh khi thiếu giới tính hoặc trình độ. Bổ sung cho VĐV có mặt trước khi bốc thăm.</p>
       <div className="workflow-tools">
         <button disabled={!draft || !connected || invalid || outdated} onClick={() => save(false)}>Lưu danh sách VĐV</button>
         <button className="btn-primary" disabled={!draft || !connected || invalid || outdated} onClick={() => save(true)}>Lưu và chuyển sang điểm danh</button>

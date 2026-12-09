@@ -27,7 +27,7 @@ export function drawEligibility(event, settings = {}) {
     closed: event.phase === 'CLOSED' && event.snapshot?.rosterVersion === event.rosterVersion,
     count: false,
     levels: roster.length > 0 && roster.every(player => SKILL_LEVELS.includes(player.level)),
-    gender: roster.length > 0 && (event.eventId === 'mixed'
+    gender: roster.length > 0 && roster.every(player => ['nam', 'nữ'].includes(player.gender)) && (event.eventId === 'mixed'
       ? roster.filter(player => player.gender === 'nam').length === cfg.n
       : roster.every(player => player.gender === event.eventId)),
   };
@@ -39,6 +39,7 @@ export function drawEligibility(event, settings = {}) {
         'Thể thức hoặc cách ghép cặp không hợp lệ.');
       TournamentGraph.plan(cfg);
       checks.count = true;
+      requireCondition(checks.levels && roster.every(player => player.gender), 'Cần bổ sung giới tính và trình độ cho VĐV có mặt trước khi bốc thăm.');
       parse(entries(roster), cfg);
       if (cfg.format === 'fixed' && cfg.pairing === 'registered') {
         const eligible = new Set(roster.map(player => player.id));
@@ -65,18 +66,17 @@ function validatedRoster(raw, eventId, doc) {
   const codes = new Set();
   return raw.map(player => {
     requireCondition(player && typeof player === 'object', 'Dòng VĐV không hợp lệ.');
-    const { id, gender, level } = player;
+    const { id, gender = '', level = '' } = player;
     const name = typeof player.name === 'string' ? player.name.trim() : '';
     const code = typeof player.code === 'string' ? player.code.trim() : '';
     const note = typeof player.note === 'string' ? player.note.trim() : '';
     requireCondition(typeof id === 'string' && /^[0-9a-f-]{36}$/.test(id) && !ids.has(id), 'ID VĐV không hợp lệ hoặc bị trùng.');
     requireCondition(name.length > 0 && name.length <= 120, 'Họ tên VĐV không hợp lệ.');
     requireCondition(code.length > 0 && code.length <= 32 && !codes.has(code.toUpperCase()), 'Mã VĐV thiếu hoặc bị trùng.');
-    requireCondition(note.length <= 500 && SKILL_LEVELS.includes(level), 'Trình độ hoặc ghi chú không hợp lệ.');
-    requireCondition((gender === 'nam' || gender === 'nữ') && (eventId === 'mixed' || gender === eventId), 'Giới tính không phù hợp.');
+    requireCondition(note.length <= 500 && (level === '' || SKILL_LEVELS.includes(level)), 'Trình độ hoặc ghi chú không hợp lệ.');
+    requireCondition(gender === '' || ((gender === 'nam' || gender === 'nữ') && (eventId === 'mixed' || gender === eventId)), 'Giới tính không phù hợp.');
     const previous = doc.events[eventId]?.roster.find(row => row.id === id);
-    requireCondition(!previous || (previous.code === code && previous.gender === gender),
-      'Mã và giới tính của ID đã cấp phải nhất quán.');
+    requireCondition(!previous || previous.code === code, 'Mã VĐV đã cấp phải nhất quán.');
     for (const [otherId, other] of Object.entries(doc.events)) {
       if (otherId === eventId) continue;
       const linked = other.roster.find(row => row.id === id);

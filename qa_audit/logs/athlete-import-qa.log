@@ -1,0 +1,4 @@
+PASS: npm run build (Vite 8.4.0).
+PASS Chrome / Wrangler local D1: CSV imported from Setup, OCR recognized both rows from a real PNG, confirmed preview and saved four athletes.
+PASS Chrome: Setup anchor and XLSX import; a blank gender remained blank.
+PASS D1: missing gender and skill saved as blank, attendance opened and marked, draw returned 422 until both fields were supplied; reopen, save and reclose enabled the draw.

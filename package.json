@@ -14,8 +14,11 @@
   "dependencies": {
     "hono": "^4.13.23",
     "lucide-react": "^1.83.0",
+    "papaparse": "^5.7.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "read-excel-file": "^5.8.8",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.0",

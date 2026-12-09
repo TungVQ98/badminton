@@ -2,9 +2,9 @@
 
 Nguồn dữ liệu [QA_TEST_REGISTRY.json](QA_TEST_REGISTRY.json). Chỉnh registry và chạy `node qa_audit/sync.mjs`. Các mã đã cấp được giữ nguyên.
 
-Source 2ac44e25a664-f495d6a374f4 · 2026-12-09T18:27:42.153Z
+Source 93c45ab5b259-dee566a8d274 · 2026-12-09T18:41:37.576Z
 
-PASS 8 · FAIL 1 · RETEST 36 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN PROGRESS 0
+PASS 1 · FAIL 1 · RETEST 44 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN PROGRESS 0
 
 ## Quy trình mỗi phiên
 
@@ -126,7 +126,7 @@ PASS 8 · FAIL 1 · RETEST 36 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN 
   - Tệp/SHA-256: src/components/pages/SetupPage.jsx `a8de0eacdefd2132d6ebbcac56dd66ddc2b68b7386f4fc0e46aa7908c6f98bc3`, Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `ab1c4beecae15cd17e92166bba7c3304e19a91f79597ebca9021d78934345482`
   - Bug: — · Bằng chứng: [QA-05-03-attendance-chrome.log](logs/QA-05-03-attendance-chrome.log) · Automation: —
   - Lý do kiểm thử lại: SHA-256: src/components/pages/SetupPage.jsx · SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html · Phạm vi chưa rõ: src/App.jsx, src/components/layout/Navigation.jsx, src/engine/constants.js, src/hooks/useTournamentStore.js, src/styles/app.css, src/worker/index.js, migrations/0001_athlete_workflow.sql, src/components/pages/AthleteWorkflowPages.jsx, src/hooks/useAthleteWorkflow.js, src/worker/athleteWorkflow.js
-- [x] **PASS · QA-05-04 · Quản lý danh sách D1**
+- [ ] **RETEST · QA-05-04 · Quản lý danh sách D1**
   - Trang/route và điều kiện: Quản lý VĐV · Wrangler local D1 và Chrome hoặc Node/SQLite
   - Dữ liệu và kỳ vọng: 0/16/32/44/64 VĐV, Excel, trùng tên và trình độ → Lưu dữ liệu hợp lệ, giữ ID/thứ tự và giữ bản nháp khi lỗi
   - Kết quả thực tế: API kiểm tra dữ liệu thiếu hoặc sai. Chrome xác nhận sắp xếp ổn định, lỗi lưu và tải lại.
@@ -134,8 +134,8 @@ PASS 8 · FAIL 1 · RETEST 36 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN 
   - Module/dependency: src/components/pages/AthleteWorkflowPages.jsx, src/hooks/useAthleteWorkflow.js, src/worker/athleteWorkflow.js
   - Tệp/SHA-256: src/components/pages/AthleteWorkflowPages.jsx `7c811faae75de48b69605049ad241f9945ece30a3b444ebc581e477ff51eaf30`, src/hooks/useAthleteWorkflow.js `73de7fc61ed6c6fc00455803b462970775f057d5ee01db6ef055e842aa6ff54b`, src/worker/athleteWorkflow.js `8ee341c79e7915a5a1d888f3e0a633a68a7dc09df748bad7fbab9eecd7da1065`
   - Bug: — · Bằng chứng: [athlete-workflow-d1-qa.log](logs/athlete-workflow-d1-qa.log), [roster.png](screenshots/athlete-workflow/roster.png) · Automation: —
-  - Lý do kiểm thử lại: —
-- [x] **PASS · QA-05-05 · Điểm danh và hoàn tác**
+  - Lý do kiểm thử lại: SHA-256: src/components/pages/AthleteWorkflowPages.jsx · SHA-256: src/worker/athleteWorkflow.js · Phạm vi chưa rõ: package-lock.json
+- [ ] **RETEST · QA-05-05 · Điểm danh và hoàn tác**
   - Trang/route và điều kiện: Điểm danh VĐV · Wrangler local D1 và Chrome hoặc Node/SQLite
   - Dữ liệu và kỳ vọng: Có mặt/vắng/hoàn tác, lỗi 503 giả lập, kết nối lại → D1 là nguồn trạng thái và cập nhật thành công chỉ sau xác nhận
   - Kết quả thực tế: Chrome xác nhận thao tác, tìm tên không dấu, dạng thẻ/danh sách, tải lại và lỗi ghi 503.
@@ -143,8 +143,8 @@ PASS 8 · FAIL 1 · RETEST 36 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN 
   - Module/dependency: src/components/pages/AthleteWorkflowPages.jsx, src/hooks/useAthleteWorkflow.js, src/worker/athleteWorkflow.js
   - Tệp/SHA-256: src/components/pages/AthleteWorkflowPages.jsx `7c811faae75de48b69605049ad241f9945ece30a3b444ebc581e477ff51eaf30`, src/hooks/useAthleteWorkflow.js `73de7fc61ed6c6fc00455803b462970775f057d5ee01db6ef055e842aa6ff54b`, src/worker/athleteWorkflow.js `8ee341c79e7915a5a1d888f3e0a633a68a7dc09df748bad7fbab9eecd7da1065`
   - Bug: — · Bằng chứng: [athlete-workflow-d1-qa.log](logs/athlete-workflow-d1-qa.log), [attendance-desktop.png](screenshots/athlete-workflow/attendance-desktop.png) · Automation: —
-  - Lý do kiểm thử lại: —
-- [x] **PASS · QA-05-06 · Xung đột đồng bộ và audit D1**
+  - Lý do kiểm thử lại: SHA-256: src/components/pages/AthleteWorkflowPages.jsx · SHA-256: src/worker/athleteWorkflow.js · Phạm vi chưa rõ: package-lock.json
+- [ ] **RETEST · QA-05-06 · Xung đột đồng bộ và audit D1**
   - Trang/route và điều kiện: Worker API · Wrangler local D1 và Chrome hoặc Node/SQLite
   - Dữ liệu và kỳ vọng: Hai phiên BTC, yêu cầu cũ và lặp → Không tạo trùng, thiết bị khác nhận dữ liệu mới
   - Kết quả thực tế: Phiên B đọc được cập nhật A. Yêu cầu cũ trả 409; cùng trạng thái không ghi thêm audit. Chrome nhận cập nhật ngoài phiên.
@@ -152,8 +152,8 @@ PASS 8 · FAIL 1 · RETEST 36 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN 
   - Module/dependency: src/hooks/useAthleteWorkflow.js, src/worker/athleteWorkflow.js, migrations/0001_athlete_workflow.sql
   - Tệp/SHA-256: src/hooks/useAthleteWorkflow.js `73de7fc61ed6c6fc00455803b462970775f057d5ee01db6ef055e842aa6ff54b`, src/worker/athleteWorkflow.js `8ee341c79e7915a5a1d888f3e0a633a68a7dc09df748bad7fbab9eecd7da1065`, migrations/0001_athlete_workflow.sql `f9f3820a68e483e1e0aebc24f4041e825578f72b125424d249a5bba185c719e9`
   - Bug: — · Bằng chứng: [athlete-workflow-d1-qa.log](logs/athlete-workflow-d1-qa.log) · Automation: —
-  - Lý do kiểm thử lại: —
-- [x] **PASS · QA-05-07 · Chốt, khóa và mở lại điểm danh**
+  - Lý do kiểm thử lại: SHA-256: src/worker/athleteWorkflow.js · Phạm vi chưa rõ: package-lock.json
+- [ ] **RETEST · QA-05-07 · Chốt, khóa và mở lại điểm danh**
   - Trang/route và điều kiện: Điểm danh VĐV · Wrangler local D1 và Chrome hoặc Node/SQLite
   - Dữ liệu và kỳ vọng: 28 có mặt + 4 chờ, sau đó xác nhận vắng → Chặn PENDING, khóa sau chốt, hủy snapshot cũ khi mở lại
   - Kết quả thực tế: Chặn khi còn PENDING; xác nhận/hủy vắng hàng loạt; chốt, khóa, mở lại và chốt phiên bản mới.
@@ -161,6 +161,15 @@ PASS 8 · FAIL 1 · RETEST 36 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN 
   - Module/dependency: src/components/pages/AthleteWorkflowPages.jsx, src/worker/athleteWorkflow.js, migrations/0001_athlete_workflow.sql
   - Tệp/SHA-256: src/components/pages/AthleteWorkflowPages.jsx `7c811faae75de48b69605049ad241f9945ece30a3b444ebc581e477ff51eaf30`, src/worker/athleteWorkflow.js `8ee341c79e7915a5a1d888f3e0a633a68a7dc09df748bad7fbab9eecd7da1065`, migrations/0001_athlete_workflow.sql `f9f3820a68e483e1e0aebc24f4041e825578f72b125424d249a5bba185c719e9`
   - Bug: — · Bằng chứng: [athlete-workflow-d1-qa.log](logs/athlete-workflow-d1-qa.log) · Automation: —
+  - Lý do kiểm thử lại: SHA-256: src/components/pages/AthleteWorkflowPages.jsx · SHA-256: src/worker/athleteWorkflow.js · Phạm vi chưa rõ: package-lock.json
+- [x] **PASS · QA-05-08 · Nhập VĐV từ Thiết lập, tệp và ảnh**
+  - Trang/route và điều kiện: Thiết lập và Bốc thăm · Chrome headless và Wrangler D1 local
+  - Dữ liệu và kỳ vọng: CSV, XLSX, PNG và VĐV thiếu giới tính/trình độ → Xem trước, thêm, lưu D1; chỉ chặn bốc thăm khi thông tin của VĐV có mặt còn thiếu
+  - Kết quả thực tế: Chrome nhập CSV, XLSX, PNG thành công. Worker lưu hồ sơ thiếu, chặn bốc thăm, rồi cho phép bốc thăm khi đã bổ sung.
+  - Lần gần nhất: 2026-12-09T18:41:37.576Z · Source: 93c45ab5b259-dee566a8d274 · Số lần: 1
+  - Module/dependency: Nhập VĐV, OCR Tesseract, D1, Cổng bốc thăm
+  - Tệp/SHA-256: src/App.jsx `3eaa18ea4fb79c8f4c66e30f61da3c52f7b51f7a7ad8492f52b5e85ff8d87c02`, src/components/pages/SetupPage.jsx `9d3e2f922035bac81a31b26e2720be6aad90f503fc4e972b3f391adbe9ca4132`, src/components/pages/AthleteWorkflowPages.jsx `b159f1a98ec72e1864cc511ca79bf3d278f4ff8d673dbcf0d0b8896a9b569c10`, src/services/athleteImport.js `6a74c1427bf71c748932b0c97d85546f5095f01051e60cac1b59e0cc68d54057`, src/worker/athleteWorkflow.js `af5f0b01c8466af767e79e40c54004cd11fd92f494ee9f55d72991a1daf5519c`
+  - Bug: — · Bằng chứng: [athlete-import-qa.log](logs/athlete-import-qa.log) · Automation: —
   - Lý do kiểm thử lại: —
 
 ## QA-06 · Quản lý vận động viên
@@ -213,7 +222,7 @@ PASS 8 · FAIL 1 · RETEST 36 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN 
   - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38`
   - Bug: — · Bằng chứng: [ui-QA-07-03-2026-11-28T05-17-53-503Z.json](logs/ui-QA-07-03-2026-11-28T05-17-53-503Z.json) · Automation: —
   - Lý do kiểm thử lại: SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
-- [x] **PASS · QA-07-04 · Cổng bốc thăm và công bố**
+- [ ] **RETEST · QA-07-04 · Cổng bốc thăm và công bố**
   - Trang/route và điều kiện: Bốc thăm và Worker API · Wrangler local D1 và Chrome hoặc Node/SQLite
   - Dữ liệu và kỳ vọng: Chưa lưu, chưa chốt, snapshot cũ, đua hai yêu cầu → Chỉ bốc 28 VĐV đủ điều kiện và tạo một kết quả
   - Kết quả thực tế: Chặn yêu cầu sớm. Hai lần bốc đồng thời trả 200 và 409. Validator chặn số lẻ, giới tính sai, trình độ sai và cặp thiếu.
@@ -221,7 +230,7 @@ PASS 8 · FAIL 1 · RETEST 36 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN 
   - Module/dependency: src/worker/index.js, src/worker/athleteWorkflow.js, migrations/0001_athlete_workflow.sql
   - Tệp/SHA-256: src/worker/index.js `e18c0eecbd0752f75c21d82a8edfa71a2873af908a54ba6cbdfe63fa8a5ccace`, src/worker/athleteWorkflow.js `8ee341c79e7915a5a1d888f3e0a633a68a7dc09df748bad7fbab9eecd7da1065`, migrations/0001_athlete_workflow.sql `f9f3820a68e483e1e0aebc24f4041e825578f72b125424d249a5bba185c719e9`
   - Bug: — · Bằng chứng: [athlete-workflow-d1-qa.log](logs/athlete-workflow-d1-qa.log), [draw-locked.png](screenshots/athlete-workflow/draw-locked.png), [draw-ready.png](screenshots/athlete-workflow/draw-ready.png) · Automation: —
-  - Lý do kiểm thử lại: —
+  - Lý do kiểm thử lại: SHA-256: src/worker/athleteWorkflow.js · Phạm vi chưa rõ: package-lock.json
 
 ## QA-08 · Thuật toán thi đấu
 
@@ -270,7 +279,7 @@ PASS 8 · FAIL 1 · RETEST 36 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN 
   - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38`
   - Bug: — · Bằng chứng: [QA-08-05-2026-11-28T05-17-28-889Z-e39c1918-82f4-42e4-bff7-957405c06e82.log](logs/QA-08-05-2026-11-28T05-17-28-889Z-e39c1918-82f4-42e4-bff7-957405c06e82.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
   - Lý do kiểm thử lại: SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
-- [x] **PASS · QA-08-06 · Hồi quy Engine và vận hành sau bốc thăm**
+- [ ] **RETEST · QA-08-06 · Hồi quy Engine và vận hành sau bốc thăm**
   - Trang/route và điều kiện: Engine và Vận hành · Wrangler local D1 và Chrome hoặc Node/SQLite
   - Dữ liệu và kỳ vọng: Ba nội dung × 16/22/32 đội; một giải thật QA 14 đội → Engine hoàn tất, Viewer xuất podium khớp D1
   - Kết quả thực tế: 9 mô phỏng Engine hoàn tất. Giải QA 14 đội ghi kết quả, qua các vòng và kết thúc qua API, podium khớp Viewer.
@@ -278,7 +287,7 @@ PASS 8 · FAIL 1 · RETEST 36 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN 
   - Module/dependency: src/worker/index.js, src/worker/athleteWorkflow.js, src/engine/tournamentEngine.js
   - Tệp/SHA-256: src/worker/index.js `e18c0eecbd0752f75c21d82a8edfa71a2873af908a54ba6cbdfe63fa8a5ccace`, src/worker/athleteWorkflow.js `8ee341c79e7915a5a1d888f3e0a633a68a7dc09df748bad7fbab9eecd7da1065`, src/engine/tournamentEngine.js `ac556049a2bc7aa0ddf36c5be3f0a561b600e89480fc52e8daa92bf66a2a7cd9`
   - Bug: — · Bằng chứng: [athlete-workflow-d1-qa.log](logs/athlete-workflow-d1-qa.log) · Automation: —
-  - Lý do kiểm thử lại: —
+  - Lý do kiểm thử lại: SHA-256: src/worker/athleteWorkflow.js · Phạm vi chưa rõ: package-lock.json
 - [ ] **NOT TESTED · QA-08-07 · Nghiệm thu toàn giải bằng giao diện**
   - Trang/route và điều kiện: BTC và Viewer · Wrangler local D1 và Chrome hoặc Node/SQLite
   - Dữ liệu và kỳ vọng: Ba nội dung × 16/22/32 đội → Đạt toàn bộ hành trình UI
@@ -672,7 +681,7 @@ PASS 8 · FAIL 1 · RETEST 36 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN 
   - Tệp/SHA-256: worker.mjs `f51bba0da61306d81763ae5a6775db24e6e0ee2105d2fd67b55319ca0a915b41`, .openai/hosting.json `444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a`, Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38`
   - Bug: — · Bằng chứng: [QA-25-01-2026-11-28T05-15-58-620Z-91e80ddd-2b37-4da7-8821-7a0fbab27890.log](logs/QA-25-01-2026-11-28T05-15-58-620Z-91e80ddd-2b37-4da7-8821-7a0fbab27890.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
   - Lý do kiểm thử lại: SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
-- [x] **PASS · QA-25-02 · Migration, bảo toàn dữ liệu và đóng gói Worker**
+- [ ] **RETEST · QA-25-02 · Migration, bảo toàn dữ liệu và đóng gói Worker**
   - Trang/route và điều kiện: Wrangler local, SQLite và build · Wrangler local D1 và Chrome hoặc Node/SQLite
   - Dữ liệu và kỳ vọng: Schema hiện tại, migration bổ sung, audit lỗi → Dữ liệu cũ giữ nguyên, lỗi audit rollback cùng thao tác
   - Kết quả thực tế: Wrangler local áp dụng migration và deploy dry-run. SQLite kiểm tra migration lặp và rollback nguyên tử.
@@ -680,7 +689,7 @@ PASS 8 · FAIL 1 · RETEST 36 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN 
   - Module/dependency: migrations/0001_athlete_workflow.sql, src/worker/athleteWorkflow.js, package.json
   - Tệp/SHA-256: migrations/0001_athlete_workflow.sql `f9f3820a68e483e1e0aebc24f4041e825578f72b125424d249a5bba185c719e9`, src/worker/athleteWorkflow.js `8ee341c79e7915a5a1d888f3e0a633a68a7dc09df748bad7fbab9eecd7da1065`, package.json `2d6c7c7336979e7098fec70153650f9e69b24d6403bdb96a1736e748c287fc5b`
   - Bug: — · Bằng chứng: [athlete-workflow-d1-qa.log](logs/athlete-workflow-d1-qa.log) · Automation: —
-  - Lý do kiểm thử lại: —
+  - Lý do kiểm thử lại: SHA-256: src/worker/athleteWorkflow.js · SHA-256: package.json · Phạm vi chưa rõ: package-lock.json
 
 ## QA-26 · Thiết lập giải
 
@@ -717,7 +726,7 @@ PASS 8 · FAIL 1 · RETEST 36 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN 
   - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
   - Bug: — · Bằng chứng: — · Automation: —
   - Lý do kiểm thử lại: —
-- [x] **PASS · QA-28-02 · Giao diện điểm danh responsive**
+- [ ] **RETEST · QA-28-02 · Giao diện điểm danh responsive**
   - Trang/route và điều kiện: Điểm danh VĐV · Wrangler local D1 và Chrome hoặc Node/SQLite
   - Dữ liệu và kỳ vọng: 1920/1440/1280/1024/768/390/360 px → Không tràn trang; nút chính tối thiểu 44px
   - Kết quả thực tế: Chrome xác nhận chiều rộng, nút chính và hai kiểu hiển thị.
@@ -725,4 +734,4 @@ PASS 8 · FAIL 1 · RETEST 36 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN 
   - Module/dependency: src/components/pages/AthleteWorkflowPages.jsx, src/styles/app.css, src/App.jsx
   - Tệp/SHA-256: src/components/pages/AthleteWorkflowPages.jsx `7c811faae75de48b69605049ad241f9945ece30a3b444ebc581e477ff51eaf30`, src/styles/app.css `7406612e897edbd643dc655727fcc8165daa1b94280f78d32b2330b637861e0b`, src/App.jsx `c1b326b0a119a8e7b5512868b3fddc1c613db4a712d7b1d89055393d11c61edb`
   - Bug: — · Bằng chứng: [athlete-workflow-d1-qa.log](logs/athlete-workflow-d1-qa.log), [attendance-mobile.png](screenshots/athlete-workflow/attendance-mobile.png) · Automation: —
-  - Lý do kiểm thử lại: —
+  - Lý do kiểm thử lại: SHA-256: src/components/pages/AthleteWorkflowPages.jsx · SHA-256: src/App.jsx · Phạm vi chưa rõ: package-lock.json
