@@ -1,0 +1,7 @@
+PASS Chrome 390px: login with a QA fixture in the isolated SQLite instance.
+Initial checklist 0/0; populate sample roster, clear row 2 and assert 31 checkboxes.
+Check arrival, assert count, wait for roster save and reload; checked state persists.
+Switch events and back, assert separate counts and retained mark; uncheck and assert count.
+Viewer route has no attendance checklist.
+PASS Vite production build; direct React Engine regression finished for 8, 16, 22 and 32 teams.
+Legacy run-smoke.mjs blocked at engineEnd assertion because it expects the old inline Engine.

@@ -1,6 +1,76 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { CONFIG_FIELD_LABELS, ROUND_KIND_LABELS, SKILL_LEVELS } from '../../engine/constants.js';
+
+function AttendanceChecklist({ config, roster }) {
+  const storageKey = `badminton.attendance.${config.mode}`;
+  const [arrived, setArrived] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      return new Set(Array.isArray(saved) ? saved : []);
+    } catch {
+      return new Set();
+    }
+  });
+  const [saveFailed, setSaveFailed] = useState(false);
+  const occurrences = new Map();
+  const players = roster.slice(0, 2 * config.n).flatMap(([rawName, gender] = [], index) => {
+    const name = rawName?.trim();
+    if (!name) return [];
+    const identity = JSON.stringify([name.normalize('NFC').toLocaleLowerCase('vi'), gender || '']);
+    const occurrence = (occurrences.get(identity) ?? 0) + 1;
+    occurrences.set(identity, occurrence);
+    return [{ name, index: index + 1, key: JSON.stringify([identity, occurrence]) }];
+  });
+  const count = players.filter(({ key }) => arrived.has(key)).length;
+
+  function updateAttendance(key, checked) {
+    const next = new Set(arrived);
+    if (checked) next.add(key);
+    else next.delete(key);
+    setArrived(next);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify([...next]));
+      setSaveFailed(false);
+    } catch {
+      setSaveFailed(true);
+    }
+  }
+
+  return (
+    <details>
+      <summary>Điểm danh VĐV</summary>
+      <p role="status">Đã đến {count}/{players.length} · Chưa đến {players.length - count}</p>
+      {saveFailed && <p role="alert">Không thể lưu điểm danh trên trình duyệt này.</p>}
+      {players.length === 0 ? <p>Nhập họ tên VĐV để tạo danh sách điểm danh.</p> : (
+        <div className="roster-editor">
+          <table className="roster-table">
+            <thead>
+              <tr><th scope="col">STT</th><th scope="col">Họ tên VĐV</th><th scope="col">Đã đến</th></tr>
+            </thead>
+            <tbody>
+              {players.map(({ name, index, key }) => (
+                <tr key={key}>
+                  <td>{index}</td>
+                  <th scope="row"><label htmlFor={`attendance-${index}`}>{name}</label></th>
+                  <td>
+                    <input
+                      id={`attendance-${index}`}
+                      type="checkbox"
+                      aria-label={`VĐV ${index} ${name} đã đến`}
+                      checked={arrived.has(key)}
+                      onChange={(event) => updateAttendance(key, event.target.checked)}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </details>
+  );
+}
 
 export function RosterTable({ config, roster, onChangeCell }) {
   const minimum = config.format === 'fixed' ? 4 : 8;
@@ -227,6 +297,8 @@ export function SetupPage({
             <Sparkles size={14} /> Điền VĐV mẫu
           </button>
         </div>
+
+        <AttendanceChecklist key={cfg.mode} config={cfg} roster={roster} />
 
         <div id="roster-fields">
           <RosterTable config={cfg} roster={roster} onChangeCell={onUpdateRoster} />

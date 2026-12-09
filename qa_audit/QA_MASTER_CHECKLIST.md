@@ -2,9 +2,9 @@
 
 Nguồn dữ liệu [QA_TEST_REGISTRY.json](QA_TEST_REGISTRY.json). Chỉnh registry và chạy `node qa_audit/sync.mjs`. Các mã đã cấp được giữ nguyên.
 
-Source ca98bbdf9e17-619f2d868050 · 2026-11-28T06:43:09.635Z
+Source 23730ff55d91-27d103e381cd · 2026-12-09T17:52:33.268Z
 
-PASS 9 · FAIL 1 · RETEST 26 · NOT TESTED 21 · BLOCKED 2 · VERIFIED 0 · IN PROGRESS 0
+PASS 1 · FAIL 1 · RETEST 35 · NOT TESTED 21 · BLOCKED 2 · VERIFIED 0 · IN PROGRESS 0
 
 ## Quy trình mỗi phiên
 
@@ -117,6 +117,15 @@ PASS 9 · FAIL 1 · RETEST 26 · NOT TESTED 21 · BLOCKED 2 · VERIFIED 0 · IN 
   - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38`
   - Bug: — · Bằng chứng: [QA-05-02-2026-11-28T05-15-58-711Z-f13353c2-ecdc-4cd5-aa90-65c82b693acb.log](logs/QA-05-02-2026-11-28T05-15-58-711Z-f13353c2-ecdc-4cd5-aa90-65c82b693acb.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
   - Lý do kiểm thử lại: SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
+- [x] **PASS · QA-05-03 · Điểm danh VĐV**
+  - Trang/route và điều kiện: Thiết lập · Chrome 390px, tài khoản và SQLite QA cô lập
+  - Dữ liệu và kỳ vọng: 32 VĐV mẫu, một dòng bỏ trống, đổi nội dung thi đấu → Đúng danh sách và số lượng có mặt, lưu sau tải lại, tách theo nội dung
+  - Kết quả thực tế: Chrome tạo danh sách, bỏ dòng trống, lưu dấu khi tải lại, tách nội dung, bỏ dấu và kiểm tra Viewer.
+  - Lần gần nhất: 2026-12-09T17:52:33.268Z · Source: 23730ff55d91-27d103e381cd · Số lần: 1
+  - Module/dependency: RosterTable, AttendanceChecklist, localStorage
+  - Tệp/SHA-256: src/components/pages/SetupPage.jsx `a8de0eacdefd2132d6ebbcac56dd66ddc2b68b7386f4fc0e46aa7908c6f98bc3`, Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `ab1c4beecae15cd17e92166bba7c3304e19a91f79597ebca9021d78934345482`
+  - Bug: — · Bằng chứng: [QA-05-03-attendance-chrome.log](logs/QA-05-03-attendance-chrome.log) · Automation: —
+  - Lý do kiểm thử lại: —
 
 ## QA-06 · Quản lý vận động viên
 
@@ -360,15 +369,15 @@ PASS 9 · FAIL 1 · RETEST 26 · NOT TESTED 21 · BLOCKED 2 · VERIFIED 0 · IN 
 
 ## QA-14 · Xác định thứ hạng và vô địch
 
-- [x] **PASS · QA-14-01 · Xếp hạng và podium**
+- [ ] **RETEST · QA-14-01 · Xếp hạng và podium**
   - Trang/route và điều kiện: Kết quả chung cuộc · Dữ liệu mẫu trong môi trường QA cô lập
   - Dữ liệu và kỳ vọng: Chạy hết giải 16 đội → Có đủ danh hiệu theo thể thức
   - Kết quả thực tế: Ba nội dung đều có nhất, nhì, ba và hạng tư trên Viewer, đối chiếu tên VĐV và dữ liệu giải.
   - Lần gần nhất: 2026-11-28T06:43:09.635Z · Source: ca98bbdf9e17-619f2d868050 · Số lần: 1
   - Module/dependency: podium, Engine
   - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `e55b4864401f987dd84579bb67675ed3cb5cec8c53c157df37e863ad0f2389a5`
-  - Bug: — · Bằng chứng: [full-e2e-verify-1795848139417.jsonl](traces/full-e2e-verify-1795848139417.jsonl), [viewer-final-nam.png](screenshots/full-e2e-verify-1795848139417/viewer-final-nam.png), [viewer-final-mixed.png](screenshots/full-e2e-verify-1795848139417/viewer-final-mixed.png), [viewer-final-nữ.png](screenshots/full-e2e-verify-1795848139417/viewer-final-n%E1%BB%AF.png) · Automation: —
-  - Lý do kiểm thử lại: —
+  - Bug: — · Bằng chứng: [full-e2e-verify-1795848139417.jsonl](traces/full-e2e-verify-1795848139417.jsonl), [viewer-final-nam.png](screenshots/full-e2e-verify-1795848139417/viewer-final-nam.png), [viewer-final-mixed.png](screenshots/full-e2e-verify-1795848139417/viewer-final-mixed.png), [viewer-final-nữ.png](screenshots/full-e2e-verify-1795848139417/viewer-final-nu%CC%9B%CC%83.png) · Automation: —
+  - Lý do kiểm thử lại: SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html · Phạm vi chưa rõ: db.sql, index.html, package-lock.json, package.json, schema.sql, src/App.jsx, src/components/auth/LoginPage.jsx, src/components/bracket/BracketHelpers.jsx, src/components/bracket/LayerTree.jsx, src/components/bracket/ReferenceBoard.jsx, src/components/bracket/WholeBracket.jsx, src/components/common/LatestResult.jsx, src/components/common/LiveTimer.jsx, src/components/common/MatchCard.jsx, src/components/common/Podium.jsx, src/components/common/RoundStandings.jsx, src/components/common/TeamBadge.jsx, src/components/layout/Header.jsx, src/components/layout/Navigation.jsx, src/components/layout/StatusBanner.jsx, src/components/modals/DeleteTournamentModal.jsx, src/components/modals/DrawLotteryModal.jsx, src/components/modals/NodeDetailModal.jsx, src/components/modals/ResultEditorModal.jsx, src/components/modals/RoundRosterModal.jsx, src/components/pages/CourtsPage.jsx, src/components/pages/ExportPage.jsx, src/components/pages/GraphPage.jsx, src/components/pages/LabPage.jsx, src/components/pages/OperationsPage.jsx, src/components/pages/OverviewPage.jsx, src/components/pages/SetupPage.jsx, src/components/viewer/LiveViewer.jsx, src/engine/constants.js, src/engine/tournamentEngine.js, src/hooks/useLiveViewer.js, src/hooks/useTournamentStore.js, src/main.jsx, src/services/authService.js, src/services/liveSyncService.js, src/services/storageService.js, src/styles/app.css, src/utils/formatters.js, src/utils/svgConnectors.js, src/worker/crypto.js, src/worker/index.js, vite.config.js
 
 ## QA-15 · Lưu và khôi phục giải
 
@@ -414,7 +423,7 @@ PASS 9 · FAIL 1 · RETEST 26 · NOT TESTED 21 · BLOCKED 2 · VERIFIED 0 · IN 
 
 ## QA-17 · Backend và API
 
-- [x] **PASS · QA-17-01 · Đọc snapshot và ETag**
+- [ ] **RETEST · QA-17-01 · Đọc snapshot và ETag**
   - Trang/route và điều kiện: /api/live · Dữ liệu mẫu trong môi trường QA cô lập
   - Dữ liệu và kỳ vọng: R2 giả lập rỗng rồi có bản ghi → 200, nội dung hợp lệ và 304 khi ETag khớp
   - Kết quả thực tế: Đọc rỗng 200, đọc snapshot 200 và trả 304 khi ETag trùng.
@@ -422,7 +431,7 @@ PASS 9 · FAIL 1 · RETEST 26 · NOT TESTED 21 · BLOCKED 2 · VERIFIED 0 · IN 
   - Module/dependency: Worker, R2
   - Tệp/SHA-256: worker.mjs `f51bba0da61306d81763ae5a6775db24e6e0ee2105d2fd67b55319ca0a915b41`, .openai/hosting.json `444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a`
   - Bug: — · Bằng chứng: [QA-17-01-2026-11-28T05-17-28-754Z-c714456f-58c6-4022-9801-80b12dadffcb.log](logs/QA-17-01-2026-11-28T05-17-28-754Z-c714456f-58c6-4022-9801-80b12dadffcb.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
-  - Lý do kiểm thử lại: —
+  - Lý do kiểm thử lại: SHA-256: worker.mjs · Phạm vi chưa rõ: db.sql, index.html, package-lock.json, package.json, schema.sql, src/App.jsx, src/components/auth/LoginPage.jsx, src/components/bracket/BracketHelpers.jsx, src/components/bracket/LayerTree.jsx, src/components/bracket/ReferenceBoard.jsx, src/components/bracket/WholeBracket.jsx, src/components/common/LatestResult.jsx, src/components/common/LiveTimer.jsx, src/components/common/MatchCard.jsx, src/components/common/Podium.jsx, src/components/common/RoundStandings.jsx, src/components/common/TeamBadge.jsx, src/components/layout/Header.jsx, src/components/layout/Navigation.jsx, src/components/layout/StatusBanner.jsx, src/components/modals/DeleteTournamentModal.jsx, src/components/modals/DrawLotteryModal.jsx, src/components/modals/NodeDetailModal.jsx, src/components/modals/ResultEditorModal.jsx, src/components/modals/RoundRosterModal.jsx, src/components/pages/CourtsPage.jsx, src/components/pages/ExportPage.jsx, src/components/pages/GraphPage.jsx, src/components/pages/LabPage.jsx, src/components/pages/OperationsPage.jsx, src/components/pages/OverviewPage.jsx, src/components/pages/SetupPage.jsx, src/components/viewer/LiveViewer.jsx, src/engine/constants.js, src/engine/tournamentEngine.js, src/hooks/useLiveViewer.js, src/hooks/useTournamentStore.js, src/main.jsx, src/services/authService.js, src/services/liveSyncService.js, src/services/storageService.js, src/styles/app.css, src/utils/formatters.js, src/utils/svgConnectors.js, src/worker/crypto.js, src/worker/index.js, vite.config.js
 - [ ] **RETEST · QA-17-02 · Nhận snapshot tại BTC**
   - Trang/route và điều kiện: /admin/sync · Dữ liệu mẫu trong môi trường QA cô lập
   - Dữ liệu và kỳ vọng: POST hợp lệ từ trang BTC → 202 và lưu snapshot
@@ -435,7 +444,7 @@ PASS 9 · FAIL 1 · RETEST 26 · NOT TESTED 21 · BLOCKED 2 · VERIFIED 0 · IN 
 
 ## QA-18 · Database
 
-- [x] **PASS · QA-18-01 · Lưu qua restart và tăng revision**
+- [ ] **RETEST · QA-18-01 · Lưu qua restart và tăng revision**
   - Trang/route và điều kiện: SQLite publisher · Dữ liệu mẫu trong môi trường QA cô lập
   - Dữ liệu và kỳ vọng: Ghi hai snapshot vào DB tạm → Revision tăng và snapshot mới còn sau restart
   - Kết quả thực tế: Queued revisions 1 and 2. A separate Python process read revision 2, latest snapshot and pending state.
@@ -443,8 +452,8 @@ PASS 9 · FAIL 1 · RETEST 26 · NOT TESTED 21 · BLOCKED 2 · VERIFIED 0 · IN 
   - Module/dependency: SQLite, Publisher
   - Tệp/SHA-256: main.py `4d08fb0c166f9a484a074e0a64a33a817ab7704c62bc80f921dbf21121cce6cd`
   - Bug: — · Bằng chứng: [QA-18-01-2026-11-28T04-10-53-600Z-60d620fa-3ac9-4fd5-815a-05734bfee1e5.log](logs/QA-18-01-2026-11-28T04-10-53-600Z-60d620fa-3ac9-4fd5-815a-05734bfee1e5.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
-  - Lý do kiểm thử lại: —
-- [x] **PASS · QA-18-02 · Ghi và đọc snapshot**
+  - Lý do kiểm thử lại: SHA-256: main.py · Phạm vi chưa rõ: db.sql, index.html, package-lock.json, package.json, schema.sql, src/App.jsx, src/components/auth/LoginPage.jsx, src/components/bracket/BracketHelpers.jsx, src/components/bracket/LayerTree.jsx, src/components/bracket/ReferenceBoard.jsx, src/components/bracket/WholeBracket.jsx, src/components/common/LatestResult.jsx, src/components/common/LiveTimer.jsx, src/components/common/MatchCard.jsx, src/components/common/Podium.jsx, src/components/common/RoundStandings.jsx, src/components/common/TeamBadge.jsx, src/components/layout/Header.jsx, src/components/layout/Navigation.jsx, src/components/layout/StatusBanner.jsx, src/components/modals/DeleteTournamentModal.jsx, src/components/modals/DrawLotteryModal.jsx, src/components/modals/NodeDetailModal.jsx, src/components/modals/ResultEditorModal.jsx, src/components/modals/RoundRosterModal.jsx, src/components/pages/CourtsPage.jsx, src/components/pages/ExportPage.jsx, src/components/pages/GraphPage.jsx, src/components/pages/LabPage.jsx, src/components/pages/OperationsPage.jsx, src/components/pages/OverviewPage.jsx, src/components/pages/SetupPage.jsx, src/components/viewer/LiveViewer.jsx, src/engine/constants.js, src/engine/tournamentEngine.js, src/hooks/useLiveViewer.js, src/hooks/useTournamentStore.js, src/main.jsx, src/services/authService.js, src/services/liveSyncService.js, src/services/storageService.js, src/styles/app.css, src/utils/formatters.js, src/utils/svgConnectors.js, src/worker/crypto.js, src/worker/index.js, vite.config.js
+- [ ] **RETEST · QA-18-02 · Ghi và đọc snapshot**
   - Trang/route và điều kiện: R2 live.json · Dữ liệu mẫu trong môi trường QA cô lập
   - Dữ liệu và kỳ vọng: Bucket giả lập với dữ liệu mẫu → PUT 204 và GET trả dữ liệu vừa lưu
   - Kết quả thực tế: Adapter R2 giả lập nhận ghi 204 và đọc lại snapshot giống từng byte.
@@ -452,7 +461,7 @@ PASS 9 · FAIL 1 · RETEST 26 · NOT TESTED 21 · BLOCKED 2 · VERIFIED 0 · IN 
   - Module/dependency: Worker, R2
   - Tệp/SHA-256: worker.mjs `f51bba0da61306d81763ae5a6775db24e6e0ee2105d2fd67b55319ca0a915b41`, .openai/hosting.json `444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a`
   - Bug: — · Bằng chứng: [QA-18-02-2026-11-28T05-17-28-809Z-2ff36ac5-397e-4b02-bf3e-eafb3e825b62.log](logs/QA-18-02-2026-11-28T05-17-28-809Z-2ff36ac5-397e-4b02-bf3e-eafb3e825b62.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
-  - Lý do kiểm thử lại: —
+  - Lý do kiểm thử lại: SHA-256: worker.mjs · Phạm vi chưa rõ: db.sql, index.html, package-lock.json, package.json, schema.sql, src/App.jsx, src/components/auth/LoginPage.jsx, src/components/bracket/BracketHelpers.jsx, src/components/bracket/LayerTree.jsx, src/components/bracket/ReferenceBoard.jsx, src/components/bracket/WholeBracket.jsx, src/components/common/LatestResult.jsx, src/components/common/LiveTimer.jsx, src/components/common/MatchCard.jsx, src/components/common/Podium.jsx, src/components/common/RoundStandings.jsx, src/components/common/TeamBadge.jsx, src/components/layout/Header.jsx, src/components/layout/Navigation.jsx, src/components/layout/StatusBanner.jsx, src/components/modals/DeleteTournamentModal.jsx, src/components/modals/DrawLotteryModal.jsx, src/components/modals/NodeDetailModal.jsx, src/components/modals/ResultEditorModal.jsx, src/components/modals/RoundRosterModal.jsx, src/components/pages/CourtsPage.jsx, src/components/pages/ExportPage.jsx, src/components/pages/GraphPage.jsx, src/components/pages/LabPage.jsx, src/components/pages/OperationsPage.jsx, src/components/pages/OverviewPage.jsx, src/components/pages/SetupPage.jsx, src/components/viewer/LiveViewer.jsx, src/engine/constants.js, src/engine/tournamentEngine.js, src/hooks/useLiveViewer.js, src/hooks/useTournamentStore.js, src/main.jsx, src/services/authService.js, src/services/liveSyncService.js, src/services/storageService.js, src/styles/app.css, src/utils/formatters.js, src/utils/svgConnectors.js, src/worker/crypto.js, src/worker/index.js, vite.config.js
 
 ## QA-19 · Đồng bộ realtime
 
@@ -474,7 +483,7 @@ PASS 9 · FAIL 1 · RETEST 26 · NOT TESTED 21 · BLOCKED 2 · VERIFIED 0 · IN 
   - Tệp/SHA-256: main.py `4d08fb0c166f9a484a074e0a64a33a817ab7704c62bc80f921dbf21121cce6cd`, Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `4cebce65b63d39a2d6faaae3d63c611f8631adc9ec47c2d42c998ac917d85b38`
   - Bug: — · Bằng chứng: [ui-QA-19-02-2026-11-28T05-21-21-855Z.json](logs/ui-QA-19-02-2026-11-28T05-21-21-855Z.json) · Automation: —
   - Lý do kiểm thử lại: SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
-- [x] **PASS · QA-19-03 · Tự cập nhật popup chi tiết trận đang mở**
+- [ ] **RETEST · QA-19-03 · Tự cập nhật popup chi tiết trận đang mở**
   - Trang/route và điều kiện: /viewer · Hai tab trên máy chủ QA; chi tiết bán kết Viewer đã mở trước khi sửa kết quả
   - Dữ liệu và kỳ vọng: Trận 1 từ 17-21, Đội 01 thắng, sang 21-19, Đội 04 thắng → Popup đang mở cập nhật tỷ số và nhãn thắng/thua sau khi sơ đồ nhận kết quả mới
   - Kết quả thực tế: Popup mở sẵn cập nhật cả tỷ số và đội thắng, khớp Viewer API sau sửa kết quả.
@@ -482,7 +491,7 @@ PASS 9 · FAIL 1 · RETEST 26 · NOT TESTED 21 · BLOCKED 2 · VERIFIED 0 · IN 
   - Module/dependency: refreshLive, renderLive, BracketRenderer.showReferenceDetail
   - Tệp/SHA-256: main.py `4d08fb0c166f9a484a074e0a64a33a817ab7704c62bc80f921dbf21121cce6cd`, Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `e55b4864401f987dd84579bb67675ed3cb5cec8c53c157df37e863ad0f2389a5`
   - Bug: — · Bằng chứng: [full-e2e-full-1795847922106.jsonl](traces/full-e2e-full-1795847922106.jsonl), [viewer-before-edit.png](screenshots/full-e2e-full-1795847922106/viewer-before-edit.png), [viewer-after-edit.png](screenshots/full-e2e-full-1795847922106/viewer-after-edit.png) · Automation: —
-  - Lý do kiểm thử lại: —
+  - Lý do kiểm thử lại: SHA-256: main.py · SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html · Phạm vi chưa rõ: db.sql, index.html, package-lock.json, package.json, schema.sql, src/App.jsx, src/components/auth/LoginPage.jsx, src/components/bracket/BracketHelpers.jsx, src/components/bracket/LayerTree.jsx, src/components/bracket/ReferenceBoard.jsx, src/components/bracket/WholeBracket.jsx, src/components/common/LatestResult.jsx, src/components/common/LiveTimer.jsx, src/components/common/MatchCard.jsx, src/components/common/Podium.jsx, src/components/common/RoundStandings.jsx, src/components/common/TeamBadge.jsx, src/components/layout/Header.jsx, src/components/layout/Navigation.jsx, src/components/layout/StatusBanner.jsx, src/components/modals/DeleteTournamentModal.jsx, src/components/modals/DrawLotteryModal.jsx, src/components/modals/NodeDetailModal.jsx, src/components/modals/ResultEditorModal.jsx, src/components/modals/RoundRosterModal.jsx, src/components/pages/CourtsPage.jsx, src/components/pages/ExportPage.jsx, src/components/pages/GraphPage.jsx, src/components/pages/LabPage.jsx, src/components/pages/OperationsPage.jsx, src/components/pages/OverviewPage.jsx, src/components/pages/SetupPage.jsx, src/components/viewer/LiveViewer.jsx, src/engine/constants.js, src/engine/tournamentEngine.js, src/hooks/useLiveViewer.js, src/hooks/useTournamentStore.js, src/main.jsx, src/services/authService.js, src/services/liveSyncService.js, src/services/storageService.js, src/styles/app.css, src/utils/formatters.js, src/utils/svgConnectors.js, src/worker/crypto.js, src/worker/index.js, vite.config.js
 
 ## QA-20 · Hiệu năng
 
@@ -507,7 +516,7 @@ PASS 9 · FAIL 1 · RETEST 26 · NOT TESTED 21 · BLOCKED 2 · VERIFIED 0 · IN 
 
 ## QA-21 · Bảo mật
 
-- [x] **PASS · QA-21-01 · Kiểm tra quyền ghi thông thường**
+- [ ] **RETEST · QA-21-01 · Kiểm tra quyền ghi thông thường**
   - Trang/route và điều kiện: /api/live · Dữ liệu mẫu trong môi trường QA cô lập
   - Dữ liệu và kỳ vọng: Không có khóa và khóa QA đúng → Từ chối yêu cầu thiếu khóa, ghi hợp lệ với khóa QA
   - Kết quả thực tế: Worker trả 403 khi thiếu khóa và 204 với khóa mẫu đúng.
@@ -515,7 +524,7 @@ PASS 9 · FAIL 1 · RETEST 26 · NOT TESTED 21 · BLOCKED 2 · VERIFIED 0 · IN 
   - Module/dependency: Worker, Web Crypto, R2
   - Tệp/SHA-256: worker.mjs `f51bba0da61306d81763ae5a6775db24e6e0ee2105d2fd67b55319ca0a915b41`, .openai/hosting.json `444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a`
   - Bug: — · Bằng chứng: [QA-21-01-2026-11-28T05-17-28-837Z-174a52c2-13e6-4acd-9f31-518f6657653a.log](logs/QA-21-01-2026-11-28T05-17-28-837Z-174a52c2-13e6-4acd-9f31-518f6657653a.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
-  - Lý do kiểm thử lại: —
+  - Lý do kiểm thử lại: SHA-256: worker.mjs · Phạm vi chưa rõ: db.sql, index.html, package-lock.json, package.json, schema.sql, src/App.jsx, src/components/auth/LoginPage.jsx, src/components/bracket/BracketHelpers.jsx, src/components/bracket/LayerTree.jsx, src/components/bracket/ReferenceBoard.jsx, src/components/bracket/WholeBracket.jsx, src/components/common/LatestResult.jsx, src/components/common/LiveTimer.jsx, src/components/common/MatchCard.jsx, src/components/common/Podium.jsx, src/components/common/RoundStandings.jsx, src/components/common/TeamBadge.jsx, src/components/layout/Header.jsx, src/components/layout/Navigation.jsx, src/components/layout/StatusBanner.jsx, src/components/modals/DeleteTournamentModal.jsx, src/components/modals/DrawLotteryModal.jsx, src/components/modals/NodeDetailModal.jsx, src/components/modals/ResultEditorModal.jsx, src/components/modals/RoundRosterModal.jsx, src/components/pages/CourtsPage.jsx, src/components/pages/ExportPage.jsx, src/components/pages/GraphPage.jsx, src/components/pages/LabPage.jsx, src/components/pages/OperationsPage.jsx, src/components/pages/OverviewPage.jsx, src/components/pages/SetupPage.jsx, src/components/viewer/LiveViewer.jsx, src/engine/constants.js, src/engine/tournamentEngine.js, src/hooks/useLiveViewer.js, src/hooks/useTournamentStore.js, src/main.jsx, src/services/authService.js, src/services/liveSyncService.js, src/services/storageService.js, src/styles/app.css, src/utils/formatters.js, src/utils/svgConnectors.js, src/worker/crypto.js, src/worker/index.js, vite.config.js
 - [ ] **NOT TESTED · QA-21-02 · Viewer chỉ đọc**
   - Trang/route và điều kiện: /viewer · Dữ liệu mẫu trong môi trường QA cô lập
   - Dữ liệu và kỳ vọng: Mở giao diện công khai → Không có nút sửa giải hoặc nhập khóa
@@ -537,7 +546,7 @@ PASS 9 · FAIL 1 · RETEST 26 · NOT TESTED 21 · BLOCKED 2 · VERIFIED 0 · IN 
   - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `—`
   - Bug: — · Bằng chứng: — · Automation: —
   - Lý do kiểm thử lại: —
-- [x] **PASS · QA-22-02 · Từ chối snapshot sai schema**
+- [ ] **RETEST · QA-22-02 · Từ chối snapshot sai schema**
   - Trang/route và điều kiện: /api/live · Dữ liệu mẫu trong môi trường QA cô lập
   - Dữ liệu và kỳ vọng: JSON mẫu thiếu trường bắt buộc → 400 và giữ snapshot
   - Kết quả thực tế: Worker trả 400 cho snapshot sai schema và giữ nguyên bản ghi trước đó.
@@ -545,11 +554,11 @@ PASS 9 · FAIL 1 · RETEST 26 · NOT TESTED 21 · BLOCKED 2 · VERIFIED 0 · IN 
   - Module/dependency: Worker, R2
   - Tệp/SHA-256: worker.mjs `f51bba0da61306d81763ae5a6775db24e6e0ee2105d2fd67b55319ca0a915b41`, .openai/hosting.json `444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a`
   - Bug: — · Bằng chứng: [QA-22-02-2026-11-28T05-17-28-862Z-6f13fc6d-3886-4493-8842-f5bf4c3e80af.log](logs/QA-22-02-2026-11-28T05-17-28-862Z-6f13fc6d-3886-4493-8842-f5bf4c3e80af.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
-  - Lý do kiểm thử lại: —
+  - Lý do kiểm thử lại: SHA-256: worker.mjs · Phạm vi chưa rõ: db.sql, index.html, package-lock.json, package.json, schema.sql, src/App.jsx, src/components/auth/LoginPage.jsx, src/components/bracket/BracketHelpers.jsx, src/components/bracket/LayerTree.jsx, src/components/bracket/ReferenceBoard.jsx, src/components/bracket/WholeBracket.jsx, src/components/common/LatestResult.jsx, src/components/common/LiveTimer.jsx, src/components/common/MatchCard.jsx, src/components/common/Podium.jsx, src/components/common/RoundStandings.jsx, src/components/common/TeamBadge.jsx, src/components/layout/Header.jsx, src/components/layout/Navigation.jsx, src/components/layout/StatusBanner.jsx, src/components/modals/DeleteTournamentModal.jsx, src/components/modals/DrawLotteryModal.jsx, src/components/modals/NodeDetailModal.jsx, src/components/modals/ResultEditorModal.jsx, src/components/modals/RoundRosterModal.jsx, src/components/pages/CourtsPage.jsx, src/components/pages/ExportPage.jsx, src/components/pages/GraphPage.jsx, src/components/pages/LabPage.jsx, src/components/pages/OperationsPage.jsx, src/components/pages/OverviewPage.jsx, src/components/pages/SetupPage.jsx, src/components/viewer/LiveViewer.jsx, src/engine/constants.js, src/engine/tournamentEngine.js, src/hooks/useLiveViewer.js, src/hooks/useTournamentStore.js, src/main.jsx, src/services/authService.js, src/services/liveSyncService.js, src/services/storageService.js, src/styles/app.css, src/utils/formatters.js, src/utils/svgConnectors.js, src/worker/crypto.js, src/worker/index.js, vite.config.js
 
 ## QA-23 · Khả năng phục hồi
 
-- [x] **PASS · QA-23-01 · Thử lại sau mất kết nối**
+- [ ] **RETEST · QA-23-01 · Thử lại sau mất kết nối**
   - Trang/route và điều kiện: Publisher · Dữ liệu mẫu trong môi trường QA cô lập
   - Dữ liệu và kỳ vọng: Endpoint QA trả lỗi rồi hoạt động → Snapshot pending được gửi lại
   - Kết quả thực tế: Observed pending after 503, then automatic retry succeeded with the original snapshot.
@@ -557,7 +566,7 @@ PASS 9 · FAIL 1 · RETEST 26 · NOT TESTED 21 · BLOCKED 2 · VERIFIED 0 · IN 
   - Module/dependency: Publisher, urllib, SQLite
   - Tệp/SHA-256: main.py `4d08fb0c166f9a484a074e0a64a33a817ab7704c62bc80f921dbf21121cce6cd`
   - Bug: — · Bằng chứng: [QA-23-01-2026-11-28T04-12-14-796Z-de165317-668d-4fb8-b749-a6ec79d4e1e3.log](logs/QA-23-01-2026-11-28T04-12-14-796Z-de165317-668d-4fb8-b749-a6ec79d4e1e3.log) · Automation: [run-smoke.mjs](run-smoke.mjs)
-  - Lý do kiểm thử lại: —
+  - Lý do kiểm thử lại: SHA-256: main.py · Phạm vi chưa rõ: db.sql, index.html, package-lock.json, package.json, schema.sql, src/App.jsx, src/components/auth/LoginPage.jsx, src/components/bracket/BracketHelpers.jsx, src/components/bracket/LayerTree.jsx, src/components/bracket/ReferenceBoard.jsx, src/components/bracket/WholeBracket.jsx, src/components/common/LatestResult.jsx, src/components/common/LiveTimer.jsx, src/components/common/MatchCard.jsx, src/components/common/Podium.jsx, src/components/common/RoundStandings.jsx, src/components/common/TeamBadge.jsx, src/components/layout/Header.jsx, src/components/layout/Navigation.jsx, src/components/layout/StatusBanner.jsx, src/components/modals/DeleteTournamentModal.jsx, src/components/modals/DrawLotteryModal.jsx, src/components/modals/NodeDetailModal.jsx, src/components/modals/ResultEditorModal.jsx, src/components/modals/RoundRosterModal.jsx, src/components/pages/CourtsPage.jsx, src/components/pages/ExportPage.jsx, src/components/pages/GraphPage.jsx, src/components/pages/LabPage.jsx, src/components/pages/OperationsPage.jsx, src/components/pages/OverviewPage.jsx, src/components/pages/SetupPage.jsx, src/components/viewer/LiveViewer.jsx, src/engine/constants.js, src/engine/tournamentEngine.js, src/hooks/useLiveViewer.js, src/hooks/useTournamentStore.js, src/main.jsx, src/services/authService.js, src/services/liveSyncService.js, src/services/storageService.js, src/styles/app.css, src/utils/formatters.js, src/utils/svgConnectors.js, src/worker/crypto.js, src/worker/index.js, vite.config.js
 - [ ] **NOT TESTED · QA-23-02 · Phục hồi sau lỗi đọc**
   - Trang/route và điều kiện: /viewer · Dữ liệu mẫu trong môi trường QA cô lập
   - Dữ liệu và kỳ vọng: Backend QA ngắt rồi trả snapshot → Viewer hiển thị lại snapshot mới
@@ -570,7 +579,7 @@ PASS 9 · FAIL 1 · RETEST 26 · NOT TESTED 21 · BLOCKED 2 · VERIFIED 0 · IN 
 
 ## QA-24 · Kiểm thử End-to-End
 
-- [x] **PASS · QA-24-01 · Luồng BTC đến công bố vô địch**
+- [ ] **RETEST · QA-24-01 · Luồng BTC đến công bố vô địch**
   - Trang/route và điều kiện: / → /viewer · Dữ liệu mẫu trong môi trường QA cô lập
   - Dữ liệu và kỳ vọng: Giải mẫu ở chế độ QA → Tạo, đấu, lưu và công bố kết quả
   - Kết quả thực tế: Tạo và hoàn thành cả ba nội dung 16 đội bằng thao tác BTC. Cả ba xếp hạng Viewer khớp API. Luồng xen kẽ hoàn tất nhưng có lỗi lịch dùng chung ghi riêng QA-13-04.
@@ -578,7 +587,7 @@ PASS 9 · FAIL 1 · RETEST 26 · NOT TESTED 21 · BLOCKED 2 · VERIFIED 0 · IN 
   - Module/dependency: UI, Engine, Python, SQLite
   - Tệp/SHA-256: main.py `4d08fb0c166f9a484a074e0a64a33a817ab7704c62bc80f921dbf21121cce6cd`, Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `e55b4864401f987dd84579bb67675ed3cb5cec8c53c157df37e863ad0f2389a5`
   - Bug: — · Bằng chứng: [full-e2e-acceptance.json](traces/full-e2e-acceptance.json), [full-e2e-full-1795847922106.jsonl](traces/full-e2e-full-1795847922106.jsonl), [full-e2e-interleaved-1795848046624.jsonl](traces/full-e2e-interleaved-1795848046624.jsonl), [full-e2e-verify-1795848139417.jsonl](traces/full-e2e-verify-1795848139417.jsonl) · Automation: —
-  - Lý do kiểm thử lại: —
+  - Lý do kiểm thử lại: SHA-256: main.py · SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html · Phạm vi chưa rõ: db.sql, index.html, package-lock.json, package.json, schema.sql, src/App.jsx, src/components/auth/LoginPage.jsx, src/components/bracket/BracketHelpers.jsx, src/components/bracket/LayerTree.jsx, src/components/bracket/ReferenceBoard.jsx, src/components/bracket/WholeBracket.jsx, src/components/common/LatestResult.jsx, src/components/common/LiveTimer.jsx, src/components/common/MatchCard.jsx, src/components/common/Podium.jsx, src/components/common/RoundStandings.jsx, src/components/common/TeamBadge.jsx, src/components/layout/Header.jsx, src/components/layout/Navigation.jsx, src/components/layout/StatusBanner.jsx, src/components/modals/DeleteTournamentModal.jsx, src/components/modals/DrawLotteryModal.jsx, src/components/modals/NodeDetailModal.jsx, src/components/modals/ResultEditorModal.jsx, src/components/modals/RoundRosterModal.jsx, src/components/pages/CourtsPage.jsx, src/components/pages/ExportPage.jsx, src/components/pages/GraphPage.jsx, src/components/pages/LabPage.jsx, src/components/pages/OperationsPage.jsx, src/components/pages/OverviewPage.jsx, src/components/pages/SetupPage.jsx, src/components/viewer/LiveViewer.jsx, src/engine/constants.js, src/engine/tournamentEngine.js, src/hooks/useLiveViewer.js, src/hooks/useTournamentStore.js, src/main.jsx, src/services/authService.js, src/services/liveSyncService.js, src/services/storageService.js, src/styles/app.css, src/utils/formatters.js, src/utils/svgConnectors.js, src/worker/crypto.js, src/worker/index.js, vite.config.js
 
 ## QA-25 · Kiểm thử hồi quy
 

@@ -1,8 +1,8 @@
 {
   "id": "full-e2e-verify-1795848139417",
   "phase": "FULL E2E QA · NOT READY · Chặn ở lịch dùng chung",
-  "updatedAt": "2026-11-28T06:43:09.635Z",
-  "lastCompletedTestCase": "QA-13-04",
+  "updatedAt": "2026-12-09T17:52:33.268Z",
+  "lastCompletedTestCase": "QA-05-03",
   "blockers": [
     "BUG-0007 P1: lịch dùng chung trùng sân và VĐV; BUG-0005/BUG-0006 còn chờ nghiệm thu độc lập và các phạm vi chưa phủ."
   ],
@@ -11,24 +11,25 @@
   "server": {
     "status": "READY",
     "mode": "qa-local",
-    "pid": 36812,
-    "port": 9928,
-    "origin": "http://127.0.0.1:9928",
-    "btc": "http://127.0.0.1:9928/",
-    "viewer": "http://127.0.0.1:9928/viewer",
+    "pid": 18448,
+    "port": 10585,
+    "origin": "http://127.0.0.1:10585",
+    "btc": "http://127.0.0.1:10585/",
+    "viewer": "http://127.0.0.1:10585/viewer",
     "hashes": {
-      "main.py": "4d08fb0c166f9a484a074e0a64a33a817ab7704c62bc80f921dbf21121cce6cd",
-      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "e55b4864401f987dd84579bb67675ed3cb5cec8c53c157df37e863ad0f2389a5"
+      "main.py": "14ffb34c340859f307b4834fdd51cb75803dd5059ef5ee3fc5a693d616d5bbd6",
+      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "7cfa0fbd973cead8113cc702a8baa7f0a724b428ca4361a9b4777212751a30f5"
     },
     "python": {
       "executable": "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
       "version": "3.13.5",
       "sqlite": "3.49.1"
     },
-    "database": "C:\\Users\\Admin\\Downloads\\Bang-giai-cau-long-truc-tiep\\qa_audit\\runtime\\server-5v89Jx\\vq-qa-9928.sqlite3",
-    "log": "C:\\Users\\Admin\\Downloads\\Bang-giai-cau-long-truc-tiep\\qa_audit\\runtime\\server-5v89Jx\\server.log",
-    "startedAt": "2026-11-28T06:40:46.746Z",
-    "reused": false
+    "database": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-qQiesQ\\vq-qa-10585.sqlite3",
+    "log": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-qQiesQ\\server.log",
+    "startedAt": "2026-12-09T17:50:53.978Z",
+    "reused": false,
+    "evidence": "logs/server-bootstrap-2026-12-09T17-50-54-242Z.json"
   },
   "browserEvidence": "logs/browser-bootstrap-2026-11-28T04-17-48-058Z.json",
   "registrationEvidence": "logs/ui-registration-8-2026-11-28T05-14-48-732Z.json",
@@ -68,9 +69,9 @@
         "max": 11,
         "phase": "DONE",
         "evidence": [
-          "screenshots/full-e2e-full-1795847922106/final-nữ.png",
-          "screenshots/full-e2e-interleaved-1795848046624/interleaved-final-nữ.png",
-          "screenshots/full-e2e-verify-1795848139417/viewer-final-nữ.png"
+          "screenshots/full-e2e-full-1795847922106/final-nữ.png",
+          "screenshots/full-e2e-interleaved-1795848046624/interleaved-final-nữ.png",
+          "screenshots/full-e2e-verify-1795848139417/viewer-final-nữ.png"
         ]
       }
     ],
@@ -90,14 +91,19 @@
     "QA-11-01",
     "QA-12-01",
     "QA-13-01",
+    "QA-14-01",
     "QA-15-01",
     "QA-16-01",
     "QA-17-02",
+    "QA-18-01",
     "QA-19-02",
+    "QA-23-01",
+    "QA-24-01",
     "QA-25-01",
     "QA-08-03",
     "QA-08-04",
     "QA-09-04",
+    "QA-19-03",
     "QA-02-01",
     "QA-03-01",
     "QA-03-02",
@@ -108,6 +114,10 @@
     "QA-09-02",
     "QA-12-02",
     "QA-13-02",
+    "QA-17-01",
+    "QA-18-02",
+    "QA-21-01",
+    "QA-22-02",
     "QA-08-05",
     "QA-04-03",
     "QA-02-02",
@@ -131,26 +141,73 @@
     "QA-04-01"
   ],
   "counts": {
-    "PASS": 9,
+    "PASS": 1,
     "FAIL": 1,
-    "RETEST": 26,
+    "RETEST": 35,
     "NOT TESTED": 21,
     "BLOCKED": 2,
     "VERIFIED": 0,
     "IN PROGRESS": 0
   },
-  "total": 59,
+  "total": 60,
   "sourceVersion": {
-    "id": "ca98bbdf9e17-619f2d868050",
-    "commit": "ca98bbdf9e17c149c51d26c65e89b7afd46c3b29",
+    "id": "23730ff55d91-27d103e381cd",
+    "commit": "23730ff55d912861bfc2a7615257ecac3012015d",
     "hashes": {
       ".openai/hosting.json": "444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a",
-      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "e55b4864401f987dd84579bb67675ed3cb5cec8c53c157df37e863ad0f2389a5",
-      "main.py": "4d08fb0c166f9a484a074e0a64a33a817ab7704c62bc80f921dbf21121cce6cd",
-      "worker.mjs": "f51bba0da61306d81763ae5a6775db24e6e0ee2105d2fd67b55319ca0a915b41"
+      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "ab1c4beecae15cd17e92166bba7c3304e19a91f79597ebca9021d78934345482",
+      "db.sql": "d0017dcb91e0e6e7f2446232eda388cceefcea51621a3db6d9245e6fac4fadcb",
+      "index.html": "a24c1dee1df87a7b740e419e49fa0f0e59c5f6a1e61054bd0b12990477f1fb8c",
+      "main.py": "14ffb34c340859f307b4834fdd51cb75803dd5059ef5ee3fc5a693d616d5bbd6",
+      "package-lock.json": "3fb598db65463b939aa7101ef0a8674df819c7e2c0685e2bf6906922c19becde",
+      "package.json": "1630b8ab133637e2a2b6750ba99262650a8d28674cc71eb7c3af3d511880ed83",
+      "schema.sql": "b69a3b9fd3a6f548edb8d19d3f4cd6aa3ba323972a749195a29f29dcece295fa",
+      "src/App.jsx": "b572fa13dc165c8dc602dbf61418b429d4e320755f91a09c3beea3e19f9d0925",
+      "src/components/auth/LoginPage.jsx": "6ad0d5f5ac48c2734a04423e6897375112c3df276903adda0dac32ee1fd3e43e",
+      "src/components/bracket/BracketHelpers.jsx": "8ffd2550e2cd75f23ff092afb154720354d9853bdd0315399572eaa98a2f38ad",
+      "src/components/bracket/LayerTree.jsx": "a017ff9c6c2183ef7f20e3867bf75c4d2bc0a31b9e8507e99b59ccda650059ec",
+      "src/components/bracket/ReferenceBoard.jsx": "9251ec32cdb4dd3df49fb01559cf72d04b3674a4b44250771665dc5e29095ff6",
+      "src/components/bracket/WholeBracket.jsx": "7d3a5f98b46a8cf8380922f5393fefd598ac98005efdccf85111a8038b8559a6",
+      "src/components/common/LatestResult.jsx": "e0a0f82cd82cee1c2efad4038598ad7c964a899cb09634ae2662154974a5c27b",
+      "src/components/common/LiveTimer.jsx": "4df18c9131f4c01836cfce97acaa314b4c84681efa3b9896dc02b27f3c3871e0",
+      "src/components/common/MatchCard.jsx": "bfcdd250b8b8872e09587561f370eac6a784935465404585216144fea15a6749",
+      "src/components/common/Podium.jsx": "7f3abc506e2e4dee99a97db6596b5916922543692698c5b45e1b7e4f8bd7dfea",
+      "src/components/common/RoundStandings.jsx": "bd4a2de6b8447a70f66f8535c3b0bbc2be1b7faa3a7eb0bcf3fa52e15c6f3a2f",
+      "src/components/common/TeamBadge.jsx": "7297ba124957629a0535d3c17bd81dd40429227dcb9c6660e95c6505c6b0b5be",
+      "src/components/layout/Header.jsx": "3aad110163fa7d732792cf1217b7474b9b5052505f639f4e06f3cf111c70b393",
+      "src/components/layout/Navigation.jsx": "c10015d814f7fa8e59ef02f950e40209fea54cd352099fd7a3a4c22b64a1aa93",
+      "src/components/layout/StatusBanner.jsx": "ee86cfde47ae9da0e6d8aee9569a516744d30907b72facfaf49603770a2100b3",
+      "src/components/modals/DeleteTournamentModal.jsx": "e75e1a26c1c111e7313ec8f29115d17a05f5635c2284a5047c1e3ef55492e97f",
+      "src/components/modals/DrawLotteryModal.jsx": "7b79bf0597825d0451681d3e180a91273d9c21436fbca89c05193fa7015d2eef",
+      "src/components/modals/NodeDetailModal.jsx": "4f6a20867a04401fd45ddc02e14f05acc27c4a35a82857c4e3da68698f5be982",
+      "src/components/modals/ResultEditorModal.jsx": "3f0bc903bb3553f51b09c23c64f3156b2f408b5c6e5231fb8ad3fa56485a713d",
+      "src/components/modals/RoundRosterModal.jsx": "adb63fbb00e9fb53045186201bbb599b44da834d3b42a10ed39ed7608397b724",
+      "src/components/pages/CourtsPage.jsx": "9d6bf4d1a78a92b7f5eca94caeef8b8a1001add1e6c2f5d3a67fc09a8ab14603",
+      "src/components/pages/ExportPage.jsx": "76044b656f7932ae58e88e1ee71d5d9bce37f897ef1ca3b36685a8c0509c3380",
+      "src/components/pages/GraphPage.jsx": "2baa6dc74f6c24bf9dfc76f1bddde3a5e4f5828e8c9c6b09a1d33c1c50d4eb5c",
+      "src/components/pages/LabPage.jsx": "337b2a613b3e80179f069b18e4cd153a0d6de7d683faf40409b7f1e5367e0589",
+      "src/components/pages/OperationsPage.jsx": "568f7db7f9e4abdb54aacbd7308bdece560112c9b61aa5843f883b7c9b5824a9",
+      "src/components/pages/OverviewPage.jsx": "d91cb615504d4434bb8921c6dff96ddb2cd1b9daa6b05d336feb4562a95b4dbe",
+      "src/components/pages/SetupPage.jsx": "a8de0eacdefd2132d6ebbcac56dd66ddc2b68b7386f4fc0e46aa7908c6f98bc3",
+      "src/components/viewer/LiveViewer.jsx": "2d19eec2a12cd9e3d0c77c5363d325291fda047827fe7fc5eac62bf2c1814dd7",
+      "src/engine/constants.js": "8e0ab2f130af52b14300e4a1833136d116af9ef5aac293de4f766766b602746f",
+      "src/engine/tournamentEngine.js": "ac556049a2bc7aa0ddf36c5be3f0a561b600e89480fc52e8daa92bf66a2a7cd9",
+      "src/hooks/useLiveViewer.js": "4e918037550cc67e04b784b99feaf6f9df76c74484661f163526c374de97f7ee",
+      "src/hooks/useTournamentStore.js": "1b0a2bba3a84d22ef1b1ddfaef07dd0421c751e77ba7e26f3587757bb3c9222d",
+      "src/main.jsx": "ed7ea9b736b0ad02b42f4f737b7f48b8bb8245e277e54f0b1fe15840a3b77e8c",
+      "src/services/authService.js": "5f201632d5e688275a95bd178c50662c1cbcfa93b20fad6ddc32ab04f515df9b",
+      "src/services/liveSyncService.js": "229071948314151598cc685f7142f56360771925cdd78ca82ef2d7f8382d8277",
+      "src/services/storageService.js": "4a499e17360d453ce8fbe55b34d97dc24f1790c539f38ea93a0b77e310d06a06",
+      "src/styles/app.css": "709ea080c39b25836e35b3853187e22c07cb6a9a624709c48d34933265e9df1c",
+      "src/utils/formatters.js": "fd19b8c9aa99c276adb2b48dc34b5c791384f128284d923cbfb5f49b275db547",
+      "src/utils/svgConnectors.js": "80ccb1b3b65c67c12cbd5a03b15ab4fea61aa9417de570c7e8099c17e142e71e",
+      "src/worker/crypto.js": "244b5921ab9e74747c3c9f9e75f8855c5321ad995bf6d9dda51c98b69022a8a5",
+      "src/worker/index.js": "6ca51604475555f646de62cae7560ec9bd57fed9de037f92d3cd4af992b7ffc0",
+      "vite.config.js": "45d57c1307694d341ef15016f69ed5bf68435856540c8c38f552d13c9fdb78c2",
+      "worker.mjs": "09bd51994b900e2d825ba20ba5d252a029dc109406b3a61df51f5bf21658de0b"
     },
-    "gitStatus": "M .gitignore\n M worker.mjs\n?? AGENTS.md\n?? Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html\n?? main.py\n?? vq-qa-18765.sqlite3",
-    "diffSummary": ".gitignore |  2 --\n worker.mjs | 10 ++++++----\n 2 files changed, 6 insertions(+), 6 deletions(-)"
+    "gitStatus": "M Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html\n M src/components/pages/SetupPage.jsx",
+    "diffSummary": "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html |  2 +-\n src/components/pages/SetupPage.jsx              | 74 ++++++++++++++++++++++++-\n 2 files changed, 74 insertions(+), 2 deletions(-)"
   },
   "remaining": [
     {
@@ -220,6 +277,12 @@
       "reason": null
     },
     {
+      "id": "QA-14-01",
+      "status": "RETEST",
+      "task": "Xếp hạng và podium",
+      "reason": "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html · Phạm vi chưa rõ: db.sql, index.html, package-lock.json, package.json, schema.sql, src/App.jsx, src/components/auth/LoginPage.jsx, src/components/bracket/BracketHelpers.jsx, src/components/bracket/LayerTree.jsx, src/components/bracket/ReferenceBoard.jsx, src/components/bracket/WholeBracket.jsx, src/components/common/LatestResult.jsx, src/components/common/LiveTimer.jsx, src/components/common/MatchCard.jsx, src/components/common/Podium.jsx, src/components/common/RoundStandings.jsx, src/components/common/TeamBadge.jsx, src/components/layout/Header.jsx, src/components/layout/Navigation.jsx, src/components/layout/StatusBanner.jsx, src/components/modals/DeleteTournamentModal.jsx, src/components/modals/DrawLotteryModal.jsx, src/components/modals/NodeDetailModal.jsx, src/components/modals/ResultEditorModal.jsx, src/components/modals/RoundRosterModal.jsx, src/components/pages/CourtsPage.jsx, src/components/pages/ExportPage.jsx, src/components/pages/GraphPage.jsx, src/components/pages/LabPage.jsx, src/components/pages/OperationsPage.jsx, src/components/pages/OverviewPage.jsx, src/components/pages/SetupPage.jsx, src/components/viewer/LiveViewer.jsx, src/engine/constants.js, src/engine/tournamentEngine.js, src/hooks/useLiveViewer.js, src/hooks/useTournamentStore.js, src/main.jsx, src/services/authService.js, src/services/liveSyncService.js, src/services/storageService.js, src/styles/app.css, src/utils/formatters.js, src/utils/svgConnectors.js, src/worker/crypto.js, src/worker/index.js, vite.config.js"
+    },
+    {
       "id": "QA-15-01",
       "status": "NOT TESTED",
       "task": "Khôi phục sau tải lại trang",
@@ -238,10 +301,28 @@
       "reason": "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
     },
     {
+      "id": "QA-18-01",
+      "status": "RETEST",
+      "task": "Lưu qua restart và tăng revision",
+      "reason": "SHA-256: main.py · Phạm vi chưa rõ: db.sql, index.html, package-lock.json, package.json, schema.sql, src/App.jsx, src/components/auth/LoginPage.jsx, src/components/bracket/BracketHelpers.jsx, src/components/bracket/LayerTree.jsx, src/components/bracket/ReferenceBoard.jsx, src/components/bracket/WholeBracket.jsx, src/components/common/LatestResult.jsx, src/components/common/LiveTimer.jsx, src/components/common/MatchCard.jsx, src/components/common/Podium.jsx, src/components/common/RoundStandings.jsx, src/components/common/TeamBadge.jsx, src/components/layout/Header.jsx, src/components/layout/Navigation.jsx, src/components/layout/StatusBanner.jsx, src/components/modals/DeleteTournamentModal.jsx, src/components/modals/DrawLotteryModal.jsx, src/components/modals/NodeDetailModal.jsx, src/components/modals/ResultEditorModal.jsx, src/components/modals/RoundRosterModal.jsx, src/components/pages/CourtsPage.jsx, src/components/pages/ExportPage.jsx, src/components/pages/GraphPage.jsx, src/components/pages/LabPage.jsx, src/components/pages/OperationsPage.jsx, src/components/pages/OverviewPage.jsx, src/components/pages/SetupPage.jsx, src/components/viewer/LiveViewer.jsx, src/engine/constants.js, src/engine/tournamentEngine.js, src/hooks/useLiveViewer.js, src/hooks/useTournamentStore.js, src/main.jsx, src/services/authService.js, src/services/liveSyncService.js, src/services/storageService.js, src/styles/app.css, src/utils/formatters.js, src/utils/svgConnectors.js, src/worker/crypto.js, src/worker/index.js, vite.config.js"
+    },
+    {
       "id": "QA-19-02",
       "status": "RETEST",
       "task": "Đồng bộ BTC đến viewer local",
       "reason": "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+    },
+    {
+      "id": "QA-23-01",
+      "status": "RETEST",
+      "task": "Thử lại sau mất kết nối",
+      "reason": "SHA-256: main.py · Phạm vi chưa rõ: db.sql, index.html, package-lock.json, package.json, schema.sql, src/App.jsx, src/components/auth/LoginPage.jsx, src/components/bracket/BracketHelpers.jsx, src/components/bracket/LayerTree.jsx, src/components/bracket/ReferenceBoard.jsx, src/components/bracket/WholeBracket.jsx, src/components/common/LatestResult.jsx, src/components/common/LiveTimer.jsx, src/components/common/MatchCard.jsx, src/components/common/Podium.jsx, src/components/common/RoundStandings.jsx, src/components/common/TeamBadge.jsx, src/components/layout/Header.jsx, src/components/layout/Navigation.jsx, src/components/layout/StatusBanner.jsx, src/components/modals/DeleteTournamentModal.jsx, src/components/modals/DrawLotteryModal.jsx, src/components/modals/NodeDetailModal.jsx, src/components/modals/ResultEditorModal.jsx, src/components/modals/RoundRosterModal.jsx, src/components/pages/CourtsPage.jsx, src/components/pages/ExportPage.jsx, src/components/pages/GraphPage.jsx, src/components/pages/LabPage.jsx, src/components/pages/OperationsPage.jsx, src/components/pages/OverviewPage.jsx, src/components/pages/SetupPage.jsx, src/components/viewer/LiveViewer.jsx, src/engine/constants.js, src/engine/tournamentEngine.js, src/hooks/useLiveViewer.js, src/hooks/useTournamentStore.js, src/main.jsx, src/services/authService.js, src/services/liveSyncService.js, src/services/storageService.js, src/styles/app.css, src/utils/formatters.js, src/utils/svgConnectors.js, src/worker/crypto.js, src/worker/index.js, vite.config.js"
+    },
+    {
+      "id": "QA-24-01",
+      "status": "RETEST",
+      "task": "Luồng BTC đến công bố vô địch",
+      "reason": "SHA-256: main.py · SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html · Phạm vi chưa rõ: db.sql, index.html, package-lock.json, package.json, schema.sql, src/App.jsx, src/components/auth/LoginPage.jsx, src/components/bracket/BracketHelpers.jsx, src/components/bracket/LayerTree.jsx, src/components/bracket/ReferenceBoard.jsx, src/components/bracket/WholeBracket.jsx, src/components/common/LatestResult.jsx, src/components/common/LiveTimer.jsx, src/components/common/MatchCard.jsx, src/components/common/Podium.jsx, src/components/common/RoundStandings.jsx, src/components/common/TeamBadge.jsx, src/components/layout/Header.jsx, src/components/layout/Navigation.jsx, src/components/layout/StatusBanner.jsx, src/components/modals/DeleteTournamentModal.jsx, src/components/modals/DrawLotteryModal.jsx, src/components/modals/NodeDetailModal.jsx, src/components/modals/ResultEditorModal.jsx, src/components/modals/RoundRosterModal.jsx, src/components/pages/CourtsPage.jsx, src/components/pages/ExportPage.jsx, src/components/pages/GraphPage.jsx, src/components/pages/LabPage.jsx, src/components/pages/OperationsPage.jsx, src/components/pages/OverviewPage.jsx, src/components/pages/SetupPage.jsx, src/components/viewer/LiveViewer.jsx, src/engine/constants.js, src/engine/tournamentEngine.js, src/hooks/useLiveViewer.js, src/hooks/useTournamentStore.js, src/main.jsx, src/services/authService.js, src/services/liveSyncService.js, src/services/storageService.js, src/styles/app.css, src/utils/formatters.js, src/utils/svgConnectors.js, src/worker/crypto.js, src/worker/index.js, vite.config.js"
     },
     {
       "id": "QA-25-01",
@@ -266,6 +347,12 @@
       "status": "RETEST",
       "task": "Tên VĐV khi snapshot thiếu trình độ",
       "reason": "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+    },
+    {
+      "id": "QA-19-03",
+      "status": "RETEST",
+      "task": "Tự cập nhật popup chi tiết trận đang mở",
+      "reason": "SHA-256: main.py · SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html · Phạm vi chưa rõ: db.sql, index.html, package-lock.json, package.json, schema.sql, src/App.jsx, src/components/auth/LoginPage.jsx, src/components/bracket/BracketHelpers.jsx, src/components/bracket/LayerTree.jsx, src/components/bracket/ReferenceBoard.jsx, src/components/bracket/WholeBracket.jsx, src/components/common/LatestResult.jsx, src/components/common/LiveTimer.jsx, src/components/common/MatchCard.jsx, src/components/common/Podium.jsx, src/components/common/RoundStandings.jsx, src/components/common/TeamBadge.jsx, src/components/layout/Header.jsx, src/components/layout/Navigation.jsx, src/components/layout/StatusBanner.jsx, src/components/modals/DeleteTournamentModal.jsx, src/components/modals/DrawLotteryModal.jsx, src/components/modals/NodeDetailModal.jsx, src/components/modals/ResultEditorModal.jsx, src/components/modals/RoundRosterModal.jsx, src/components/pages/CourtsPage.jsx, src/components/pages/ExportPage.jsx, src/components/pages/GraphPage.jsx, src/components/pages/LabPage.jsx, src/components/pages/OperationsPage.jsx, src/components/pages/OverviewPage.jsx, src/components/pages/SetupPage.jsx, src/components/viewer/LiveViewer.jsx, src/engine/constants.js, src/engine/tournamentEngine.js, src/hooks/useLiveViewer.js, src/hooks/useTournamentStore.js, src/main.jsx, src/services/authService.js, src/services/liveSyncService.js, src/services/storageService.js, src/styles/app.css, src/utils/formatters.js, src/utils/svgConnectors.js, src/worker/crypto.js, src/worker/index.js, vite.config.js"
     },
     {
       "id": "QA-02-01",
@@ -326,6 +413,30 @@
       "status": "RETEST",
       "task": "Bắt đầu trận",
       "reason": "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+    },
+    {
+      "id": "QA-17-01",
+      "status": "RETEST",
+      "task": "Đọc snapshot và ETag",
+      "reason": "SHA-256: worker.mjs · Phạm vi chưa rõ: db.sql, index.html, package-lock.json, package.json, schema.sql, src/App.jsx, src/components/auth/LoginPage.jsx, src/components/bracket/BracketHelpers.jsx, src/components/bracket/LayerTree.jsx, src/components/bracket/ReferenceBoard.jsx, src/components/bracket/WholeBracket.jsx, src/components/common/LatestResult.jsx, src/components/common/LiveTimer.jsx, src/components/common/MatchCard.jsx, src/components/common/Podium.jsx, src/components/common/RoundStandings.jsx, src/components/common/TeamBadge.jsx, src/components/layout/Header.jsx, src/components/layout/Navigation.jsx, src/components/layout/StatusBanner.jsx, src/components/modals/DeleteTournamentModal.jsx, src/components/modals/DrawLotteryModal.jsx, src/components/modals/NodeDetailModal.jsx, src/components/modals/ResultEditorModal.jsx, src/components/modals/RoundRosterModal.jsx, src/components/pages/CourtsPage.jsx, src/components/pages/ExportPage.jsx, src/components/pages/GraphPage.jsx, src/components/pages/LabPage.jsx, src/components/pages/OperationsPage.jsx, src/components/pages/OverviewPage.jsx, src/components/pages/SetupPage.jsx, src/components/viewer/LiveViewer.jsx, src/engine/constants.js, src/engine/tournamentEngine.js, src/hooks/useLiveViewer.js, src/hooks/useTournamentStore.js, src/main.jsx, src/services/authService.js, src/services/liveSyncService.js, src/services/storageService.js, src/styles/app.css, src/utils/formatters.js, src/utils/svgConnectors.js, src/worker/crypto.js, src/worker/index.js, vite.config.js"
+    },
+    {
+      "id": "QA-18-02",
+      "status": "RETEST",
+      "task": "Ghi và đọc snapshot",
+      "reason": "SHA-256: worker.mjs · Phạm vi chưa rõ: db.sql, index.html, package-lock.json, package.json, schema.sql, src/App.jsx, src/components/auth/LoginPage.jsx, src/components/bracket/BracketHelpers.jsx, src/components/bracket/LayerTree.jsx, src/components/bracket/ReferenceBoard.jsx, src/components/bracket/WholeBracket.jsx, src/components/common/LatestResult.jsx, src/components/common/LiveTimer.jsx, src/components/common/MatchCard.jsx, src/components/common/Podium.jsx, src/components/common/RoundStandings.jsx, src/components/common/TeamBadge.jsx, src/components/layout/Header.jsx, src/components/layout/Navigation.jsx, src/components/layout/StatusBanner.jsx, src/components/modals/DeleteTournamentModal.jsx, src/components/modals/DrawLotteryModal.jsx, src/components/modals/NodeDetailModal.jsx, src/components/modals/ResultEditorModal.jsx, src/components/modals/RoundRosterModal.jsx, src/components/pages/CourtsPage.jsx, src/components/pages/ExportPage.jsx, src/components/pages/GraphPage.jsx, src/components/pages/LabPage.jsx, src/components/pages/OperationsPage.jsx, src/components/pages/OverviewPage.jsx, src/components/pages/SetupPage.jsx, src/components/viewer/LiveViewer.jsx, src/engine/constants.js, src/engine/tournamentEngine.js, src/hooks/useLiveViewer.js, src/hooks/useTournamentStore.js, src/main.jsx, src/services/authService.js, src/services/liveSyncService.js, src/services/storageService.js, src/styles/app.css, src/utils/formatters.js, src/utils/svgConnectors.js, src/worker/crypto.js, src/worker/index.js, vite.config.js"
+    },
+    {
+      "id": "QA-21-01",
+      "status": "RETEST",
+      "task": "Kiểm tra quyền ghi thông thường",
+      "reason": "SHA-256: worker.mjs · Phạm vi chưa rõ: db.sql, index.html, package-lock.json, package.json, schema.sql, src/App.jsx, src/components/auth/LoginPage.jsx, src/components/bracket/BracketHelpers.jsx, src/components/bracket/LayerTree.jsx, src/components/bracket/ReferenceBoard.jsx, src/components/bracket/WholeBracket.jsx, src/components/common/LatestResult.jsx, src/components/common/LiveTimer.jsx, src/components/common/MatchCard.jsx, src/components/common/Podium.jsx, src/components/common/RoundStandings.jsx, src/components/common/TeamBadge.jsx, src/components/layout/Header.jsx, src/components/layout/Navigation.jsx, src/components/layout/StatusBanner.jsx, src/components/modals/DeleteTournamentModal.jsx, src/components/modals/DrawLotteryModal.jsx, src/components/modals/NodeDetailModal.jsx, src/components/modals/ResultEditorModal.jsx, src/components/modals/RoundRosterModal.jsx, src/components/pages/CourtsPage.jsx, src/components/pages/ExportPage.jsx, src/components/pages/GraphPage.jsx, src/components/pages/LabPage.jsx, src/components/pages/OperationsPage.jsx, src/components/pages/OverviewPage.jsx, src/components/pages/SetupPage.jsx, src/components/viewer/LiveViewer.jsx, src/engine/constants.js, src/engine/tournamentEngine.js, src/hooks/useLiveViewer.js, src/hooks/useTournamentStore.js, src/main.jsx, src/services/authService.js, src/services/liveSyncService.js, src/services/storageService.js, src/styles/app.css, src/utils/formatters.js, src/utils/svgConnectors.js, src/worker/crypto.js, src/worker/index.js, vite.config.js"
+    },
+    {
+      "id": "QA-22-02",
+      "status": "RETEST",
+      "task": "Từ chối snapshot sai schema",
+      "reason": "SHA-256: worker.mjs · Phạm vi chưa rõ: db.sql, index.html, package-lock.json, package.json, schema.sql, src/App.jsx, src/components/auth/LoginPage.jsx, src/components/bracket/BracketHelpers.jsx, src/components/bracket/LayerTree.jsx, src/components/bracket/ReferenceBoard.jsx, src/components/bracket/WholeBracket.jsx, src/components/common/LatestResult.jsx, src/components/common/LiveTimer.jsx, src/components/common/MatchCard.jsx, src/components/common/Podium.jsx, src/components/common/RoundStandings.jsx, src/components/common/TeamBadge.jsx, src/components/layout/Header.jsx, src/components/layout/Navigation.jsx, src/components/layout/StatusBanner.jsx, src/components/modals/DeleteTournamentModal.jsx, src/components/modals/DrawLotteryModal.jsx, src/components/modals/NodeDetailModal.jsx, src/components/modals/ResultEditorModal.jsx, src/components/modals/RoundRosterModal.jsx, src/components/pages/CourtsPage.jsx, src/components/pages/ExportPage.jsx, src/components/pages/GraphPage.jsx, src/components/pages/LabPage.jsx, src/components/pages/OperationsPage.jsx, src/components/pages/OverviewPage.jsx, src/components/pages/SetupPage.jsx, src/components/viewer/LiveViewer.jsx, src/engine/constants.js, src/engine/tournamentEngine.js, src/hooks/useLiveViewer.js, src/hooks/useTournamentStore.js, src/main.jsx, src/services/authService.js, src/services/liveSyncService.js, src/services/storageService.js, src/styles/app.css, src/utils/formatters.js, src/utils/svgConnectors.js, src/worker/crypto.js, src/worker/index.js, vite.config.js"
     },
     {
       "id": "QA-08-05",

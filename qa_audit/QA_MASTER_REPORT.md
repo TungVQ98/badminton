@@ -1,23 +1,24 @@
 # Báo cáo QA
 
-Source ca98bbdf9e17-619f2d868050 · 2026-11-28T06:43:09.635Z
+Source 23730ff55d91-27d103e381cd · 2026-12-09T17:52:33.268Z
 
-28 nhóm · 59 test case · 15.3% đạt
+28 nhóm · 60 test case · 1.7% đạt
 
-PASS 9 · FAIL 1 · RETEST 26 · NOT TESTED 21 · BLOCKED 2 · VERIFIED 0 · IN PROGRESS 0
+PASS 1 · FAIL 1 · RETEST 35 · NOT TESTED 21 · BLOCKED 2 · VERIFIED 0 · IN PROGRESS 0
 
 ## Kết luận · NO-GO
 
 Chưa có quyết định nghiệm thu cho phiên bản này.
 
-Nghiệp vụ thiết yếu chưa đạt: QA-05-01, QA-07-01, QA-07-03, QA-08-01, QA-10-01, QA-10-02, QA-11-01, QA-12-01, QA-13-01, QA-15-01, QA-16-01, QA-17-02, QA-19-02, QA-25-01, QA-08-03, QA-08-04, QA-12-03, QA-13-04
+Nghiệp vụ thiết yếu chưa đạt: QA-05-01, QA-07-01, QA-07-03, QA-08-01, QA-10-01, QA-10-02, QA-11-01, QA-12-01, QA-13-01, QA-14-01, QA-15-01, QA-16-01, QA-17-02, QA-18-01, QA-19-02, QA-23-01, QA-24-01, QA-25-01, QA-08-03, QA-08-04, QA-12-03, QA-13-04
 
 ## Lần chạy trong phiên hiện tại
 
-- QA-14-01 · PASS · Ba nội dung đều có nhất, nhì, ba và hạng tư trên Viewer, đối chiếu tên VĐV và dữ liệu giải. · [full-e2e-verify-1795848139417.jsonl](traces/full-e2e-verify-1795848139417.jsonl), [viewer-final-nam.png](screenshots/full-e2e-verify-1795848139417/viewer-final-nam.png), [viewer-final-mixed.png](screenshots/full-e2e-verify-1795848139417/viewer-final-mixed.png), [viewer-final-nữ.png](screenshots/full-e2e-verify-1795848139417/viewer-final-n%E1%BB%AF.png)
+- QA-14-01 · PASS · Ba nội dung đều có nhất, nhì, ba và hạng tư trên Viewer, đối chiếu tên VĐV và dữ liệu giải. · [full-e2e-verify-1795848139417.jsonl](traces/full-e2e-verify-1795848139417.jsonl), [viewer-final-nam.png](screenshots/full-e2e-verify-1795848139417/viewer-final-nam.png), [viewer-final-mixed.png](screenshots/full-e2e-verify-1795848139417/viewer-final-mixed.png), [viewer-final-nữ.png](screenshots/full-e2e-verify-1795848139417/viewer-final-nu%CC%9B%CC%83.png)
 - QA-24-01 · PASS · Tạo và hoàn thành cả ba nội dung 16 đội bằng thao tác BTC. Cả ba xếp hạng Viewer khớp API. Luồng xen kẽ hoàn tất nhưng có lỗi lịch dùng chung ghi riêng QA-13-04. · [full-e2e-acceptance.json](traces/full-e2e-acceptance.json), [full-e2e-full-1795847922106.jsonl](traces/full-e2e-full-1795847922106.jsonl), [full-e2e-interleaved-1795848046624.jsonl](traces/full-e2e-interleaved-1795848046624.jsonl), [full-e2e-verify-1795848139417.jsonl](traces/full-e2e-verify-1795848139417.jsonl)
 - QA-19-03 · PASS · Popup mở sẵn cập nhật cả tỷ số và đội thắng, khớp Viewer API sau sửa kết quả. · [full-e2e-full-1795847922106.jsonl](traces/full-e2e-full-1795847922106.jsonl), [viewer-before-edit.png](screenshots/full-e2e-full-1795847922106/viewer-before-edit.png), [viewer-after-edit.png](screenshots/full-e2e-full-1795847922106/viewer-after-edit.png)
 - QA-13-04 · FAIL · API của ba lịch mở màn có 24 cặp trùng sân và 1 cặp trùng VĐV. Engine lập lịch riêng theo từng state; không có bộ phân bổ sân hoặc hồ sơ VĐV dùng chung. · [full-e2e-interleaved-1795848046624.jsonl](traces/full-e2e-interleaved-1795848046624.jsonl), [shared-schedule.png](screenshots/full-e2e-interleaved-1795848046624/shared-schedule.png)
+- QA-05-03 · PASS · Chrome tạo danh sách, bỏ dòng trống, lưu dấu khi tải lại, tách nội dung, bỏ dấu và kiểm tra Viewer. · [QA-05-03-attendance-chrome.log](logs/QA-05-03-attendance-chrome.log)
 
 ## Lỗi tồn đọng và tái phát
 
