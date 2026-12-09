@@ -1,0 +1,220 @@
+import { DEFAULT_CONFIG, EVENT_NAMES, SKILL_LEVELS } from '../engine/constants.js';
+import { create, parse, TournamentGraph, verify } from '../engine/tournamentEngine.js';
+
+const pending = { status: 'PENDING', checkedInAt: null, note: '' };
+const emptyEvent = () => ({ roster: [], rosterVersion: 0, phase: 'NEW', snapshot: null, title: '', date: '' });
+const empty = () => ({ events: {}, attendance: {} });
+const requireCondition = (condition, message) => {
+  if (!condition) throw new Error(message);
+};
+export const existingReal = (data, id) => (data?.events ?? data)?.[id]?.real;
+const entries = roster => roster.map(({ name, gender, level }) => [name, gender, level]);
+
+export function drawEligibility(event, settings = {}) {
+  const roster = event.snapshot?.present ?? [];
+  const cfg = {
+    ...DEFAULT_CONFIG,
+    ...Object.fromEntries(Object.keys(DEFAULT_CONFIG).filter(key => Object.hasOwn(settings, key))
+      .map(key => [key, settings[key]])),
+    courtIds: settings.courtIds,
+    mode: event.eventId,
+    n: roster.length / 2,
+    contents: 1,
+  };
+  const checks = {
+    saved: event.rosterVersion > 0,
+    resolved: event.roster.length > 0 && event.roster.every(player => player.attendance.status !== 'PENDING'),
+    closed: event.phase === 'CLOSED' && event.snapshot?.rosterVersion === event.rosterVersion,
+    count: false,
+    levels: roster.length > 0 && roster.every(player => SKILL_LEVELS.includes(player.level)),
+    gender: roster.length > 0 && (event.eventId === 'mixed'
+      ? roster.filter(player => player.gender === 'nam').length === cfg.n
+      : roster.every(player => player.gender === event.eventId)),
+  };
+  let error = '';
+  if (checks.closed) {
+    try {
+      requireCondition(Number.isInteger(cfg.n), 'Số VĐV có mặt phải là số chẵn.');
+      requireCondition(['fixed', 'rotate'].includes(cfg.format) && ['draw', 'registered'].includes(cfg.pairing),
+        'Thể thức hoặc cách ghép cặp không hợp lệ.');
+      TournamentGraph.plan(cfg);
+      checks.count = true;
+      parse(entries(roster), cfg);
+      if (cfg.format === 'fixed' && cfg.pairing === 'registered') {
+        const eligible = new Set(roster.map(player => player.id));
+        requireCondition(event.roster.length % 2 === 0 && event.roster.every((player, index) =>
+          eligible.has(player.id) === eligible.has(event.roster[index ^ 1].id)),
+        'Có cặp đăng ký chỉ có một VĐV có mặt hoặc chưa đủ hai người.');
+      }
+    } catch (err) {
+      error = err.message;
+    }
+  }
+  return { cfg, checks, error, ready: !event.hasReal && !error && Object.values(checks).every(Boolean) };
+}
+
+function view(doc, eventId, tournament) {
+  const event = doc.events[eventId] ?? emptyEvent();
+  return { ...event, eventId, hasReal: Boolean(existingReal(tournament, eventId)),
+    roster: event.roster.map(player => ({ ...player, attendance: doc.attendance[player.id] ?? pending })) };
+}
+
+function validatedRoster(raw, eventId, doc) {
+  requireCondition(Array.isArray(raw) && raw.length > 0 && raw.length <= 256, 'Danh sách phải có từ 1 đến 256 VĐV.');
+  const ids = new Set();
+  const codes = new Set();
+  return raw.map(player => {
+    requireCondition(player && typeof player === 'object', 'Dòng VĐV không hợp lệ.');
+    const { id, gender, level } = player;
+    const name = typeof player.name === 'string' ? player.name.trim() : '';
+    const code = typeof player.code === 'string' ? player.code.trim() : '';
+    const note = typeof player.note === 'string' ? player.note.trim() : '';
+    requireCondition(typeof id === 'string' && /^[0-9a-f-]{36}$/.test(id) && !ids.has(id), 'ID VĐV không hợp lệ hoặc bị trùng.');
+    requireCondition(name.length > 0 && name.length <= 120, 'Họ tên VĐV không hợp lệ.');
+    requireCondition(code.length > 0 && code.length <= 32 && !codes.has(code.toUpperCase()), 'Mã VĐV thiếu hoặc bị trùng.');
+    requireCondition(note.length <= 500 && SKILL_LEVELS.includes(level), 'Trình độ hoặc ghi chú không hợp lệ.');
+    requireCondition((gender === 'nam' || gender === 'nữ') && (eventId === 'mixed' || gender === eventId), 'Giới tính không phù hợp.');
+    const previous = doc.events[eventId]?.roster.find(row => row.id === id);
+    requireCondition(!previous || (previous.code === code && previous.gender === gender),
+      'Mã và giới tính của ID đã cấp phải nhất quán.');
+    for (const [otherId, other] of Object.entries(doc.events)) {
+      if (otherId === eventId) continue;
+      const linked = other.roster.find(row => row.id === id);
+      requireCondition(!linked || (linked.code === code && linked.gender === gender && linked.name === name),
+        'Thông tin VĐV liên kết không trùng khớp.');
+    }
+    ids.add(id);
+    codes.add(code.toUpperCase());
+    return { id, code, name, gender, level, note };
+  });
+}
+
+export function registerAthleteWorkflow(app, authenticate) {
+  const url = '/api/btc/athlete-workflow/:eventId';
+  app.on(['GET', 'POST'], url, authenticate, async c => {
+    const eventId = c.req.param('eventId');
+    if (!Object.hasOwn(EVENT_NAMES, eventId)) return c.json({ error: 'Nội dung không hợp lệ.' }, 404);
+    c.header('Cache-Control', 'no-store');
+    const db = c.env.DB;
+    try {
+      const row = await db.prepare("SELECT version, payload FROM athlete_workflows WHERE tournament_id = 'default'").first();
+      const tournamentRow = await db.prepare("SELECT payload FROM tournaments WHERE id = 'default'").first();
+      const tournament = JSON.parse(tournamentRow?.payload ?? 'null');
+      const doc = row ? JSON.parse(row.payload) : empty();
+      const version = row?.version ?? 0;
+      const current = view(doc, eventId, tournament);
+      const response = () => ({
+        events: Object.keys(EVENT_NAMES).map(id => view(doc, id, tournament)),
+        legacyRoster: tournament?.drafts?.[eventId]?.roster ?? [],
+      });
+      if (c.req.method === 'GET') return c.json({ version, ...current, ...response() });
+      let body;
+      try { body = await c.req.json(); } catch { return c.json({ error: 'JSON không hợp lệ.' }, 400); }
+      if (!body || body.version !== version) return c.json({ error: 'Dữ liệu đã thay đổi. Thử lại sau khi đồng bộ.' }, 409);
+      const event = doc.events[eventId] ??= emptyEvent();
+      const now = Date.now();
+      const user = c.get('user').username;
+      const audit = { action: body.action, eventId };
+      let drawRecord = null;
+      try {
+        requireCondition(!current.hasReal && event.phase !== 'DRAWN', 'Nội dung đã có kết quả bốc thăm.');
+        switch (body.action) {
+          case 'save':
+            requireCondition(event.phase !== 'CLOSED', 'Mở lại điểm danh trước khi sửa danh sách.');
+            event.roster = validatedRoster(body.roster, eventId, doc);
+            if (typeof body.title === 'string') event.title = body.title.trim().slice(0, 120);
+            if (typeof body.date === 'string') {
+              requireCondition(!body.date || (/^\d{4}-\d{2}-\d{2}$/.test(body.date)
+                && Number.isFinite(Date.parse(body.date)) && new Date(body.date).toISOString().startsWith(body.date)),
+              'Ngày tổ chức không hợp lệ.');
+              event.date = body.date;
+            }
+            event.rosterVersion++;
+            break;
+          case 'open':
+            requireCondition(event.phase === 'NEW' && event.rosterVersion > 0, 'Cần lưu danh sách trước khi điểm danh.');
+            event.phase = 'OPEN';
+            break;
+          case 'attendance':
+          case 'importAttendance':
+          case 'absentAll': {
+            requireCondition(event.phase === 'OPEN', 'Điểm danh chưa mở hoặc đã khóa.');
+            const bulk = body.action === 'absentAll';
+            const importing = body.action === 'importAttendance';
+            const status = bulk ? 'ABSENT' : importing ? 'PRESENT' : body.status;
+            requireCondition(['PENDING', 'PRESENT', 'ABSENT'].includes(status), 'Trạng thái không hợp lệ.');
+            const affected = importing ? current.roster.filter(player => Array.isArray(body.ids)
+              && body.ids.includes(player.id) && player.attendance.status === 'PENDING')
+              : bulk ? current.roster.filter(player => player.attendance.status === 'PENDING')
+              : current.roster.filter(player => player.id === body.id);
+            requireCondition(affected.length > 0, 'Không có VĐV phù hợp để điểm danh.');
+            audit.changes = [];
+            for (const player of affected) {
+              const before = player.attendance;
+              if (before.status === status) continue;
+              requireCondition(before.status === 'PENDING' || status === 'PENDING', 'Hoàn tác trạng thái trước khi thay đổi.');
+              requireCondition(!Object.values(doc.events).some(other => ['CLOSED', 'DRAWN'].includes(other.phase)
+                && other.roster.some(item => item.id === player.id)), 'VĐV đã nằm trong một nội dung bị khóa.');
+              const after = { status, checkedInAt: status === 'PRESENT' ? now : null,
+                note: typeof body.note === 'string' ? body.note.trim().slice(0, 500) : '', updatedAt: now, updatedBy: user };
+              doc.attendance[player.id] = after;
+              audit.changes.push({ id: player.id, before, after });
+            }
+            if (!audit.changes.length) return c.json({ version, ...current, ...response() });
+            break;
+          }
+          case 'close':
+            requireCondition(event.phase === 'OPEN' && current.roster.length &&
+              current.roster.every(player => player.attendance.status !== 'PENDING'), 'Còn VĐV chưa điểm danh hoặc phiên chưa mở.');
+            event.phase = 'CLOSED';
+            event.snapshot = { rosterVersion: event.rosterVersion, version: version + 1, at: now, by: user,
+              present: current.roster.filter(player => player.attendance.status === 'PRESENT') };
+            break;
+          case 'reopen':
+            requireCondition(event.phase === 'CLOSED', 'Chỉ mở lại phiên đã chốt và chưa bốc thăm.');
+            event.phase = 'OPEN';
+            event.snapshot = null;
+            break;
+          case 'draw': {
+            const result = drawEligibility(current, body.settings ?? {});
+            requireCondition(result.ready, result.error || 'Chưa đủ điều kiện bốc thăm.');
+            requireCondition(body.approved === true, 'BTC cần xác nhận cấu hình và danh sách bốc thăm.');
+            const state = create(result.cfg, entries(current.snapshot.present), body.approved === true, false, true);
+            state.manualRotation = state.manualRoundDraw = state.manualMedalDraw = true;
+            state.players.forEach((player, index) => { player.athleteId = current.snapshot.present[index].id; });
+            verify(state);
+            drawRecord = { state, undo: null };
+            event.phase = 'DRAWN';
+            event.drawVersion = current.snapshot.version;
+            break;
+          }
+          default:
+            throw new Error('Thao tác không hợp lệ.');
+        }
+      } catch (err) {
+        return c.json({ error: err.message }, 422);
+      }
+      await db.prepare("INSERT OR IGNORE INTO athlete_workflows VALUES ('default', 0, ?, ?, ?, '{}', NULL, NULL)")
+        .bind(JSON.stringify(empty()), now, user).run();
+      const result = await db.prepare(`UPDATE athlete_workflows
+        SET version = version + 1, payload = ?, updated_at = ?, updated_by = ?, operation = ?, draw_event = ?, draw_record = ?
+        WHERE tournament_id = 'default' AND version = ?
+          AND (SELECT payload FROM tournaments WHERE id = 'default') IS ?`)
+        .bind(JSON.stringify(doc), now, user, JSON.stringify(audit), drawRecord ? eventId : null,
+          drawRecord ? JSON.stringify(drawRecord) : null, version, tournamentRow?.payload ?? null).run();
+      if (!result.meta.changes) return c.json({ error: 'Dữ liệu đã thay đổi. Thử lại sau khi đồng bộ.' }, 409);
+      if (drawRecord) return c.json({ version: version + 1, ...view(doc, eventId, { [eventId]: { real: drawRecord } }), drawRecord });
+      return c.json({ version: version + 1, ...view(doc, eventId, tournament), ...response() });
+    } catch {
+      return c.json({ error: 'Không thể truy cập cơ sở dữ liệu điểm danh.' }, 503);
+    }
+  });
+  app.get(url + '/audit', authenticate, async c => {
+    const eventId = c.req.param('eventId');
+    if (!Object.hasOwn(EVENT_NAMES, eventId)) return c.json({ error: 'Nội dung không hợp lệ.' }, 404);
+    const rows = await c.env.DB.prepare(`SELECT version, updated_at, updated_by, operation FROM athlete_workflow_audit
+      WHERE tournament_id = 'default' AND json_extract(operation, '$.eventId') = ? ORDER BY version DESC LIMIT 100`)
+      .bind(eventId).all();
+    return c.json({ history: rows.results.map(row => ({ ...row, operation: JSON.parse(row.operation) })) });
+  });
+}

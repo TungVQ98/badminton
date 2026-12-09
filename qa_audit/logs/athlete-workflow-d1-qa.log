@@ -1,0 +1,11 @@
+Environment: loopback Wrangler 4.172.1, isolated D1 under qa_audit/runtime/athlete-d1-final, headless installed Chrome, Node v22.22.3.
+Migration 0001_athlete_workflow.sql applied to the isolated D1.
+PASS: protected Worker API, local D1 and audit, concurrency, browser widths 360–1920, offline/reload, canonical publication, 9 full Engine regressions.
+PASS: Excel paste, stable ranking, duplicate names, preserved IDs/order, unsaved guard, failed roster write, bulk cancellation, absence and undo, reload.
+D1 readback after both runs: version 49, phase DRAWN, roster_version 6, eligible 28, draw_audit_count 1, real_player_count 28.
+PASS: SQLite additive migration can run twice and retains existing tournament rows. Audit insertion failure rolled back its workflow change and tournament write. Unicode event JSON path worked.
+PASS: npm run build, wrangler deploy --dry-run.
+PASS: odd roster, mixed gender imbalance, stale snapshot, invalid skill and partial registered pairs rejected by the shared draw validator.
+PASS: persisted the 14-team draw, started and scored matches through the tournament API, drew subsequent rounds as needed, and compared the final public podium to D1.
+BLOCKED: wrangler whoami reports no Cloudflare login. No remote D1 migration or deployment performed.
+BLOCKED: legacy qa_audit/run-smoke.mjs rejects React HTML before running cases because it looks for the old inline Engine. Worker/D1/Engine checks ran via the two workflow-specific suites.

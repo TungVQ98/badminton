@@ -1,6 +1,9 @@
 import { Hono } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { signJwt, verifyJwt, verifyPassword } from './crypto.js';
+import { existingReal, registerAthleteWorkflow } from './athleteWorkflow.js';
+import { EVENT_NAMES } from '../engine/constants.js';
+import { buildEventsSnapshot } from '../services/liveSyncService.js';
 
 const app = new Hono();
 
@@ -151,6 +154,18 @@ app.post('/api/auth/logout', async (c) => {
 
 // ---------- PROTECTED BTC CRUD ROUTES ----------
 
+async function requireOrganizer(c, next) {
+  return requireAuth(c, async () => {
+    if (c.get('user').role !== 'admin') {
+      c.res = c.json({ error: 'Cần quyền BTC.' }, 403);
+      return;
+    }
+    await next();
+  });
+}
+
+registerAthleteWorkflow(app, requireOrganizer);
+
 app.get('/api/btc/tournament', requireAuth, async (c) => {
   const row = await c.env.DB.prepare('SELECT payload, updated_at, updated_by FROM tournaments WHERE id = ?')
     .bind('default')
@@ -163,30 +178,49 @@ app.get('/api/btc/tournament', requireAuth, async (c) => {
   });
 });
 
-app.put('/api/btc/tournament', requireAuth, async (c) => {
+app.put('/api/btc/tournament', requireOrganizer, async (c) => {
   const body = await c.req.text();
   if (!body || body.length > 2250000) {
     return c.json({ error: 'Dữ liệu giải không hợp lệ hoặc vượt quá giới hạn.' }, 400);
   }
-  JSON.parse(body); // validate JSON
+  let data;
+  try { data = JSON.parse(body); } catch { return c.json({ error: 'JSON không hợp lệ.' }, 400); }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return c.json({ error: 'Dữ liệu giải không hợp lệ.' }, 400);
+  const previous = await c.env.DB.prepare("SELECT payload FROM tournaments WHERE id = 'default'").first();
+  const previousData = JSON.parse(previous?.payload ?? 'null');
+  const signature = record => {
+    const state = record?.state;
+    if (!state) return null;
+    const first = state.draws?.[0];
+    return [
+      state.c?.mode, state.c?.n, state.c?.format, state.c?.pairing, state.c?.seed,
+      state.players?.map(player => [player.playerId, player.athleteId, player.name, player.gender, player.skillLevel]),
+      first,
+      first?.newIds?.map(id => state.teams?.find(team => team.id === id)?.players),
+    ];
+  };
+  for (const id of Object.keys(EVENT_NAMES)) {
+    const before = existingReal(previousData, id);
+    const after = existingReal(data, id);
+    if (Boolean(before) !== Boolean(after) || (after &&
+      JSON.stringify(signature(before)) !== JSON.stringify(signature(after)))) {
+      return c.json({ error: 'Danh sách giải thật chỉ được tạo qua quy trình bốc thăm đã chốt.' }, 409);
+    }
+  }
   const user = c.get('user');
   const now = Date.now();
-  await c.env.DB.prepare(
+  const result = await c.env.DB.prepare(
     `INSERT INTO tournaments (id, payload, updated_at, updated_by)
-     VALUES ('default', ?, ?, ?)
+     SELECT 'default', ?, ?, ? WHERE (SELECT payload FROM tournaments WHERE id = 'default') IS ?
      ON CONFLICT(id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at, updated_by = excluded.updated_by`
   )
-    .bind(body, now, user.username)
+    .bind(body, now, user.username, previous?.payload ?? null)
     .run();
+  if (!result.meta.changes) return c.json({ error: 'Dữ liệu giải đã đổi. Hãy đồng bộ lại.' }, 409);
   return c.json({ ok: true, updatedAt: now });
 });
 
-app.delete('/api/btc/tournament', requireAuth, async (c) => {
-  await c.env.DB.prepare('DELETE FROM tournaments WHERE id = ?').bind('default').run();
-  return c.json({ ok: true });
-});
-
-app.post('/api/btc/tournament/delete', requireAuth, async (c) => {
+app.post('/api/btc/tournament/delete', requireOrganizer, async (c) => {
   try {
     const body = await c.req.json();
     const eventId = String(body?.eventId ?? '').trim();
@@ -213,14 +247,17 @@ app.post('/api/btc/tournament/delete', requireAuth, async (c) => {
       const data = JSON.parse(row.payload);
       const eventsMap = data?.events ?? data;
       if (eventsMap && eventsMap[eventId]) {
+        if (eventsMap[eventId].real?.state?.players?.some(player => player.athleteId)) {
+          return c.json({ error: 'Giải đã bốc thăm từ điểm danh. Cần lưu trữ giải trước khi xóa kết quả.' }, 409);
+        }
         eventsMap[eventId] = { ...eventsMap[eventId], real: null };
-        await c.env.DB.prepare(
-          `INSERT INTO tournaments (id, payload, updated_at, updated_by)
-           VALUES ('default', ?, ?, ?)
-           ON CONFLICT(id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at, updated_by = excluded.updated_by`
+        const updated = await c.env.DB.prepare(
+          `UPDATE tournaments SET payload = ?, updated_at = ?, updated_by = ?
+           WHERE id = 'default' AND payload = ?`
         )
-          .bind(JSON.stringify(data), now, sessionUser.username)
+          .bind(JSON.stringify(data), now, sessionUser.username, row.payload)
           .run();
+        if (!updated.meta.changes) return c.json({ error: 'Dữ liệu giải đã thay đổi. Vui lòng đồng bộ lại.' }, 409);
       }
     }
 
@@ -244,34 +281,12 @@ app.post('/api/btc/tournament/delete', requireAuth, async (c) => {
   }
 });
 
-// Publish live snapshot: accepts BTC JWT OR legacy PUBLISH_KEY Bearer token
-app.put('/api/live', async (c) => {
-  const auth = c.req.header('Authorization') ?? '';
-  const bearer = auth.startsWith('Bearer ') ? auth.slice(7).trim() : null;
-  const legacyKey = c.env.PUBLISH_KEY;
-
-  let authorized = false;
-  if (legacyKey && bearer && bearer === legacyKey) {
-    authorized = true;
-  } else {
-    const token = bearer ?? getCookie(c, 'vq_access_token');
-    if (token) {
-      const payload = await verifyJwt(token, c.env.JWT_SECRET);
-      if (payload && !(await c.env.AUTH_KV.get(`blacklist:${payload.jti}`))) {
-        authorized = true;
-      }
-    }
-  }
-
-  if (!authorized) {
-    return c.json({ error: 'Không có quyền công bố dữ liệu trực tiếp.' }, 401);
-  }
-
-  const body = await c.req.text();
-  if (!body || body.length > 2250000) {
-    return c.json({ error: 'Payload không hợp lệ.' }, 400);
-  }
-  JSON.parse(body);
+app.put('/api/live', requireOrganizer, async (c) => {
+  const row = await c.env.DB.prepare("SELECT payload FROM tournaments WHERE id = 'default'").first();
+  const document = JSON.parse(row?.payload ?? 'null');
+  const snapshot = buildEventsSnapshot(document?.events ?? document ?? {}, 'real');
+  if (!snapshot) return c.json({ error: 'Chưa có giải thật để công bố.' }, 409);
+  const body = JSON.stringify(snapshot);
 
   const etag = `"${crypto.randomUUID()}"`;
   await Promise.all([

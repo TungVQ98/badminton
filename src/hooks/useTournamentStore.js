@@ -8,7 +8,6 @@ import {
   drawRound as engineDrawRound,
   ok,
   pairingKey,
-  parse,
   pending,
   prepareResult,
   recoverRotations,
@@ -130,8 +129,10 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
       if (res?.updatedAt) {
         lastSyncedAtRef.current = Math.max(lastSyncedAtRef.current, res.updatedAt);
       }
+      return true;
     } catch (err) {
       setNotice(`Lỗi đồng bộ D1: ${err.message}`);
+      return false;
     } finally {
       isSavingD1Ref.current = false;
     }
@@ -320,13 +321,9 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
       setEventData(updatedEvents);
 
       // Persist 100% to D1 SQL immediately
-      void pushD1Document(updatedEvents, draftsRef.current, courtSettingsRef.current);
-
-      try {
-        queueLive(updatedEvents, targetMode);
-      } catch {
-        setLiveMessage('Đã lưu lên D1 · Chưa tạo được bản đồng bộ live.');
-      }
+      void pushD1Document(updatedEvents, draftsRef.current, courtSettingsRef.current).then(saved => {
+        if (saved) queueLive(updatedEvents, targetMode);
+      });
     },
     [pushD1Document, queueLive]
   );
@@ -495,48 +492,23 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     }
   }, [cfg]);
 
-  const createRealTournament = useCallback(() => {
-    try {
-      setNotice('');
-      const q = TournamentGraph.plan(cfg);
-      const entries = roster.slice(0, 2 * cfg.n);
-      parse(entries, cfg);
-      const simState = create(cfg, sample(cfg), true);
-      while (sim(simState));
-      const sampleMins = stats(simState).minutes;
-      const warnings = q.lower > cfg.budget || sampleMins > cfg.budget;
-
-      const realBucket = eventDataRef.current[eventId]?.real;
-      const msg =
-        (warnings ? 'Lịch có cảnh báo thời gian. ' : '') +
-        (realBucket
-          ? `Tạo giải thật mới ${cfg.n} đội sẽ thay thế danh sách, lịch, kết quả và lịch sử của giải ${realBucket.state.c.n} đội (${stats(realBucket.state).matches} trận đã ghi) ở nội dung này. Tiếp tục?`
-          : cfg.format === 'fixed' && cfg.pairing === 'registered'
-            ? 'Xác nhận xếp nhánh giải thật?'
-            : 'Xác nhận bốc thăm giải thật?');
-
-      if (!window.confirm(msg)) return;
-      const next = create(cfg, entries, approved, false, true);
-      const previousMode = modeRef.current;
-      modeRef.current = 'real';
-      setMode('real');
-      try {
-        saveState(next, realBucket?.state ?? null, 'real', eventId);
-      } catch (err) {
-        modeRef.current = previousMode;
-        setMode(previousMode);
-        throw err;
-      }
+  const acceptOfficialDraw = useCallback((record) => {
+    const next = record.state;
+    const id = next.c.mode;
+    const events = { ...eventDataRef.current, [id]: { ...eventDataRef.current[id], real: record } };
+    eventDataRef.current = events;
+    setEventData(events);
+    modeRef.current = 'real';
+    setMode('real');
+    if (eventIdRef.current === id) {
       setViewRound(1);
       setCollapsed(new Set());
-      setPickedPlayer(null);
       setViewMode('detail');
       setPage('run');
-      setLotteryDraws(next.draws.filter((d) => d.roundId === 1 && d.kind !== 'ROTATE'));
-    } catch (error) {
-      setNotice(error.message);
+      setLotteryDraws(next.draws.filter(draw => draw.roundId === 1 && draw.kind !== 'ROTATE'));
     }
-  }, [approved, cfg, eventId, roster, saveState, setPage]);
+    queueLive(events, 'real');
+  }, [queueLive, setPage]);
 
   const startDemoSetup = useCallback(() => {
     try {
@@ -632,10 +604,9 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
             liveScoreTimerRef.current = 0;
             if (!liveScoreDirtyRef.current) return;
             liveScoreDirtyRef.current = false;
-            void pushD1Document(eventDataRef.current, draftsRef.current, courtSettingsRef.current);
-            try {
-              queueLive(eventDataRef.current, targetMode);
-            } catch {}
+            void pushD1Document(eventDataRef.current, draftsRef.current, courtSettingsRef.current).then(saved => {
+              if (saved) queueLive(eventDataRef.current, targetMode);
+            });
           }, 3000);
         }
       } catch (error) {
@@ -990,7 +961,7 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     fillSampleRoster,
     toggleApproved,
     computePlanPreview,
-    createRealTournament,
+    acceptOfficialDraw,
     startDemoSetup,
     updateDemoRosterCell,
     createTestTournament,

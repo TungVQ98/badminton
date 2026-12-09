@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, Database, FlaskConical, GitBranch, LayoutGrid, PlayCircle, Sliders } from 'lucide-react';
+import { Calendar, Database, FlaskConical, GitBranch, LayoutGrid, PlayCircle, Shuffle, Sliders, UserCheck, Users } from 'lucide-react';
 import { EVENT_NAMES, FUNCTION_PAGES } from '../../engine/constants.js';
 
 const PAGE_ICONS = {
@@ -10,9 +10,12 @@ const PAGE_ICONS = {
   setup: Sliders,
   lab: FlaskConical,
   export: Database,
+  athletes: Users,
+  attendance: UserCheck,
+  draw: Shuffle,
 };
 
-export function Navigation({ eventId, page, onSelectEvent, onSelectPage }) {
+export function Navigation({ eventId, page, onSelectEvent, onSelectPage, workflowSteps = {} }) {
   const activePage = page === 'demo-setup' ? 'lab' : page;
 
   return (
@@ -43,7 +46,7 @@ export function Navigation({ eventId, page, onSelectEvent, onSelectPage }) {
               onClick={() => onSelectPage(id)}
             >
               {Icon && <Icon size={15} />}
-              {label}
+              <span>{label}{workflowSteps[id] && <small className="workflow-nav-state">{workflowSteps[id]}</small>}</span>
             </button>
           );
         })}

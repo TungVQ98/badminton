@@ -1,0 +1,98 @@
+BÀN GIAO QUẢN LÝ VĐV, ĐIỂM DANH VÀ BỐC THĂM
+
+1. Chức năng
+   Ba trang BTC độc lập cho quản lý VĐV, điểm danh và bốc thăm. Danh sách hỗ trợ
+   nhập lẻ, thêm dòng, dán TSV từ Excel, lọc, sắp xếp ổn định và đếm theo trình độ.
+   Điểm danh có dạng thẻ và danh sách, bộ lọc, thống kê, ghi có mặt/vắng mặt,
+   hoàn tác, xử lý hàng loạt, chốt, mở lại và lịch sử. Giao diện đồng bộ mỗi 4 giây.
+   Trang bốc thăm dùng danh sách có mặt đã chốt và hiển thị điều kiện còn thiếu.
+
+2. Tệp sửa
+   .gitignore, package.json, CLOUDFLARE_DEPLOY.md
+   Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html
+   src/App.jsx, src/components/layout/Navigation.jsx
+   src/components/pages/SetupPage.jsx, src/engine/constants.js
+   src/hooks/useTournamentStore.js, src/styles/app.css, src/worker/index.js
+   Registry, checklist, dashboard, lịch sử, báo cáo và trạng thái trong qa_audit/
+
+3. Tệp mới
+   src/components/pages/AthleteWorkflowPages.jsx
+   src/hooks/useAthleteWorkflow.js, src/worker/athleteWorkflow.js
+   migrations/0001_athlete_workflow.sql
+   qa_audit/tests/athlete-workflow.mjs, qa_audit/tests/athlete-roster-ui.mjs
+   Báo cáo này, log kiểm thử, log bootstrap và năm ảnh trong qa_audit/
+
+4. Schema
+   Trước nâng cấp, schema.sql và db.sql khai báo users và tournaments. Bảng
+   tournaments giữ tài liệu JSON cho giải mặc định. Migration bổ sung
+   athlete_workflows và athlete_workflow_audit. Trạng thái hiện diện được lưu
+   theo ID VĐV dùng chung trong giải. Đăng ký, phiên bản danh sách và snapshot
+   được lưu riêng theo nội dung. Audit có khóa giải + phiên bản. Trigger ghi
+   workflow, audit và kết quả bốc thăm với một lần cập nhật nguyên tử.
+   Đối chiếu trên đây dựa trên schema trong repo và D1 QA, chưa đối chiếu D1 từ xa.
+
+5. Migration
+   0001_athlete_workflow.sql đã áp dụng trên D1 mô phỏng Wrangler.
+   Đã kiểm tra chạy lặp với SQLite, bảo toàn dữ liệu cũ và rollback khi audit lỗi.
+   Chưa áp dụng migration từ xa.
+
+6. API
+   GET và POST /api/btc/athlete-workflow/:eventId
+   GET /api/btc/athlete-workflow/:eventId/audit
+   POST hỗ trợ save, open, attendance, absentAll, importAttendance, close,
+   reopen và draw. Worker kiểm tra quyền admin và phiên bản cập nhật.
+   PUT /api/btc/tournament giới hạn thay đổi cấu trúc giải thật đã lưu.
+   POST /api/btc/tournament/delete giữ luồng xóa legacy có mật khẩu và khóa xóa
+   kết quả đã tạo từ điểm danh. Đã gỡ đường DELETE toàn bộ qua Worker.
+   PUT /api/live công bố từ D1 bằng phiên BTC, thay cho payload do client chọn.
+
+7. Quy trình và quyết định tương thích
+   Lưu danh sách D1 → mở phiên → xử lý từng VĐV → chốt → kiểm tra cấu hình →
+   bốc thăm → công bố → vận hành. Chọn rõ VĐV đã có để đăng ký chéo nội dung,
+   tránh gộp danh tính theo tên. Sắp xếp chỉ đổi hiển thị. Sáu hạng trình độ
+   lấy theo thứ tự hiện có và dùng số đếm thay cho giá trị trung bình.
+   Luồng dùng giải mặc định như kiến trúc hiện có. Giải cũ có kết quả được giữ
+   để vận hành. Giải mới dùng Worker chạy qua Wrangler hoặc Cloudflare.
+   Với điểm danh cũ trong trình duyệt, BTC có thể rà soát bản ghi khớp duy nhất
+   còn PENDING rồi xác nhận nhập. Các bản ghi mơ hồ cần đối chiếu thủ công.
+   Chưa chuyển bất kỳ điểm danh production nào.
+
+8–12. Ảnh chụp QA
+   screenshots/athlete-workflow/roster.png
+   screenshots/athlete-workflow/attendance-desktop.png
+   screenshots/athlete-workflow/attendance-mobile.png
+   screenshots/athlete-workflow/draw-locked.png
+   screenshots/athlete-workflow/draw-ready.png
+
+13–14. Bằng chứng D1 và đồng bộ
+   logs/athlete-workflow-d1-qa.log
+   Truy vấn D1 local xác nhận phase DRAWN, 28 VĐV đủ điều kiện, 28 VĐV trong
+   giải thật và 1 bản ghi audit bốc thăm. Hai phiên BTC kiểm tra thao tác lặp,
+   ghi lỗi thời và bốc thăm đồng thời. Chrome nhận thay đổi ngoài phiên,
+   thử mất mạng, tải lại và lỗi ghi 503 giả lập.
+
+15–19. Kết quả registry
+   Toàn dự án có 70 ca: 8 PASS, 1 FAIL, 3 BLOCKED, 22 NOT TESTED, 36 RETEST.
+   Phân hệ lần này bổ sung 10 ca: 8 PASS, 1 BLOCKED, 1 NOT TESTED.
+   Chi tiết và bằng chứng trong QA_MASTER_CHECKLIST.md.
+
+20. Còn tồn tại
+   BUG-0007 P1 về lịch dùng chung vẫn mở. Chưa nghiệm thu đầy đủ hành trình
+   qua giao diện cho ba nội dung ở mọi cấu hình 16/22/32 đội. Engine đã chạy
+   đủ chín tổ hợp. Một giải QA 14 đội đã hoàn tất qua API, podium khớp Viewer.
+   Script smoke cũ cần cập nhật cách nạp Engine từ bản React. Hai bộ kiểm thử
+   phân hệ và bản build đã chạy đạt, gồm deploy dry-run.
+
+21. Trạng thái website
+   Website chính thức chưa được cập nhật. Wrangler chưa xác thực Cloudflare,
+   chưa đối chiếu migrations từ xa và chưa sao lưu D1 production.
+
+22. Rollback
+   Trước khi phát hành, lưu phiên bản Worker và xuất bản sao D1. Nếu cần quay
+   lui, giữ bảng workflow và audit, xuất bản sao mới nhất rồi khôi phục Worker
+   và tài sản tĩnh trước đó. Đối chiếu mọi giải đã bốc thăm từ điểm danh trước
+   khi cho phiên bản cũ ghi tiếp. Chi tiết trong CLOUDFLARE_DEPLOY.md.
+
+23. Kết luận
+   NOT READY cho production. Cần xác minh Cloudflare, nghiệm thu ma trận
+   vận hành UI và xử lý lỗi P1 còn mở trước khi phát hành.

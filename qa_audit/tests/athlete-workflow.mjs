@@ -1,0 +1,192 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+import { DEFAULT_CONFIG, SKILL_LEVELS } from '../../src/engine/constants.js';
+import { create, sample, sim, verify } from '../../src/engine/tournamentEngine.js';
+
+const origin = new URL(process.env.ATHLETE_QA_ORIGIN ?? 'http://127.0.0.1:19176');
+assert.equal(origin.hostname, '127.0.0.1', 'This test writes only to an isolated loopback environment.');
+const username = process.env.ATHLETE_QA_USER;
+const password = process.env.ATHLETE_QA_PASSWORD;
+assert.ok(username && password, 'Set the isolated QA fixture credentials.');
+const screenshots = new URL('../screenshots/athlete-workflow/', import.meta.url);
+const screenshot = name => fileURLToPath(new URL(name + '.png', screenshots));
+await mkdir(screenshots, { recursive: true });
+
+async function request(path, { token, method = 'GET', data, status = 200 } = {}) {
+  const response = await fetch(new URL(path, origin), {
+    method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+    ...(data === undefined ? {} : { body: JSON.stringify(data) }),
+  });
+  const result = await response.json();
+  assert.equal(response.status, status, JSON.stringify(result).slice(0, 300));
+  return result;
+}
+
+const credentials = { username, password };
+const login = async () => (await request('/api/auth/login', { method: 'POST', data: credentials })).accessToken;
+const tokenA = await login();
+const tokenB = await login();
+const nam = '/api/btc/athlete-workflow/nam';
+const read = (path = nam, token = tokenA) => request(path, { token });
+const post = (data, status = 200, token = tokenA, path = nam) => request(path, { token, method: 'POST', data, status });
+const initial = await read();
+assert.equal(initial.phase, 'NEW', 'Use a fresh QA database.');
+const settings = { ...DEFAULT_CONFIG, format: 'fixed', courtIds: [1, 2, 3] };
+await request(nam, { status: 401 });
+await post({ action: 'open', version: initial.version }, 422);
+await post({ action: 'draw', version: initial.version, approved: true }, 422);
+await request('/api/btc/tournament', { method: 'PUT', token: tokenA, data: { events: { nam: { real: {} } } }, status: 409 });
+await request('/api/btc/tournament', { method: 'PUT', token: tokenA, data: {
+  events: {}, drafts: { nam: { cfg: settings, courtInput: '1, 2, 3' } },
+} });
+const player = (i, gender = 'nam') => ({
+  id: randomUUID(), code: 'QA-' + i, name: i === 0 || i === 1 ? 'Đặng Văn An' : 'Vận động viên ' + i,
+  gender, level: SKILL_LEVELS[(i * 5) % SKILL_LEVELS.length], note: '',
+});
+const roster = Array.from({ length: 32 }, (_, i) => player(i));
+await post({ action: 'save', version: initial.version, roster: [] }, 422);
+await post({ action: 'save', version: initial.version, roster: [{ ...roster[0], level: 'invalid' }] }, 422);
+await post({ action: 'save', version: initial.version, roster: [roster[0], roster[0]] }, 422);
+let state = initial;
+for (const count of [16, 44, 64, 32]) {
+  const input = count === 32 ? roster : Array.from({ length: count }, (_, i) => player(i));
+  state = await post({ action: 'save', version: state.version, roster: input });
+  assert.deepEqual(state.roster.map(p => p.id), input.map(p => p.id));
+}
+assert.equal(state.roster[0].name, state.roster[1].name);
+await post({ action: 'draw', version: state.version, approved: true }, 422);
+state = await post({ action: 'open', version: state.version });
+await post({ action: 'close', version: state.version }, 422);
+const version = state.version;
+state = await post({ action: 'attendance', version, id: roster[0].id, status: 'PRESENT' });
+assert.equal((await read(nam, tokenB)).roster[0].attendance.status, 'PRESENT');
+await post({ action: 'attendance', version, id: roster[0].id, status: 'ABSENT' }, 409, tokenB);
+const repeated = await post({ action: 'attendance', version: state.version, id: roster[0].id, status: 'PRESENT' });
+assert.equal(repeated.version, state.version);
+state = await post({ action: 'attendance', version: state.version, id: roster[0].id, status: 'PENDING' });
+state = await post({ action: 'save', version: state.version, roster: [...roster, player(32)] });
+assert.equal(state.roster.at(-1).attendance.status, 'PENDING');
+state = await post({ action: 'save', version: state.version, roster });
+for (const [index, athlete] of roster.slice(0, 28).entries()) {
+  state = await post({ action: 'attendance', version: state.version, id: athlete.id, status: 'PRESENT' }, 200,
+    index % 2 ? tokenA : tokenB);
+}
+state = await post({ action: 'absentAll', version: state.version });
+assert.equal(state.roster.filter(p => p.attendance.status === 'ABSENT').length, 4);
+await post({ action: 'draw', version: state.version, approved: true }, 422);
+state = await post({ action: 'close', version: state.version });
+const firstSnapshot = state.snapshot.version;
+await post({ action: 'attendance', version: state.version, id: roster[0].id, status: 'PENDING' }, 422);
+state = await post({ action: 'reopen', version: state.version });
+assert.equal(state.snapshot, null);
+await post({ action: 'draw', version: firstSnapshot, approved: true }, 409);
+state = await post({ action: 'close', version: state.version });
+assert.notEqual(state.snapshot.version, firstSnapshot);
+const browser = await chromium.launch({ executablePath: process.env.ATHLETE_QA_CHROME });
+try {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 950 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', err => errors.push(err.message));
+  await page.goto(origin.href);
+  await page.locator('input[type=text]').first().fill(username);
+  await page.locator('input[type=password]').fill(password);
+  await page.getByRole('button', { name: 'Đăng nhập BTC' }).click();
+  const nav = (name) => page.locator('#nav').getByRole('button', { name });
+  await nav(/^Bốc thăm/).click();
+  await page.getByText('Xem 28 VĐV đủ điều kiện theo điểm danh').waitFor();
+  await page.getByRole('checkbox', { name: /Xác nhận cấu hình/ }).check();
+  assert.equal(await page.getByRole('button', { name: 'Bốc thăm và công bố' }).isEnabled(), true);
+  await page.screenshot({ path: screenshot('draw-ready') });
+  await nav('Đôi nam nữ').click();
+  await page.getByText('Bốc thăm · Đôi nam nữ').waitFor();
+  const drawButton = page.getByRole('button', { name: 'Bốc thăm và công bố' });
+  assert.equal(await drawButton.isDisabled(), true);
+  await page.screenshot({ path: screenshot('draw-locked') });
+  await nav(/^Quản lý VĐV/).click();
+  await page.getByText('Đã kết nối máy chủ', { exact: true }).waitFor();
+  const mixed = '/api/btc/athlete-workflow/mixed';
+  let cross = await read(mixed);
+  const mixedRoster = [roster[0], ...Array.from({ length: 3 }, (_, i) => player(101 + i, i === 1 ? 'nam' : 'nữ'))];
+  cross = await post({ action: 'save', version: cross.version, roster: mixedRoster }, 200, tokenA, mixed);
+  assert.equal(cross.roster[0].attendance.status, 'PRESENT');
+  await page.getByText('Đã lưu vào D1', { exact: true }).waitFor();
+  await page.screenshot({ path: screenshot('roster') });
+  await nav(/^Điểm danh VĐV/).click();
+  await page.getByRole('button', { name: 'Mở điểm danh' }).click();
+  await page.getByRole('button', { name: 'Xác nhận có mặt', exact: true }).first().waitFor();
+  await page.getByLabel('Tên, mã hoặc STT').fill('Dang Van An');
+  assert.equal(await page.locator('.workflow-player').count(), 1);
+  await page.getByRole('button', { name: 'Dạng danh sách' }).click();
+  assert.equal(await page.locator('.workflow-list .workflow-player').count(), 1);
+  await page.getByLabel('Tên, mã hoặc STT').fill('');
+  await page.getByRole('button', { name: 'Dạng thẻ' }).click();
+  await page.screenshot({ path: screenshot('attendance-desktop') });
+  for (const width of [1920, 1440, 1280, 1024, 768, 390, 360]) {
+    await page.setViewportSize({ width, height: 850 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'Horizontal overflow at ' + width);
+    assert.ok((await page.getByRole('button', { name: 'Xác nhận có mặt', exact: true }).first().boundingBox()).height >= 44);
+  }
+  await page.screenshot({ path: screenshot('attendance-mobile'), fullPage: true });
+  let failedWrites = 0;
+  await page.route('**/api/btc/athlete-workflow/*', async route => {
+    if (route.request().method() !== 'POST') return route.continue();
+    failedWrites++;
+    return route.fulfill({ status: 503, json: { error: 'QA: D1 từ chối ghi' } });
+  });
+  await page.getByRole('button', { name: 'Xác nhận có mặt', exact: true }).first().click();
+  await page.getByText('QA: D1 từ chối ghi', { exact: true }).waitFor();
+  assert.equal(failedWrites, 1);
+  assert.equal(await page.locator('.workflow-player.present').count(), 1);
+  await page.unroute('**/api/btc/athlete-workflow/*');
+  const phone = context.request;
+  const fromOtherDevice = await read(mixed, tokenB);
+  await post({ action: 'attendance', version: fromOtherDevice.version, id: mixedRoster[1].id, status: 'PRESENT' }, 200, tokenB, mixed);
+  await page.locator('.workflow-player.present').nth(1).waitFor();
+  await context.setOffline(true);
+  await page.getByText(/Chưa kết nối máy chủ/).waitFor();
+  await context.setOffline(false);
+  await page.getByText('Đã kết nối máy chủ', { exact: true }).waitFor();
+  await page.reload();
+  await nav('Đôi nam nữ').click();
+  await nav(/^Điểm danh VĐV/).click();
+  await page.locator('.workflow-player.present').nth(1).waitFor();
+  assert.equal((await phone.get(new URL('/viewer', origin).href)).ok(), true);
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+}
+
+state = await read();
+const payload = { action: 'draw', version: state.version, approved: true, settings };
+const concurrent = [tokenA, tokenB].map(token => fetch(new URL(nam, origin), {
+  method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+  body: JSON.stringify(payload),
+}));
+const requests = await Promise.all(concurrent);
+assert.deepEqual(requests.map(response => response.status).sort(), [200, 409]);
+const drawn = await requests.find(response => response.ok).json();
+assert.deepEqual(drawn.drawRecord.state.players.map(p => p.athleteId), roster.slice(0, 28).map(p => p.id));
+assert.equal(drawn.drawRecord.state.c.n, 14);
+await post({ action: 'save', version: drawn.version, roster }, 422);
+const official = await request('/api/btc/tournament', { token: tokenA });
+assert.equal(official.data.events.nam.real.state.players.length, 28);
+await request('/api/live', { token: tokenA, method: 'PUT', data: { events: {} } });
+assert.equal((await request('/api/live')).events.nam.players.length, 28);
+const audit = await request(nam + '/audit', { token: tokenA });
+assert.equal(audit.history.filter(row => row.operation.action === 'draw').length, 1);
+assert.equal(audit.history.find(row => row.operation.action === 'absentAll').operation.changes.length, 4);
+for (const mode of ['nam', 'mixed', 'nữ']) {
+  for (const n of [16, 22, 32]) {
+    const config = { ...DEFAULT_CONFIG, n, mode };
+    const test = create(config, sample(config), true);
+    while (sim(test)) { /* Run to completion with the existing engine. */ }
+    assert.equal(test.phase, 'DONE');
+    assert.ok(test.podium);
+    verify(test);
+  }
+}
+console.log('PASS: protected Worker API, local D1 and audit, concurrency, browser widths 360–1920, offline/reload, canonical publication, 9 full Engine regressions.');

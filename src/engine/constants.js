@@ -27,6 +27,9 @@ export const FUNCTION_PAGES = [
   ['graph', 'Cây thi đấu'],
   ['courts', 'Lịch sân'],
   ['setup', 'Thiết lập'],
+  ['athletes', 'Quản lý VĐV'],
+  ['attendance', 'Điểm danh VĐV'],
+  ['draw', 'Bốc thăm'],
   ['export', 'Dữ liệu'],
 ];
 

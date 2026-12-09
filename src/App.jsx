@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTournamentStore } from './hooks/useTournamentStore.js';
+import { useAthleteWorkflow } from './hooks/useAthleteWorkflow.js';
 import { getMe, logout } from './services/authService.js';
 import { LoginPage } from './components/auth/LoginPage.jsx';
 import { Header } from './components/layout/Header.jsx';
@@ -10,6 +11,7 @@ import { OverviewPage } from './components/pages/OverviewPage.jsx';
 import { GraphPage } from './components/pages/GraphPage.jsx';
 import { CourtsPage } from './components/pages/CourtsPage.jsx';
 import { SetupPage } from './components/pages/SetupPage.jsx';
+import { AthleteRosterPage, AttendancePage, DrawWorkflowPage } from './components/pages/AthleteWorkflowPages.jsx';
 import { ExportPage } from './components/pages/ExportPage.jsx';
 import { ResultEditorModal } from './components/modals/ResultEditorModal.jsx';
 import { NodeDetailModal } from './components/modals/NodeDetailModal.jsx';
@@ -78,7 +80,29 @@ function OrganizerConsole({ user, onLogout }) {
   const localPublisher = document.documentElement.hasAttribute('data-local-publisher');
   const qaLocal = document.documentElement.hasAttribute('data-qa-local');
   const store = useTournamentStore({ localPublisher, qaLocal });
+  const workflow = useAthleteWorkflow(store.eventId);
+  const dirty = useRef(false);
   const x = store.currentState;
+  const phase = workflow.data?.phase;
+  const workflowSteps = {
+    athletes: workflow.data?.hasReal || phase === 'CLOSED' ? 'Đang bị khóa'
+      : workflow.data?.rosterVersion ? 'Đã hoàn thành' : 'Chưa thực hiện',
+    attendance: workflow.data?.hasReal || !workflow.data?.rosterVersion ? 'Đang bị khóa'
+      : phase === 'CLOSED' ? 'Đã hoàn thành' : phase === 'OPEN' ? 'Đang thực hiện' : 'Chưa thực hiện',
+    draw: workflow.data?.hasReal ? 'Đã hoàn thành' : phase === 'CLOSED' ? 'Chưa thực hiện' : 'Đang bị khóa',
+  };
+  const allowNavigation = () => {
+    if (workflow.action) return false;
+    if (dirty.current && !window.confirm('Danh sách VĐV có thay đổi chưa lưu. Rời trang và bỏ thay đổi?')) return false;
+    dirty.current = false;
+    return true;
+  };
+  const selectPage = page => {
+    if (page !== store.page && allowNavigation()) store.setPage(page);
+  };
+  const selectEvent = event => {
+    if (event !== store.eventId && allowNavigation()) store.selectEvent(event);
+  };
 
   const openResultEditor = (matchId, selectedWinner) => {
     store.setResultModal({ matchId, selectedWinner, openedState: x });
@@ -99,7 +123,7 @@ function OrganizerConsole({ user, onLogout }) {
         <Header
           isViewer={false}
           user={user}
-          onLogout={onLogout}
+          onLogout={() => { if (allowNavigation()) onLogout(); }}
           state={x}
           onRoundRoster={(idx) => store.setRoundRosterIndex(idx)}
           onOpenRotate={(nodeId) => {
@@ -112,8 +136,9 @@ function OrganizerConsole({ user, onLogout }) {
         <Navigation
           eventId={store.eventId}
           page={store.page}
-          onSelectEvent={store.selectEvent}
-          onSelectPage={store.setPage}
+          onSelectEvent={selectEvent}
+          onSelectPage={selectPage}
+          workflowSteps={workflowSteps}
         />
       </div>
 
@@ -155,21 +180,22 @@ function OrganizerConsole({ user, onLogout }) {
           {store.page === 'setup' && (
             <SetupPage
               cfg={store.cfg}
-              roster={store.roster}
-              approved={store.approved}
               courtInput={store.courtInput}
               courtStatus={store.courtStatus}
               planPreview={store.planPreview}
               onUpdateConfig={store.updateConfigField}
               onUpdateCourts={store.updateCourtsSettings}
-              onUpdateRoster={store.updateRosterCell}
-              onFillSample={store.fillSampleRoster}
-              onToggleApproved={store.toggleApproved}
               onPreviewPlan={store.computePlanPreview}
               onGoOverview={() => store.setPage('overview')}
-              onCreateReal={store.createRealTournament}
             />
           )}
+
+          {store.page === 'athletes' && <AthleteRosterPage key={store.eventId} workflow={workflow} config={store.cfg}
+            onDirty={value => { dirty.current = value; }} onAttendance={() => store.setPage('attendance')} />}
+          {store.page === 'attendance' && <AttendancePage key={store.eventId} workflow={workflow} eventId={store.eventId}
+            onSelectEvent={selectEvent} onDraw={() => selectPage('draw')} />}
+          {store.page === 'draw' && <DrawWorkflowPage key={store.eventId} workflow={workflow} config={store.cfg}
+            onRoster={() => selectPage('athletes')} onAttendance={() => selectPage('attendance')} onDraw={store.acceptOfficialDraw} />}
 
           {store.page === 'export' && (
             <ExportPage

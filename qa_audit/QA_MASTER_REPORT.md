@@ -1,10 +1,10 @@
 # Báo cáo QA
 
-Source 23730ff55d91-27d103e381cd · 2026-12-09T17:52:33.268Z
+Source 2ac44e25a664-f495d6a374f4 · 2026-12-09T18:27:42.153Z
 
-28 nhóm · 60 test case · 1.7% đạt
+28 nhóm · 70 test case · 11.4% đạt
 
-PASS 1 · FAIL 1 · RETEST 35 · NOT TESTED 21 · BLOCKED 2 · VERIFIED 0 · IN PROGRESS 0
+PASS 8 · FAIL 1 · RETEST 36 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN PROGRESS 0
 
 ## Kết luận · NO-GO
 
@@ -19,6 +19,14 @@ Nghiệp vụ thiết yếu chưa đạt: QA-05-01, QA-07-01, QA-07-03, QA-08-01
 - QA-19-03 · PASS · Popup mở sẵn cập nhật cả tỷ số và đội thắng, khớp Viewer API sau sửa kết quả. · [full-e2e-full-1795847922106.jsonl](traces/full-e2e-full-1795847922106.jsonl), [viewer-before-edit.png](screenshots/full-e2e-full-1795847922106/viewer-before-edit.png), [viewer-after-edit.png](screenshots/full-e2e-full-1795847922106/viewer-after-edit.png)
 - QA-13-04 · FAIL · API của ba lịch mở màn có 24 cặp trùng sân và 1 cặp trùng VĐV. Engine lập lịch riêng theo từng state; không có bộ phân bổ sân hoặc hồ sơ VĐV dùng chung. · [full-e2e-interleaved-1795848046624.jsonl](traces/full-e2e-interleaved-1795848046624.jsonl), [shared-schedule.png](screenshots/full-e2e-interleaved-1795848046624/shared-schedule.png)
 - QA-05-03 · PASS · Chrome tạo danh sách, bỏ dòng trống, lưu dấu khi tải lại, tách nội dung, bỏ dấu và kiểm tra Viewer. · [QA-05-03-attendance-chrome.log](logs/QA-05-03-attendance-chrome.log)
+- QA-05-04 · PASS · API kiểm tra dữ liệu thiếu hoặc sai. Chrome xác nhận sắp xếp ổn định, lỗi lưu và tải lại. · [athlete-workflow-d1-qa.log](logs/athlete-workflow-d1-qa.log), [roster.png](screenshots/athlete-workflow/roster.png)
+- QA-05-05 · PASS · Chrome xác nhận thao tác, tìm tên không dấu, dạng thẻ/danh sách, tải lại và lỗi ghi 503. · [athlete-workflow-d1-qa.log](logs/athlete-workflow-d1-qa.log), [attendance-desktop.png](screenshots/athlete-workflow/attendance-desktop.png)
+- QA-05-06 · PASS · Phiên B đọc được cập nhật A. Yêu cầu cũ trả 409; cùng trạng thái không ghi thêm audit. Chrome nhận cập nhật ngoài phiên. · [athlete-workflow-d1-qa.log](logs/athlete-workflow-d1-qa.log)
+- QA-05-07 · PASS · Chặn khi còn PENDING; xác nhận/hủy vắng hàng loạt; chốt, khóa, mở lại và chốt phiên bản mới. · [athlete-workflow-d1-qa.log](logs/athlete-workflow-d1-qa.log)
+- QA-07-04 · PASS · Chặn yêu cầu sớm. Hai lần bốc đồng thời trả 200 và 409. Validator chặn số lẻ, giới tính sai, trình độ sai và cặp thiếu. · [athlete-workflow-d1-qa.log](logs/athlete-workflow-d1-qa.log), [draw-locked.png](screenshots/athlete-workflow/draw-locked.png), [draw-ready.png](screenshots/athlete-workflow/draw-ready.png)
+- QA-28-02 · PASS · Chrome xác nhận chiều rộng, nút chính và hai kiểu hiển thị. · [athlete-workflow-d1-qa.log](logs/athlete-workflow-d1-qa.log), [attendance-mobile.png](screenshots/athlete-workflow/attendance-mobile.png)
+- QA-08-06 · PASS · 9 mô phỏng Engine hoàn tất. Giải QA 14 đội ghi kết quả, qua các vòng và kết thúc qua API, podium khớp Viewer. · [athlete-workflow-d1-qa.log](logs/athlete-workflow-d1-qa.log)
+- QA-25-02 · PASS · Wrangler local áp dụng migration và deploy dry-run. SQLite kiểm tra migration lặp và rollback nguyên tử. · [athlete-workflow-d1-qa.log](logs/athlete-workflow-d1-qa.log)
 
 ## Lỗi tồn đọng và tái phát
 
@@ -35,6 +43,7 @@ Nghiệp vụ thiết yếu chưa đạt: QA-05-01, QA-07-01, QA-07-03, QA-08-01
 - BUG-0007 P1: lịch dùng chung trùng sân và VĐV; BUG-0005/BUG-0006 còn chờ nghiệm thu độc lập và các phạm vi chưa phủ.
 - QA-01-01 · Ứng dụng kết nối trình duyệt báo host không khả dụng. Yêu cầu truy cập Firefox hết thời gian.
 - QA-04-01 · Ứng dụng kết nối trình duyệt báo host không khả dụng. Yêu cầu truy cập Firefox hết thời gian.
+- QA-17-03 · Wrangler chưa đăng nhập Cloudflare.
 
 ## Việc tiếp theo
 

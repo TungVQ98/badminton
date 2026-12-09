@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && cp dist-react/index.html Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+    "build": "vite build && node -e \"require('node:fs').copyFileSync('dist-react/index.html', 'Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html')\"",
     "preview": "vite preview"
   },
   "keywords": [],

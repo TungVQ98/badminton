@@ -5,3 +5,4 @@ local-preview.html
 /Bang-giai-cau-long-truc-tiep.tar.gz
 node_modules/
 dist-react/
+.wrangler/

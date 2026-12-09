@@ -1,8 +1,8 @@
 {
   "id": "full-e2e-verify-1795848139417",
-  "phase": "FULL E2E QA · NOT READY · Chặn ở lịch dùng chung",
-  "updatedAt": "2026-12-09T17:52:33.268Z",
-  "lastCompletedTestCase": "QA-05-03",
+  "phase": "NOT READY · Còn chờ nghiệm thu UI toàn giải và Cloudflare production",
+  "updatedAt": "2026-12-09T18:27:42.153Z",
+  "lastCompletedTestCase": "QA-25-02",
   "blockers": [
     "BUG-0007 P1: lịch dùng chung trùng sân và VĐV; BUG-0005/BUG-0006 còn chờ nghiệm thu độc lập và các phạm vi chưa phủ."
   ],
@@ -11,25 +11,25 @@
   "server": {
     "status": "READY",
     "mode": "qa-local",
-    "pid": 18448,
-    "port": 10585,
-    "origin": "http://127.0.0.1:10585",
-    "btc": "http://127.0.0.1:10585/",
-    "viewer": "http://127.0.0.1:10585/viewer",
+    "pid": 32460,
+    "port": 1323,
+    "origin": "http://127.0.0.1:1323",
+    "btc": "http://127.0.0.1:1323/",
+    "viewer": "http://127.0.0.1:1323/viewer",
     "hashes": {
       "main.py": "14ffb34c340859f307b4834fdd51cb75803dd5059ef5ee3fc5a693d616d5bbd6",
-      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "7cfa0fbd973cead8113cc702a8baa7f0a724b428ca4361a9b4777212751a30f5"
+      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "696fc60e425835124f2047ae53c3519068ee654fd3b3780d22f05280ab455d2d"
     },
     "python": {
       "executable": "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
       "version": "3.13.5",
       "sqlite": "3.49.1"
     },
-    "database": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-qQiesQ\\vq-qa-10585.sqlite3",
-    "log": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-qQiesQ\\server.log",
-    "startedAt": "2026-12-09T17:50:53.978Z",
+    "database": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-FowTSr\\vq-qa-1323.sqlite3",
+    "log": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-FowTSr\\server.log",
+    "startedAt": "2026-12-09T18:22:56.838Z",
     "reused": false,
-    "evidence": "logs/server-bootstrap-2026-12-09T17-50-54-242Z.json"
+    "evidence": "logs/server-bootstrap-2026-12-09T18-22-57-097Z.json"
   },
   "browserEvidence": "logs/browser-bootstrap-2026-11-28T04-17-48-058Z.json",
   "registrationEvidence": "logs/ui-registration-8-2026-11-28T05-14-48-732Z.json",
@@ -120,6 +120,7 @@
     "QA-22-02",
     "QA-08-05",
     "QA-04-03",
+    "QA-05-03",
     "QA-02-02",
     "QA-04-02",
     "QA-06-01",
@@ -137,32 +138,35 @@
     "QA-26-01",
     "QA-27-01",
     "QA-28-01",
+    "QA-08-07",
     "QA-01-01",
-    "QA-04-01"
+    "QA-04-01",
+    "QA-17-03"
   ],
   "counts": {
-    "PASS": 1,
+    "PASS": 8,
     "FAIL": 1,
-    "RETEST": 35,
-    "NOT TESTED": 21,
-    "BLOCKED": 2,
+    "RETEST": 36,
+    "NOT TESTED": 22,
+    "BLOCKED": 3,
     "VERIFIED": 0,
     "IN PROGRESS": 0
   },
-  "total": 60,
+  "total": 70,
   "sourceVersion": {
-    "id": "23730ff55d91-27d103e381cd",
-    "commit": "23730ff55d912861bfc2a7615257ecac3012015d",
+    "id": "2ac44e25a664-f495d6a374f4",
+    "commit": "2ac44e25a6641811b04932604136089d09728abc",
     "hashes": {
       ".openai/hosting.json": "444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a",
-      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "ab1c4beecae15cd17e92166bba7c3304e19a91f79597ebca9021d78934345482",
+      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "696fc60e425835124f2047ae53c3519068ee654fd3b3780d22f05280ab455d2d",
       "db.sql": "d0017dcb91e0e6e7f2446232eda388cceefcea51621a3db6d9245e6fac4fadcb",
       "index.html": "a24c1dee1df87a7b740e419e49fa0f0e59c5f6a1e61054bd0b12990477f1fb8c",
       "main.py": "14ffb34c340859f307b4834fdd51cb75803dd5059ef5ee3fc5a693d616d5bbd6",
+      "migrations/0001_athlete_workflow.sql": "f9f3820a68e483e1e0aebc24f4041e825578f72b125424d249a5bba185c719e9",
       "package-lock.json": "3fb598db65463b939aa7101ef0a8674df819c7e2c0685e2bf6906922c19becde",
-      "package.json": "1630b8ab133637e2a2b6750ba99262650a8d28674cc71eb7c3af3d511880ed83",
+      "package.json": "2d6c7c7336979e7098fec70153650f9e69b24d6403bdb96a1736e748c287fc5b",
       "schema.sql": "b69a3b9fd3a6f548edb8d19d3f4cd6aa3ba323972a749195a29f29dcece295fa",
-      "src/App.jsx": "b572fa13dc165c8dc602dbf61418b429d4e320755f91a09c3beea3e19f9d0925",
+      "src/App.jsx": "c1b326b0a119a8e7b5512868b3fddc1c613db4a712d7b1d89055393d11c61edb",
       "src/components/auth/LoginPage.jsx": "6ad0d5f5ac48c2734a04423e6897375112c3df276903adda0dac32ee1fd3e43e",
       "src/components/bracket/BracketHelpers.jsx": "8ffd2550e2cd75f23ff092afb154720354d9853bdd0315399572eaa98a2f38ad",
       "src/components/bracket/LayerTree.jsx": "a017ff9c6c2183ef7f20e3867bf75c4d2bc0a31b9e8507e99b59ccda650059ec",
@@ -175,39 +179,42 @@
       "src/components/common/RoundStandings.jsx": "bd4a2de6b8447a70f66f8535c3b0bbc2be1b7faa3a7eb0bcf3fa52e15c6f3a2f",
       "src/components/common/TeamBadge.jsx": "7297ba124957629a0535d3c17bd81dd40429227dcb9c6660e95c6505c6b0b5be",
       "src/components/layout/Header.jsx": "3aad110163fa7d732792cf1217b7474b9b5052505f639f4e06f3cf111c70b393",
-      "src/components/layout/Navigation.jsx": "c10015d814f7fa8e59ef02f950e40209fea54cd352099fd7a3a4c22b64a1aa93",
+      "src/components/layout/Navigation.jsx": "54d0957a08894e58dd2d83c6cdfa10f0a26ecf26bf79a34e6e3571cc18fc2bfe",
       "src/components/layout/StatusBanner.jsx": "ee86cfde47ae9da0e6d8aee9569a516744d30907b72facfaf49603770a2100b3",
       "src/components/modals/DeleteTournamentModal.jsx": "e75e1a26c1c111e7313ec8f29115d17a05f5635c2284a5047c1e3ef55492e97f",
       "src/components/modals/DrawLotteryModal.jsx": "7b79bf0597825d0451681d3e180a91273d9c21436fbca89c05193fa7015d2eef",
       "src/components/modals/NodeDetailModal.jsx": "4f6a20867a04401fd45ddc02e14f05acc27c4a35a82857c4e3da68698f5be982",
       "src/components/modals/ResultEditorModal.jsx": "3f0bc903bb3553f51b09c23c64f3156b2f408b5c6e5231fb8ad3fa56485a713d",
       "src/components/modals/RoundRosterModal.jsx": "adb63fbb00e9fb53045186201bbb599b44da834d3b42a10ed39ed7608397b724",
+      "src/components/pages/AthleteWorkflowPages.jsx": "7c811faae75de48b69605049ad241f9945ece30a3b444ebc581e477ff51eaf30",
       "src/components/pages/CourtsPage.jsx": "9d6bf4d1a78a92b7f5eca94caeef8b8a1001add1e6c2f5d3a67fc09a8ab14603",
       "src/components/pages/ExportPage.jsx": "76044b656f7932ae58e88e1ee71d5d9bce37f897ef1ca3b36685a8c0509c3380",
       "src/components/pages/GraphPage.jsx": "2baa6dc74f6c24bf9dfc76f1bddde3a5e4f5828e8c9c6b09a1d33c1c50d4eb5c",
       "src/components/pages/LabPage.jsx": "337b2a613b3e80179f069b18e4cd153a0d6de7d683faf40409b7f1e5367e0589",
       "src/components/pages/OperationsPage.jsx": "568f7db7f9e4abdb54aacbd7308bdece560112c9b61aa5843f883b7c9b5824a9",
       "src/components/pages/OverviewPage.jsx": "d91cb615504d4434bb8921c6dff96ddb2cd1b9daa6b05d336feb4562a95b4dbe",
-      "src/components/pages/SetupPage.jsx": "a8de0eacdefd2132d6ebbcac56dd66ddc2b68b7386f4fc0e46aa7908c6f98bc3",
+      "src/components/pages/SetupPage.jsx": "e2dc836be1cebc6e534919c05c0748a30a6ead8f3b548550f60609153319a1d5",
       "src/components/viewer/LiveViewer.jsx": "2d19eec2a12cd9e3d0c77c5363d325291fda047827fe7fc5eac62bf2c1814dd7",
-      "src/engine/constants.js": "8e0ab2f130af52b14300e4a1833136d116af9ef5aac293de4f766766b602746f",
+      "src/engine/constants.js": "6b0631c130f380bc061ab2310703257283665c7e975f43590b878c09ba552ca6",
       "src/engine/tournamentEngine.js": "ac556049a2bc7aa0ddf36c5be3f0a561b600e89480fc52e8daa92bf66a2a7cd9",
+      "src/hooks/useAthleteWorkflow.js": "73de7fc61ed6c6fc00455803b462970775f057d5ee01db6ef055e842aa6ff54b",
       "src/hooks/useLiveViewer.js": "4e918037550cc67e04b784b99feaf6f9df76c74484661f163526c374de97f7ee",
-      "src/hooks/useTournamentStore.js": "1b0a2bba3a84d22ef1b1ddfaef07dd0421c751e77ba7e26f3587757bb3c9222d",
+      "src/hooks/useTournamentStore.js": "06d5fb94f6863bca42ee7ad0d4175ac5a0997c7f47df8f14d150089ea8202b97",
       "src/main.jsx": "ed7ea9b736b0ad02b42f4f737b7f48b8bb8245e277e54f0b1fe15840a3b77e8c",
       "src/services/authService.js": "5f201632d5e688275a95bd178c50662c1cbcfa93b20fad6ddc32ab04f515df9b",
       "src/services/liveSyncService.js": "229071948314151598cc685f7142f56360771925cdd78ca82ef2d7f8382d8277",
       "src/services/storageService.js": "4a499e17360d453ce8fbe55b34d97dc24f1790c539f38ea93a0b77e310d06a06",
-      "src/styles/app.css": "709ea080c39b25836e35b3853187e22c07cb6a9a624709c48d34933265e9df1c",
+      "src/styles/app.css": "7406612e897edbd643dc655727fcc8165daa1b94280f78d32b2330b637861e0b",
       "src/utils/formatters.js": "fd19b8c9aa99c276adb2b48dc34b5c791384f128284d923cbfb5f49b275db547",
       "src/utils/svgConnectors.js": "80ccb1b3b65c67c12cbd5a03b15ab4fea61aa9417de570c7e8099c17e142e71e",
+      "src/worker/athleteWorkflow.js": "8ee341c79e7915a5a1d888f3e0a633a68a7dc09df748bad7fbab9eecd7da1065",
       "src/worker/crypto.js": "244b5921ab9e74747c3c9f9e75f8855c5321ad995bf6d9dda51c98b69022a8a5",
-      "src/worker/index.js": "6ca51604475555f646de62cae7560ec9bd57fed9de037f92d3cd4af992b7ffc0",
+      "src/worker/index.js": "e18c0eecbd0752f75c21d82a8edfa71a2873af908a54ba6cbdfe63fa8a5ccace",
       "vite.config.js": "45d57c1307694d341ef15016f69ed5bf68435856540c8c38f552d13c9fdb78c2",
       "worker.mjs": "09bd51994b900e2d825ba20ba5d252a029dc109406b3a61df51f5bf21658de0b"
     },
-    "gitStatus": "M Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html\n M src/components/pages/SetupPage.jsx",
-    "diffSummary": "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html |  2 +-\n src/components/pages/SetupPage.jsx              | 74 ++++++++++++++++++++++++-\n 2 files changed, 74 insertions(+), 2 deletions(-)"
+    "gitStatus": "M .gitignore\n M CLOUDFLARE_DEPLOY.md\n M Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html\n M package.json\n M src/App.jsx\n M src/components/layout/Navigation.jsx\n M src/components/pages/SetupPage.jsx\n M src/engine/constants.js\n M src/hooks/useTournamentStore.js\n M src/styles/app.css\n M src/worker/index.js\n?? migrations/\n?? src/components/pages/AthleteWorkflowPages.jsx\n?? src/hooks/useAthleteWorkflow.js\n?? src/worker/athleteWorkflow.js",
+    "diffSummary": ".gitignore                                      |   1 +\n CLOUDFLARE_DEPLOY.md                            |  27 +++++\n Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html |  25 ++--\n package.json                                    |   2 +-\n src/App.jsx                                     |  46 ++++++--\n src/components/layout/Navigation.jsx            |   9 +-\n src/components/pages/SetupPage.jsx              | 105 +----------------\n src/engine/constants.js                         |   3 +\n src/hooks/useTournamentStore.js                 |  71 ++++-------\n src/styles/app.css                              | 150 ++++++++++++++++++++++++\n src/worker/index.js                             | 103 +++++++++-------\n 11 files changed, 318 insertions(+), 224 deletions(-)"
   },
   "remaining": [
     {
@@ -451,6 +458,12 @@
       "reason": "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
     },
     {
+      "id": "QA-05-03",
+      "status": "RETEST",
+      "task": "Điểm danh VĐV",
+      "reason": "SHA-256: src/components/pages/SetupPage.jsx · SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html · Phạm vi chưa rõ: src/App.jsx, src/components/layout/Navigation.jsx, src/engine/constants.js, src/hooks/useTournamentStore.js, src/styles/app.css, src/worker/index.js, migrations/0001_athlete_workflow.sql, src/components/pages/AthleteWorkflowPages.jsx, src/hooks/useAthleteWorkflow.js, src/worker/athleteWorkflow.js"
+    },
+    {
       "id": "QA-02-02",
       "status": "NOT TESTED",
       "task": "Điều khiển bằng bàn phím",
@@ -553,6 +566,12 @@
       "reason": null
     },
     {
+      "id": "QA-08-07",
+      "status": "NOT TESTED",
+      "task": "Nghiệm thu toàn giải bằng giao diện",
+      "reason": "Chưa chạy hết ma trận UI. BUG-0007 P1 vẫn mở."
+    },
+    {
       "id": "QA-01-01",
       "status": "BLOCKED",
       "task": "Chủ đề sáng/tối",
@@ -563,6 +582,12 @@
       "status": "BLOCKED",
       "task": "Điều hướng các tab",
       "reason": "Ứng dụng kết nối trình duyệt báo host không khả dụng. Yêu cầu truy cập Firefox hết thời gian."
+    },
+    {
+      "id": "QA-17-03",
+      "status": "BLOCKED",
+      "task": "Đối chiếu migration trên Cloudflare production",
+      "reason": "Wrangler chưa đăng nhập Cloudflare."
     }
   ]
 }
