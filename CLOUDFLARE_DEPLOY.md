@@ -57,3 +57,9 @@ npx wrangler deploy
 ## 5. Phân quyền đường dẫn sau khi deploy
 - `https://<domain>/viewer`: **Công khai (không cần đăng nhập)** — Ai cũng có thể xem giải đấu trực tiếp (`GET /api/live`).
 - `https://<domain>/`: **Trang BTC (yêu cầu đăng nhập)** — Sử dụng tài khoản `btcvqbadminton` / `btcvqbadminton123` để lấy Access Token (JWT 15 phút) + Refresh Token (KV 7 ngày). Mọi API CRUD (`/api/me`, `/api/btc/tournament`, `PUT /api/live`) đều xác thực JWT + kiểm tra blacklist trên KV.
+
+## 6. Triển khai tự động từ GitHub
+
+Worker `badmintont` theo dõi nhánh `main` của `TungVQ98/badminton` qua Cloudflare Workers Builds. Thư mục build là `/`, lệnh build là `npm run build` và lệnh triển khai là `npx wrangler deploy`.
+
+Workers Builds giữ bí mật runtime trong cấu hình Worker. Tài khoản BTC production dùng mật khẩu đã tạo riêng. Nếu bản phát hành có migration D1, kiểm tra và áp dụng migration trước khi đẩy mã yêu cầu schema mới lên `main`.
