@@ -1,8 +1,8 @@
 {
   "id": "full-e2e-verify-1795848139417",
   "phase": "NOT READY · Còn chờ nghiệm thu UI toàn giải và Cloudflare production",
-  "updatedAt": "2026-12-10T02:01:18.008Z",
-  "lastCompletedTestCase": "QA-05-09",
+  "updatedAt": "2026-12-10T02:40:43.189Z",
+  "lastCompletedTestCase": "QA-05-10",
   "blockers": [
     "BUG-0007 P1: lịch dùng chung trùng sân và VĐV; BUG-0005/BUG-0006 còn chờ nghiệm thu độc lập và các phạm vi chưa phủ."
   ],
@@ -11,25 +11,25 @@
   "server": {
     "status": "READY",
     "mode": "qa-local",
-    "pid": 7328,
-    "port": 2822,
-    "origin": "http://127.0.0.1:2822",
-    "btc": "http://127.0.0.1:2822/",
-    "viewer": "http://127.0.0.1:2822/viewer",
+    "pid": 6612,
+    "port": 3438,
+    "origin": "http://127.0.0.1:3438",
+    "btc": "http://127.0.0.1:3438/",
+    "viewer": "http://127.0.0.1:3438/viewer",
     "hashes": {
       "main.py": "14ffb34c340859f307b4834fdd51cb75803dd5059ef5ee3fc5a693d616d5bbd6",
-      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "de949ea7e37ea80e0cd010856b133f446cfad6fd2792811351f9157f7d77bf91"
+      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "9dee794232f72b757525672138fd0fa2bd47ec510869458eb49b377dee3dfbb5"
     },
     "python": {
       "executable": "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
       "version": "3.13.5",
       "sqlite": "3.49.1"
     },
-    "database": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-MvV4eg\\vq-qa-2822.sqlite3",
-    "log": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-MvV4eg\\server.log",
-    "startedAt": "2026-12-10T02:00:29.727Z",
+    "database": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-6qMAVY\\vq-qa-3438.sqlite3",
+    "log": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-6qMAVY\\server.log",
+    "startedAt": "2026-12-10T02:39:30.439Z",
     "reused": false,
-    "evidence": "logs/server-bootstrap-2026-12-10T02-00-29-982Z.json"
+    "evidence": "logs/server-bootstrap-2026-12-10T02-39-30-710Z.json"
   },
   "browserEvidence": "logs/browser-bootstrap-2026-11-28T04-17-48-058Z.json",
   "registrationEvidence": "logs/ui-registration-8-2026-11-28T05-14-48-732Z.json",
@@ -130,6 +130,7 @@
     "QA-28-02",
     "QA-08-06",
     "QA-25-02",
+    "QA-05-09",
     "QA-02-02",
     "QA-04-02",
     "QA-06-01",
@@ -155,19 +156,19 @@
   "counts": {
     "PASS": 1,
     "FAIL": 1,
-    "RETEST": 45,
+    "RETEST": 46,
     "NOT TESTED": 22,
     "BLOCKED": 3,
     "VERIFIED": 0,
     "IN PROGRESS": 0
   },
-  "total": 72,
+  "total": 73,
   "sourceVersion": {
-    "id": "f061e0af328e-48e264af1f01",
-    "commit": "f061e0af328e926740bc2b31d72ef6d3de57f746",
+    "id": "7c9ef3b0a214-adcd0694b8f9",
+    "commit": "7c9ef3b0a214564cd8174064431927606486bb25",
     "hashes": {
       ".openai/hosting.json": "444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a",
-      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "de949ea7e37ea80e0cd010856b133f446cfad6fd2792811351f9157f7d77bf91",
+      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "9dee794232f72b757525672138fd0fa2bd47ec510869458eb49b377dee3dfbb5",
       "db.sql": "d0017dcb91e0e6e7f2446232eda388cceefcea51621a3db6d9245e6fac4fadcb",
       "index.html": "a24c1dee1df87a7b740e419e49fa0f0e59c5f6a1e61054bd0b12990477f1fb8c",
       "main.py": "14ffb34c340859f307b4834fdd51cb75803dd5059ef5ee3fc5a693d616d5bbd6",
@@ -195,7 +196,7 @@
       "src/components/modals/NodeDetailModal.jsx": "4f6a20867a04401fd45ddc02e14f05acc27c4a35a82857c4e3da68698f5be982",
       "src/components/modals/ResultEditorModal.jsx": "3f0bc903bb3553f51b09c23c64f3156b2f408b5c6e5231fb8ad3fa56485a713d",
       "src/components/modals/RoundRosterModal.jsx": "adb63fbb00e9fb53045186201bbb599b44da834d3b42a10ed39ed7608397b724",
-      "src/components/pages/AthleteWorkflowPages.jsx": "b5c2bd1fe9a96d995573959953f2b92d8d65ded15e95c5367a8db9684283003f",
+      "src/components/pages/AthleteWorkflowPages.jsx": "5f8f8d9a45005b2dc9141fc32661a30177fff53cfef9cb798558628e6179bdbf",
       "src/components/pages/CourtsPage.jsx": "9d6bf4d1a78a92b7f5eca94caeef8b8a1001add1e6c2f5d3a67fc09a8ab14603",
       "src/components/pages/ExportPage.jsx": "76044b656f7932ae58e88e1ee71d5d9bce37f897ef1ca3b36685a8c0509c3380",
       "src/components/pages/GraphPage.jsx": "2baa6dc74f6c24bf9dfc76f1bddde3a5e4f5828e8c9c6b09a1d33c1c50d4eb5c",
@@ -223,8 +224,8 @@
       "vite.config.js": "45d57c1307694d341ef15016f69ed5bf68435856540c8c38f552d13c9fdb78c2",
       "worker.mjs": "09bd51994b900e2d825ba20ba5d252a029dc109406b3a61df51f5bf21658de0b"
     },
-    "gitStatus": "M Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html\n M src/App.jsx\n M src/components/layout/Navigation.jsx\n M src/components/pages/AthleteWorkflowPages.jsx\n M src/components/pages/SetupPage.jsx\n M src/engine/constants.js\n M src/styles/app.css\n M src/worker/athleteWorkflow.js",
-    "diffSummary": "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html | 34 ++++++-------\n src/App.jsx                                     |  8 ++-\n src/components/layout/Navigation.jsx            |  1 +\n src/components/pages/AthleteWorkflowPages.jsx   | 68 ++++++++++++++++++++-----\n src/components/pages/SetupPage.jsx              |  2 +\n src/engine/constants.js                         |  1 +\n src/styles/app.css                              |  7 +++\n src/worker/athleteWorkflow.js                   | 16 ++++--\n 8 files changed, 101 insertions(+), 36 deletions(-)"
+    "gitStatus": "M Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html\n M src/components/pages/AthleteWorkflowPages.jsx",
+    "diffSummary": "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html |  6 +++---\n src/components/pages/AthleteWorkflowPages.jsx   | 15 ++++++++++++++-\n 2 files changed, 17 insertions(+), 4 deletions(-)"
   },
   "remaining": [
     {
@@ -526,6 +527,12 @@
       "status": "RETEST",
       "task": "Migration, bảo toàn dữ liệu và đóng gói Worker",
       "reason": "SHA-256: src/worker/athleteWorkflow.js · SHA-256: package.json · Phạm vi chưa rõ: package-lock.json"
+    },
+    {
+      "id": "QA-05-09",
+      "status": "RETEST",
+      "task": "Danh sách VĐV chung và đăng ký theo nội dung",
+      "reason": "SHA-256: src/components/pages/AthleteWorkflowPages.jsx"
     },
     {
       "id": "QA-02-02",

@@ -8,6 +8,14 @@ import { parseAthleteText, readAthleteFile } from '../../services/athleteImport.
 
 const statusLabels = { PENDING: 'Chưa điểm danh', PRESENT: 'Đã có mặt', ABSENT: 'Vắng mặt' };
 const skillRank = player => SKILL_LEVELS.indexOf(player.level);
+const nameCollator = new Intl.Collator('vi', { sensitivity: 'accent' });
+const givenName = name => name.trim().split(/\s+/).at(-1);
+const compareGivenNames = (a, b, direction) => {
+  const left = givenName(a.name);
+  const right = givenName(b.name);
+  if (!left || !right) return Number(!left) - Number(!right);
+  return direction * nameCollator.compare(left, right) || nameCollator.compare(a.name.trim(), b.name.trim());
+};
 const searchKey = value => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
 const dateTime = value => value ? new Intl.DateTimeFormat('vi-VN', {
   timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'medium',
@@ -36,6 +44,8 @@ const tier = (players, order) => players.map((player, index) => ({ ...player, in
     case 'skill-asc': return skillRank(a) - skillRank(b);
     case 'name': return a.name.localeCompare(b.name, 'vi');
     case 'name-desc': return b.name.localeCompare(a.name, 'vi');
+    case 'given-name': return compareGivenNames(a, b, 1);
+    case 'given-name-desc': return compareGivenNames(a, b, -1);
     case 'pending': return Number(b.attendance.status === 'PENDING') - Number(a.attendance.status === 'PENDING');
     case 'recent': return (b.attendance.checkedInAt ?? 0) - (a.attendance.checkedInAt ?? 0);
     default: return 0;
@@ -46,6 +56,8 @@ function Sort({ order, onChange, attendance = false }) {
   return <label>Sắp xếp VĐV <select value={order} onChange={e => onChange(e.target.value)}>
     <option value="skill-desc">Trình độ cao đến thấp</option>
     <option value="skill-asc">Trình độ thấp đến cao</option>
+    <option value="given-name">Tên gọi A–Z</option>
+    <option value="given-name-desc">Tên gọi Z–A</option>
     <option value="name">Họ tên A–Z</option>
     {!attendance && <option value="name-desc">Họ tên Z–A</option>}
     <option value="original">Thứ tự đã lưu</option>
@@ -189,6 +201,7 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
     <div className="workflow-tools">
       <label>Tìm VĐV <input value={query} onChange={e => setQuery(e.target.value)} /></label>
       <Sort order={order} onChange={setOrder} />
+      <button type="button" aria-pressed={order === 'given-name'} onClick={() => setOrder('given-name')}>Xếp theo tên A–Z</button>
       <button onClick={() => setOrder('skill-desc')}>Tự động sắp xếp theo trình độ</button>
     </div>
     <fieldset disabled={Boolean(locked) || !!action}>
@@ -213,7 +226,7 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
             onClick={() => appendFromPool(poolCandidates.filter(player => selectedIds.has(player.id)))}>Thêm VĐV đã chọn</button>
         </div>
         <div className="workflow-pool-choices">
-          {poolCandidates.filter(player => searchKey(player.name + ' ' + player.code).includes(searchKey(poolQuery)))
+          {tier(poolCandidates, 'given-name').filter(player => searchKey(player.name + ' ' + player.code).includes(searchKey(poolQuery)))
             .map(player => <label key={player.id}>
               <input type="checkbox" checked={selectedIds.has(player.id)}
                 onChange={event => setSelectedIds(current => {

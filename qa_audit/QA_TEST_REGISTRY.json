@@ -3916,7 +3916,54 @@
           "bug": null
         }
       ],
+      "status": "RETEST",
+      "ui": true,
+      "reason": "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
+      "changes": [
+        {
+          "at": "2026-12-10T02:40:43.189Z",
+          "source": "7c9ef3b0a214-adcd0694b8f9",
+          "from": "PASS",
+          "status": "RETEST",
+          "reason": "SHA-256: src/components/pages/AthleteWorkflowPages.jsx"
+        }
+      ]
+    },
+    {
+      "id": "QA-05-10",
+      "group": "QA-05",
+      "name": "Sắp xếp VĐV theo tên gọi",
+      "route": "Danh sách VĐV chung",
+      "condition": "Chrome và Wrangler D1 local",
+      "input": "Bốn tên tiếng Việt có họ và tên gọi khác nhau",
+      "expected": "Sắp theo tên gọi, giữ bộ lọc và thứ tự lưu",
+      "dependencies": [
+        "Sắp xếp danh sách VĐV"
+      ],
+      "files": [
+        "src/components/pages/AthleteWorkflowPages.jsx"
+      ],
       "status": "PASS",
+      "history": [
+        {
+          "at": "2026-12-10T02:40:43.189Z",
+          "status": "PASS",
+          "source": "7c9ef3b0a214-adcd0694b8f9",
+          "commit": "7c9ef3b0a214564cd8174064431927606486bb25",
+          "hashes": {
+            "src/components/pages/AthleteWorkflowPages.jsx": "5f8f8d9a45005b2dc9141fc32661a30177fff53cfef9cb798558628e6179bdbf"
+          },
+          "environment": "Chrome và Wrangler D1 local",
+          "input": "Bốn tên tiếng Việt có họ và tên gọi khác nhau",
+          "expected": "Sắp theo tên gọi, giữ bộ lọc và thứ tự lưu",
+          "actual": "Đúng An, Bình, Đạt, Yến ở A–Z và ngược lại ở Z–A; giữ bộ lọc và khôi phục thứ tự ban đầu.",
+          "sessionId": "full-e2e-verify-1795848139417",
+          "evidence": [
+            "logs/athlete-given-name-sort.log"
+          ],
+          "bug": null
+        }
+      ],
       "ui": true
     }
   ],
@@ -4193,8 +4240,8 @@
   "session": {
     "id": "full-e2e-verify-1795848139417",
     "phase": "NOT READY · Còn chờ nghiệm thu UI toàn giải và Cloudflare production",
-    "updatedAt": "2026-12-10T02:01:18.008Z",
-    "lastCompletedTestCase": "QA-05-09",
+    "updatedAt": "2026-12-10T02:40:43.189Z",
+    "lastCompletedTestCase": "QA-05-10",
     "blockers": [
       "BUG-0007 P1: lịch dùng chung trùng sân và VĐV; BUG-0005/BUG-0006 còn chờ nghiệm thu độc lập và các phạm vi chưa phủ."
     ],
@@ -4203,25 +4250,25 @@
     "server": {
       "status": "READY",
       "mode": "qa-local",
-      "pid": 7328,
-      "port": 2822,
-      "origin": "http://127.0.0.1:2822",
-      "btc": "http://127.0.0.1:2822/",
-      "viewer": "http://127.0.0.1:2822/viewer",
+      "pid": 6612,
+      "port": 3438,
+      "origin": "http://127.0.0.1:3438",
+      "btc": "http://127.0.0.1:3438/",
+      "viewer": "http://127.0.0.1:3438/viewer",
       "hashes": {
         "main.py": "14ffb34c340859f307b4834fdd51cb75803dd5059ef5ee3fc5a693d616d5bbd6",
-        "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "de949ea7e37ea80e0cd010856b133f446cfad6fd2792811351f9157f7d77bf91"
+        "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "9dee794232f72b757525672138fd0fa2bd47ec510869458eb49b377dee3dfbb5"
       },
       "python": {
         "executable": "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
         "version": "3.13.5",
         "sqlite": "3.49.1"
       },
-      "database": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-MvV4eg\\vq-qa-2822.sqlite3",
-      "log": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-MvV4eg\\server.log",
-      "startedAt": "2026-12-10T02:00:29.727Z",
+      "database": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-6qMAVY\\vq-qa-3438.sqlite3",
+      "log": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-6qMAVY\\server.log",
+      "startedAt": "2026-12-10T02:39:30.439Z",
       "reused": false,
-      "evidence": "logs/server-bootstrap-2026-12-10T02-00-29-982Z.json"
+      "evidence": "logs/server-bootstrap-2026-12-10T02-39-30-710Z.json"
     },
     "browserEvidence": "logs/browser-bootstrap-2026-11-28T04-17-48-058Z.json",
     "registrationEvidence": "logs/ui-registration-8-2026-11-28T05-14-48-732Z.json",
@@ -4271,11 +4318,11 @@
     }
   },
   "source": {
-    "id": "f061e0af328e-48e264af1f01",
-    "commit": "f061e0af328e926740bc2b31d72ef6d3de57f746",
+    "id": "7c9ef3b0a214-adcd0694b8f9",
+    "commit": "7c9ef3b0a214564cd8174064431927606486bb25",
     "hashes": {
       ".openai/hosting.json": "444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a",
-      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "de949ea7e37ea80e0cd010856b133f446cfad6fd2792811351f9157f7d77bf91",
+      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "9dee794232f72b757525672138fd0fa2bd47ec510869458eb49b377dee3dfbb5",
       "db.sql": "d0017dcb91e0e6e7f2446232eda388cceefcea51621a3db6d9245e6fac4fadcb",
       "index.html": "a24c1dee1df87a7b740e419e49fa0f0e59c5f6a1e61054bd0b12990477f1fb8c",
       "main.py": "14ffb34c340859f307b4834fdd51cb75803dd5059ef5ee3fc5a693d616d5bbd6",
@@ -4303,7 +4350,7 @@
       "src/components/modals/NodeDetailModal.jsx": "4f6a20867a04401fd45ddc02e14f05acc27c4a35a82857c4e3da68698f5be982",
       "src/components/modals/ResultEditorModal.jsx": "3f0bc903bb3553f51b09c23c64f3156b2f408b5c6e5231fb8ad3fa56485a713d",
       "src/components/modals/RoundRosterModal.jsx": "adb63fbb00e9fb53045186201bbb599b44da834d3b42a10ed39ed7608397b724",
-      "src/components/pages/AthleteWorkflowPages.jsx": "b5c2bd1fe9a96d995573959953f2b92d8d65ded15e95c5367a8db9684283003f",
+      "src/components/pages/AthleteWorkflowPages.jsx": "5f8f8d9a45005b2dc9141fc32661a30177fff53cfef9cb798558628e6179bdbf",
       "src/components/pages/CourtsPage.jsx": "9d6bf4d1a78a92b7f5eca94caeef8b8a1001add1e6c2f5d3a67fc09a8ab14603",
       "src/components/pages/ExportPage.jsx": "76044b656f7932ae58e88e1ee71d5d9bce37f897ef1ca3b36685a8c0509c3380",
       "src/components/pages/GraphPage.jsx": "2baa6dc74f6c24bf9dfc76f1bddde3a5e4f5828e8c9c6b09a1d33c1c50d4eb5c",
@@ -4331,67 +4378,33 @@
       "vite.config.js": "45d57c1307694d341ef15016f69ed5bf68435856540c8c38f552d13c9fdb78c2",
       "worker.mjs": "09bd51994b900e2d825ba20ba5d252a029dc109406b3a61df51f5bf21658de0b"
     },
-    "gitStatus": "M Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html\n M src/App.jsx\n M src/components/layout/Navigation.jsx\n M src/components/pages/AthleteWorkflowPages.jsx\n M src/components/pages/SetupPage.jsx\n M src/engine/constants.js\n M src/styles/app.css\n M src/worker/athleteWorkflow.js",
-    "diffSummary": "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html | 34 ++++++-------\n src/App.jsx                                     |  8 ++-\n src/components/layout/Navigation.jsx            |  1 +\n src/components/pages/AthleteWorkflowPages.jsx   | 68 ++++++++++++++++++++-----\n src/components/pages/SetupPage.jsx              |  2 +\n src/engine/constants.js                         |  1 +\n src/styles/app.css                              |  7 +++\n src/worker/athleteWorkflow.js                   | 16 ++++--\n 8 files changed, 101 insertions(+), 36 deletions(-)"
+    "gitStatus": "M Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html\n M src/components/pages/AthleteWorkflowPages.jsx",
+    "diffSummary": "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html |  6 +++---\n src/components/pages/AthleteWorkflowPages.jsx   | 15 ++++++++++++++-\n 2 files changed, 17 insertions(+), 4 deletions(-)"
   },
   "impact": {
-    "at": "2026-12-10T02:01:18.008Z",
-    "from": "f061e0af328e-e79b50f1c19f",
-    "to": "f061e0af328e-48e264af1f01",
+    "at": "2026-12-10T02:40:43.189Z",
+    "from": "7c9ef3b0a214-48e264af1f01",
+    "to": "7c9ef3b0a214-adcd0694b8f9",
     "changed": [
       {
         "file": "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "before": "1bd3133d6ffff7895cfb577c078172c12f6b3551eba879256c95dd605a150ae4",
-        "after": "de949ea7e37ea80e0cd010856b133f446cfad6fd2792811351f9157f7d77bf91"
-      },
-      {
-        "file": "src/App.jsx",
-        "before": "3eaa18ea4fb79c8f4c66e30f61da3c52f7b51f7a7ad8492f52b5e85ff8d87c02",
-        "after": "be008060c0c48ceb09b116000020f935eae7ff800bf5257c645cb752d15236b8"
-      },
-      {
-        "file": "src/components/layout/Navigation.jsx",
-        "before": "54d0957a08894e58dd2d83c6cdfa10f0a26ecf26bf79a34e6e3571cc18fc2bfe",
-        "after": "48329c0f2854ce1dba572e8e6592142c90b826f6e6252bfffa24d1fafc53b2f3"
+        "before": "de949ea7e37ea80e0cd010856b133f446cfad6fd2792811351f9157f7d77bf91",
+        "after": "9dee794232f72b757525672138fd0fa2bd47ec510869458eb49b377dee3dfbb5"
       },
       {
         "file": "src/components/pages/AthleteWorkflowPages.jsx",
-        "before": "2798a7eca23c5e82e8a08b04c872c59f187fcf1dd32db078bacc77a6819a7634",
-        "after": "b5c2bd1fe9a96d995573959953f2b92d8d65ded15e95c5367a8db9684283003f"
-      },
-      {
-        "file": "src/components/pages/SetupPage.jsx",
-        "before": "9d3e2f922035bac81a31b26e2720be6aad90f503fc4e972b3f391adbe9ca4132",
-        "after": "91b5d10afcefb39b715fb27c25eac46e234e0f6528f03ec4c2d600a627a84271"
-      },
-      {
-        "file": "src/engine/constants.js",
-        "before": "6b0631c130f380bc061ab2310703257283665c7e975f43590b878c09ba552ca6",
-        "after": "3dd898baa3596816fac39e29031eaba4eeb97c1368a0d967e48575cbb40acbce"
-      },
-      {
-        "file": "src/styles/app.css",
-        "before": "7406612e897edbd643dc655727fcc8165daa1b94280f78d32b2330b637861e0b",
-        "after": "64d58d00560151bbe1edab644c7994659b8eeaa6b86b71c55c3c0bf056e7acbf"
-      },
-      {
-        "file": "src/worker/athleteWorkflow.js",
-        "before": "af5f0b01c8466af767e79e40c54004cd11fd92f494ee9f55d72991a1daf5519c",
-        "after": "a4155a2b308a30a3c2c5b173ad11107c3f12bd6a7f5662ab94cff4b9f0cecefb"
+        "before": "b5c2bd1fe9a96d995573959953f2b92d8d65ded15e95c5367a8db9684283003f",
+        "after": "5f8f8d9a45005b2dc9141fc32661a30177fff53cfef9cb798558628e6179bdbf"
       }
     ],
-    "unmapped": [
-      "src/components/layout/Navigation.jsx",
-      "src/engine/constants.js"
-    ],
+    "unmapped": [],
     "affected": [
       {
         "id": "QA-01-01",
         "fromStatus": "BLOCKED",
         "status": "BLOCKED",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4399,8 +4412,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4408,8 +4420,7 @@
         "fromStatus": "NOT TESTED",
         "status": "NOT TESTED",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4417,8 +4428,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4426,8 +4436,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4435,8 +4444,7 @@
         "fromStatus": "BLOCKED",
         "status": "BLOCKED",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4444,8 +4452,7 @@
         "fromStatus": "NOT TESTED",
         "status": "NOT TESTED",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4453,8 +4460,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4462,8 +4468,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4471,8 +4476,7 @@
         "fromStatus": "NOT TESTED",
         "status": "NOT TESTED",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4480,8 +4484,7 @@
         "fromStatus": "NOT TESTED",
         "status": "NOT TESTED",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4489,8 +4492,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4498,8 +4500,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4507,8 +4508,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4516,8 +4516,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4525,8 +4524,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4534,8 +4532,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4543,8 +4540,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4552,8 +4548,7 @@
         "fromStatus": "NOT TESTED",
         "status": "NOT TESTED",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4561,8 +4556,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4570,8 +4564,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4579,8 +4572,7 @@
         "fromStatus": "NOT TESTED",
         "status": "NOT TESTED",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4588,8 +4580,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4597,8 +4588,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4606,8 +4596,7 @@
         "fromStatus": "NOT TESTED",
         "status": "NOT TESTED",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4615,8 +4604,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4624,8 +4612,7 @@
         "fromStatus": "NOT TESTED",
         "status": "NOT TESTED",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4633,8 +4620,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4642,8 +4628,7 @@
         "fromStatus": "NOT TESTED",
         "status": "NOT TESTED",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4651,8 +4636,7 @@
         "fromStatus": "NOT TESTED",
         "status": "NOT TESTED",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4660,8 +4644,7 @@
         "fromStatus": "NOT TESTED",
         "status": "NOT TESTED",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4669,16 +4652,7 @@
         "fromStatus": "NOT TESTED",
         "status": "NOT TESTED",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
-        ]
-      },
-      {
-        "id": "QA-17-01",
-        "fromStatus": "RETEST",
-        "status": "RETEST",
-        "reason": [
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4686,32 +4660,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
-        ]
-      },
-      {
-        "id": "QA-18-01",
-        "fromStatus": "RETEST",
-        "status": "RETEST",
-        "reason": [
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
-        ]
-      },
-      {
-        "id": "QA-18-02",
-        "fromStatus": "RETEST",
-        "status": "RETEST",
-        "reason": [
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
-        ]
-      },
-      {
-        "id": "QA-19-01",
-        "fromStatus": "NOT TESTED",
-        "status": "NOT TESTED",
-        "reason": [
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4719,8 +4668,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4728,8 +4676,7 @@
         "fromStatus": "NOT TESTED",
         "status": "NOT TESTED",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4737,16 +4684,7 @@
         "fromStatus": "NOT TESTED",
         "status": "NOT TESTED",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
-        ]
-      },
-      {
-        "id": "QA-21-01",
-        "fromStatus": "RETEST",
-        "status": "RETEST",
-        "reason": [
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4754,8 +4692,7 @@
         "fromStatus": "NOT TESTED",
         "status": "NOT TESTED",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4763,24 +4700,7 @@
         "fromStatus": "NOT TESTED",
         "status": "NOT TESTED",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
-        ]
-      },
-      {
-        "id": "QA-22-02",
-        "fromStatus": "RETEST",
-        "status": "RETEST",
-        "reason": [
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
-        ]
-      },
-      {
-        "id": "QA-23-01",
-        "fromStatus": "RETEST",
-        "status": "RETEST",
-        "reason": [
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4788,8 +4708,7 @@
         "fromStatus": "NOT TESTED",
         "status": "NOT TESTED",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4797,8 +4716,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4806,8 +4724,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4815,8 +4732,7 @@
         "fromStatus": "NOT TESTED",
         "status": "NOT TESTED",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4824,8 +4740,7 @@
         "fromStatus": "NOT TESTED",
         "status": "NOT TESTED",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4833,8 +4748,7 @@
         "fromStatus": "NOT TESTED",
         "status": "NOT TESTED",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4842,8 +4756,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4851,8 +4764,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4860,8 +4772,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4869,8 +4780,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4878,8 +4788,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4887,8 +4796,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4896,8 +4804,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4905,8 +4812,7 @@
         "fromStatus": "FAIL",
         "status": "FAIL",
         "reason": [
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4914,9 +4820,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: src/components/pages/SetupPage.jsx",
-          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
         ]
       },
       {
@@ -4924,9 +4828,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
-          "SHA-256: src/worker/athleteWorkflow.js",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: src/components/pages/AthleteWorkflowPages.jsx"
         ]
       },
       {
@@ -4934,18 +4836,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
-          "SHA-256: src/worker/athleteWorkflow.js",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
-        ]
-      },
-      {
-        "id": "QA-05-06",
-        "fromStatus": "RETEST",
-        "status": "RETEST",
-        "reason": [
-          "SHA-256: src/worker/athleteWorkflow.js",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: src/components/pages/AthleteWorkflowPages.jsx"
         ]
       },
       {
@@ -4953,18 +4844,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
-          "SHA-256: src/worker/athleteWorkflow.js",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
-        ]
-      },
-      {
-        "id": "QA-07-04",
-        "fromStatus": "RETEST",
-        "status": "RETEST",
-        "reason": [
-          "SHA-256: src/worker/athleteWorkflow.js",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: src/components/pages/AthleteWorkflowPages.jsx"
         ]
       },
       {
@@ -4972,28 +4852,7 @@
         "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
-          "SHA-256: src/styles/app.css",
-          "SHA-256: src/App.jsx",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
-        ]
-      },
-      {
-        "id": "QA-08-06",
-        "fromStatus": "RETEST",
-        "status": "RETEST",
-        "reason": [
-          "SHA-256: src/worker/athleteWorkflow.js",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
-        ]
-      },
-      {
-        "id": "QA-25-02",
-        "fromStatus": "RETEST",
-        "status": "RETEST",
-        "reason": [
-          "SHA-256: src/worker/athleteWorkflow.js",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: src/components/pages/AthleteWorkflowPages.jsx"
         ]
       },
       {
@@ -5001,41 +4860,31 @@
         "fromStatus": "NOT TESTED",
         "status": "NOT TESTED",
         "reason": [
-          "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
-          "SHA-256: src/worker/athleteWorkflow.js",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
-        ]
-      },
-      {
-        "id": "QA-17-03",
-        "fromStatus": "BLOCKED",
-        "status": "BLOCKED",
-        "reason": [
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: src/components/pages/AthleteWorkflowPages.jsx"
         ]
       },
       {
         "id": "QA-05-08",
-        "fromStatus": "PASS",
+        "fromStatus": "RETEST",
         "status": "RETEST",
         "reason": [
-          "SHA-256: src/App.jsx",
-          "SHA-256: src/components/pages/SetupPage.jsx",
-          "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
-          "SHA-256: src/worker/athleteWorkflow.js",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: src/components/pages/AthleteWorkflowPages.jsx"
         ]
       },
       {
         "id": "QA-05-09",
+        "fromStatus": "PASS",
+        "status": "RETEST",
+        "reason": [
+          "SHA-256: src/components/pages/AthleteWorkflowPages.jsx"
+        ]
+      },
+      {
+        "id": "QA-05-10",
         "fromStatus": "NOT TESTED",
         "status": "NOT TESTED",
         "reason": [
-          "SHA-256: src/App.jsx",
-          "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
-          "SHA-256: src/components/pages/SetupPage.jsx",
-          "SHA-256: src/worker/athleteWorkflow.js",
-          "Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
+          "SHA-256: src/components/pages/AthleteWorkflowPages.jsx"
         ]
       }
     ],

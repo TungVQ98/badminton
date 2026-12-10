@@ -1,10 +1,10 @@
 # Báo cáo QA
 
-Source f061e0af328e-48e264af1f01 · 2026-12-10T02:01:18.008Z
+Source 7c9ef3b0a214-adcd0694b8f9 · 2026-12-10T02:40:43.189Z
 
-28 nhóm · 72 test case · 1.4% đạt
+28 nhóm · 73 test case · 1.4% đạt
 
-PASS 1 · FAIL 1 · RETEST 45 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN PROGRESS 0
+PASS 1 · FAIL 1 · RETEST 46 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN PROGRESS 0
 
 ## Kết luận · NO-GO
 
@@ -30,6 +30,7 @@ Nghiệp vụ thiết yếu chưa đạt: QA-05-01, QA-07-01, QA-07-03, QA-08-01
 - QA-05-08 · PASS · Chrome nhập CSV, XLSX, PNG thành công. Worker lưu hồ sơ thiếu, chặn bốc thăm, rồi cho phép bốc thăm khi đã bổ sung. · [athlete-import-qa.log](logs/athlete-import-qa.log)
 - QA-05-08 · PASS · Hai nút mở hộp chọn tệp thực. Ba cách nhập hoạt động, giữ bản ghi cũ, lưu 5 VĐV, bốc thăm đúng 4 VĐV có mặt. · [athlete-picker-regression-qa.log](logs/athlete-picker-regression-qa.log)
 - QA-05-09 · PASS · Lưu 100 hồ sơ, sửa hồ sơ thiếu sau tải lại, chọn 50 nam và 50 nữ cho hai nội dung, chọn thủ công một VĐV cho đôi nam nữ với cùng ID. · [shared-athlete-pool-qa.log](logs/shared-athlete-pool-qa.log)
+- QA-05-10 · PASS · Đúng An, Bình, Đạt, Yến ở A–Z và ngược lại ở Z–A; giữ bộ lọc và khôi phục thứ tự ban đầu. · [athlete-given-name-sort.log](logs/athlete-given-name-sort.log)
 
 ## Lỗi tồn đọng và tái phát
 
