@@ -1,4 +1,5 @@
 import React from 'react';
+import { CourtAllocation } from './CourtAllocation.jsx';
 import { Sparkles } from 'lucide-react';
 import { CONFIG_FIELD_LABELS, ROUND_KIND_LABELS, SKILL_LEVELS } from '../../engine/constants.js';
 
@@ -80,6 +81,8 @@ export function RosterTable({ config, roster, onChangeCell }) {
 
 export function SetupPage({
   cfg,
+  workflow,
+  onCourtDirty,
   courtInput,
   courtStatus,
   planPreview,
@@ -89,6 +92,8 @@ export function SetupPage({
   onGoOverview,
   onGoAthletePool,
 }) {
+  const assigned = workflow.data?.courtPlan?.allocations[cfg.mode];
+  const previewConfig = assigned ? { ...cfg, courtIds: assigned, courts: assigned.length } : cfg;
   return (
     <section>
       <h2>1. Thiết lập giải</h2>
@@ -127,7 +132,7 @@ export function SetupPage({
         )}
 
         {Object.entries(CONFIG_FIELD_LABELS)
-          .filter(([k]) => k !== 'n')
+          .filter(([k]) => k !== 'n' && (k !== 'courts' || !assigned))
           .map(([k, label]) => (
             <label key={k}>
               {label}
@@ -144,7 +149,7 @@ export function SetupPage({
             </label>
           ))}
 
-        <label>
+        {!assigned && <label>
           Số hiệu các sân
           <input
             id="court-ids"
@@ -155,7 +160,7 @@ export function SetupPage({
             onChange={(e) => onUpdateCourts(cfg.courts, e.target.value)}
           />
           <small>Để trống để đánh số từ 1.</small>
-        </label>
+        </label>}
 
         {cfg.format !== 'fixed' && (
           <label>
@@ -172,15 +177,16 @@ export function SetupPage({
           </label>
         )}
       </div>
+      <CourtAllocation workflow={workflow} fallbackInput={courtInput} onDirty={onCourtDirty} />
 
-      {courtStatus && (
+      {!assigned && courtStatus && (
         <p id="court-settings-status" role="status" className="callout callout-info">
           {courtStatus}
         </p>
       )}
 
       <div className="btn-row">
-        <button type="button" onClick={onPreviewPlan}>
+        <button type="button" onClick={() => onPreviewPlan(previewConfig)}>
           Xem sơ đồ dự kiến
         </button>
         <button type="button" onClick={onGoOverview}>
@@ -208,7 +214,7 @@ export function SetupPage({
                 {planPreview.plan.lower} phút. {planPreview.plan.lower > cfg.budget ? '⚠ Vượt thời gian thuê sân ngay ở cận dưới.' : ''}
               </p>
               <p>
-                Lịch mẫu 1 nội dung: {planPreview.sampleMinutes} phút trên {cfg.courts} sân.{' '}
+                Lịch mẫu 1 nội dung: {planPreview.sampleMinutes} phút trên {previewConfig.courts} sân.{' '}
                 {planPreview.sampleMinutes > cfg.budget ? '⚠ Lịch mẫu vượt thời gian thuê sân.' : ''}{' '}
                 {cfg.contents > 1 ? 'Số nội dung chỉ dùng để dự trù. Phiên điều hành quản lý một nội dung.' : ''}
               </p>

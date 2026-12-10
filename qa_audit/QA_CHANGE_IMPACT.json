@@ -1,27 +1,60 @@
 {
-  "at": "2026-12-10T02:40:43.189Z",
-  "from": "7c9ef3b0a214-48e264af1f01",
-  "to": "7c9ef3b0a214-adcd0694b8f9",
+  "at": "2026-12-10T02:57:24.655Z",
+  "from": "c6e198a34f86-adcd0694b8f9",
+  "to": "c6e198a34f86-f6c01b3356ab",
   "changed": [
     {
       "file": "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-      "before": "de949ea7e37ea80e0cd010856b133f446cfad6fd2792811351f9157f7d77bf91",
-      "after": "9dee794232f72b757525672138fd0fa2bd47ec510869458eb49b377dee3dfbb5"
+      "before": "9dee794232f72b757525672138fd0fa2bd47ec510869458eb49b377dee3dfbb5",
+      "after": "9bb29c8f3585fc8a70a8a8b49dbf3156bcb55e2b45ac65a3b6e7ae5faa24924b"
+    },
+    {
+      "file": "src/App.jsx",
+      "before": "be008060c0c48ceb09b116000020f935eae7ff800bf5257c645cb752d15236b8",
+      "after": "0a8cda4b226f2f08a1009ff4b0713468f472ff6cdb77ebf6172a3ad909586d0e"
     },
     {
       "file": "src/components/pages/AthleteWorkflowPages.jsx",
-      "before": "b5c2bd1fe9a96d995573959953f2b92d8d65ded15e95c5367a8db9684283003f",
-      "after": "5f8f8d9a45005b2dc9141fc32661a30177fff53cfef9cb798558628e6179bdbf"
+      "before": "5f8f8d9a45005b2dc9141fc32661a30177fff53cfef9cb798558628e6179bdbf",
+      "after": "205e808841a1f6c8bcc647670378aa62c543491ba4173ea99916c619d5159073"
+    },
+    {
+      "file": "src/components/pages/SetupPage.jsx",
+      "before": "91b5d10afcefb39b715fb27c25eac46e234e0f6528f03ec4c2d600a627a84271",
+      "after": "f8c2e1d1dd7511c983d9ac985cb9d822e5c7547da9cb32e60e74402fccce54c4"
+    },
+    {
+      "file": "src/hooks/useTournamentStore.js",
+      "before": "06d5fb94f6863bca42ee7ad0d4175ac5a0997c7f47df8f14d150089ea8202b97",
+      "after": "35082768646fd520dab4947374c10486df841f35edbeb7fd052c07b075432aee"
+    },
+    {
+      "file": "src/worker/athleteWorkflow.js",
+      "before": "a4155a2b308a30a3c2c5b173ad11107c3f12bd6a7f5662ab94cff4b9f0cecefb",
+      "after": "1ac6d6110ca98b3374c8cad0d61cea045eeae75114278ec64b874ffe5b19652c"
+    },
+    {
+      "file": "src/worker/index.js",
+      "before": "e18c0eecbd0752f75c21d82a8edfa71a2873af908a54ba6cbdfe63fa8a5ccace",
+      "after": "acc8e7a3486cd7dbeb56d5b4ead2f796adc5c053df8c2f539308eb52b47385b4"
+    },
+    {
+      "file": "src/components/pages/CourtAllocation.jsx",
+      "before": null,
+      "after": "2cfc29d97333a105d8445a11deb4a39a4d92781e679d05fb4a590c4bfd0dd4e9"
     }
   ],
-  "unmapped": [],
+  "unmapped": [
+    "src/hooks/useTournamentStore.js"
+  ],
   "affected": [
     {
       "id": "QA-01-01",
       "fromStatus": "BLOCKED",
       "status": "BLOCKED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -29,7 +62,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -37,7 +71,8 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -45,7 +80,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -53,7 +89,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -61,7 +98,8 @@
       "fromStatus": "BLOCKED",
       "status": "BLOCKED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -69,7 +107,8 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -77,7 +116,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -85,7 +125,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -93,7 +134,8 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -101,7 +143,8 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -109,7 +152,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -117,7 +161,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -125,7 +170,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -133,7 +179,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -141,7 +188,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -149,7 +197,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -157,7 +206,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -165,7 +215,8 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -173,7 +224,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -181,7 +233,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -189,7 +242,8 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -197,7 +251,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -205,7 +260,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -213,7 +269,8 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -221,7 +278,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -229,7 +287,8 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -237,7 +296,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -245,7 +305,8 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -253,7 +314,8 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -261,7 +323,8 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -269,7 +332,16 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+      ]
+    },
+    {
+      "id": "QA-17-01",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -277,7 +349,32 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+      ]
+    },
+    {
+      "id": "QA-18-01",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+      ]
+    },
+    {
+      "id": "QA-18-02",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+      ]
+    },
+    {
+      "id": "QA-19-01",
+      "fromStatus": "NOT TESTED",
+      "status": "NOT TESTED",
+      "reason": [
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -285,7 +382,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -293,7 +391,8 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -301,7 +400,16 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+      ]
+    },
+    {
+      "id": "QA-21-01",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -309,7 +417,8 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -317,7 +426,24 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+      ]
+    },
+    {
+      "id": "QA-22-02",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+      ]
+    },
+    {
+      "id": "QA-23-01",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -325,7 +451,8 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -333,7 +460,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -341,7 +469,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -349,7 +478,8 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -357,7 +487,8 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -365,7 +496,8 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -373,7 +505,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -381,7 +514,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -389,7 +523,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -397,7 +532,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -405,7 +541,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -413,7 +550,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -421,7 +559,8 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -429,7 +568,8 @@
       "fromStatus": "FAIL",
       "status": "FAIL",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -437,7 +577,9 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
+        "SHA-256: src/components/pages/SetupPage.jsx",
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -445,7 +587,9 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: src/components/pages/AthleteWorkflowPages.jsx"
+        "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
+        "SHA-256: src/worker/athleteWorkflow.js",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -453,7 +597,18 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: src/components/pages/AthleteWorkflowPages.jsx"
+        "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
+        "SHA-256: src/worker/athleteWorkflow.js",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+      ]
+    },
+    {
+      "id": "QA-05-06",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: src/worker/athleteWorkflow.js",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -461,7 +616,19 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: src/components/pages/AthleteWorkflowPages.jsx"
+        "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
+        "SHA-256: src/worker/athleteWorkflow.js",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+      ]
+    },
+    {
+      "id": "QA-07-04",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: src/worker/index.js",
+        "SHA-256: src/worker/athleteWorkflow.js",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -469,7 +636,28 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: src/components/pages/AthleteWorkflowPages.jsx"
+        "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
+        "SHA-256: src/App.jsx",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+      ]
+    },
+    {
+      "id": "QA-08-06",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: src/worker/index.js",
+        "SHA-256: src/worker/athleteWorkflow.js",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+      ]
+    },
+    {
+      "id": "QA-25-02",
+      "fromStatus": "RETEST",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: src/worker/athleteWorkflow.js",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -477,7 +665,19 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: src/components/pages/AthleteWorkflowPages.jsx"
+        "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
+        "SHA-256: src/worker/index.js",
+        "SHA-256: src/worker/athleteWorkflow.js",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+      ]
+    },
+    {
+      "id": "QA-17-03",
+      "fromStatus": "BLOCKED",
+      "status": "BLOCKED",
+      "reason": [
+        "SHA-256: src/worker/index.js",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
@@ -485,23 +685,55 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: src/components/pages/AthleteWorkflowPages.jsx"
+        "SHA-256: src/App.jsx",
+        "SHA-256: src/components/pages/SetupPage.jsx",
+        "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
+        "SHA-256: src/worker/athleteWorkflow.js",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
       "id": "QA-05-09",
-      "fromStatus": "PASS",
+      "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: src/components/pages/AthleteWorkflowPages.jsx"
+        "SHA-256: src/App.jsx",
+        "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
+        "SHA-256: src/components/pages/SetupPage.jsx",
+        "SHA-256: src/worker/athleteWorkflow.js",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     },
     {
       "id": "QA-05-10",
+      "fromStatus": "PASS",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+      ]
+    },
+    {
+      "id": "QA-08-08",
+      "fromStatus": "PASS",
+      "status": "RETEST",
+      "reason": [
+        "SHA-256: src/worker/athleteWorkflow.js",
+        "SHA-256: src/worker/index.js",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
+      ]
+    },
+    {
+      "id": "QA-13-05",
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: src/components/pages/AthleteWorkflowPages.jsx"
+        "SHA-256: src/App.jsx",
+        "SHA-256: src/components/pages/CourtAllocation.jsx",
+        "SHA-256: src/components/pages/SetupPage.jsx",
+        "SHA-256: src/worker/athleteWorkflow.js",
+        "SHA-256: src/worker/index.js",
+        "Phạm vi chưa rõ: src/hooks/useTournamentStore.js"
       ]
     }
   ],

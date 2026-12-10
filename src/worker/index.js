@@ -202,6 +202,11 @@ app.put('/api/btc/tournament', requireOrganizer, async (c) => {
   for (const id of Object.keys(EVENT_NAMES)) {
     const before = existingReal(previousData, id);
     const after = existingReal(data, id);
+    if (before?.state?.courtAllocationLocked && (!after?.state?.courtAllocationLocked ||
+      JSON.stringify([before.state.c.courts, before.state.c.courtIds]) !==
+      JSON.stringify([after.state.c?.courts, after.state.c?.courtIds]))) {
+      return c.json({ error: 'Sân của nội dung đã được khóa sau bốc thăm.' }, 409);
+    }
     if (Boolean(before) !== Boolean(after) || (after &&
       JSON.stringify(signature(before)) !== JSON.stringify(signature(after)))) {
       return c.json({ error: 'Danh sách giải thật chỉ được tạo qua quy trình bốc thăm đã chốt.' }, 409);

@@ -82,6 +82,7 @@ function OrganizerConsole({ user, onLogout }) {
   const store = useTournamentStore({ localPublisher, qaLocal });
   const workflow = useAthleteWorkflow(store.page === 'pool' ? 'pool' : store.eventId);
   const dirty = useRef(false);
+  const courtDirty = useRef(false);
   const x = store.currentState;
   const phase = workflow.data?.phase;
   const workflowSteps = {
@@ -93,8 +94,9 @@ function OrganizerConsole({ user, onLogout }) {
   };
   const allowNavigation = () => {
     if (workflow.action) return false;
-    if (dirty.current && !window.confirm('Danh sách VĐV có thay đổi chưa lưu. Rời trang và bỏ thay đổi?')) return false;
+    if ((dirty.current || courtDirty.current) && !window.confirm('Có thay đổi chưa lưu. Rời trang và bỏ thay đổi?')) return false;
     dirty.current = false;
+    courtDirty.current = false;
     return true;
   };
   const selectPage = page => {
@@ -179,7 +181,10 @@ function OrganizerConsole({ user, onLogout }) {
 
           {store.page === 'setup' && (
             <SetupPage
+              key={store.eventId}
               cfg={store.cfg}
+              workflow={workflow}
+              onCourtDirty={value => { courtDirty.current = value; }}
               courtInput={store.courtInput}
               courtStatus={store.courtStatus}
               planPreview={store.planPreview}
@@ -192,14 +197,15 @@ function OrganizerConsole({ user, onLogout }) {
           )}
 
           {(store.page === 'setup' || store.page === 'athletes') && <AthleteRosterPage key={store.eventId} workflow={workflow} config={store.cfg}
-            onDirty={value => { dirty.current = value; }} onAttendance={() => store.setPage('attendance')}
+            onDirty={value => { dirty.current = value; }} onAttendance={() => selectPage('attendance')}
             onPool={() => selectPage('pool')} />}
           {store.page === 'pool' && <AthleteRosterPage key="pool" pool workflow={workflow} config={{ ...store.cfg, mode: 'mixed' }}
             onDirty={value => { dirty.current = value; }} onPool={() => selectPage('athletes')} />}
           {store.page === 'attendance' && <AttendancePage key={store.eventId} workflow={workflow} eventId={store.eventId}
             onSelectEvent={selectEvent} onDraw={() => selectPage('draw')} />}
           {store.page === 'draw' && <DrawWorkflowPage key={store.eventId} workflow={workflow} config={store.cfg}
-            onRoster={() => selectPage('athletes')} onAttendance={() => selectPage('attendance')} onDraw={store.acceptOfficialDraw} />}
+            onRoster={() => selectPage('athletes')} onAttendance={() => selectPage('attendance')}
+            onSetup={() => selectPage('setup')} onDraw={store.acceptOfficialDraw} />}
 
           {store.page === 'export' && (
             <ExportPage

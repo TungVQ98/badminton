@@ -1,0 +1,24 @@
+{
+  "nam": {
+    "courts": [
+      3,
+      5,
+      7
+    ],
+    "matches": 50
+  },
+  "nu": {
+    "courts": [
+      9
+    ],
+    "matches": 50
+  },
+  "overlaps": 0,
+  "environment": "Chrome and isolated Wrangler D1",
+  "checks": [
+    "Selected 3,5,7 for men and 9 for women in Setup; overlapping checkboxes disabled",
+    "Saved and reloaded court allocation",
+    "API rejected duplicate assignments and post-draw changes",
+    "Both finals reached DONE; live Viewer uses physical courts"
+  ]
+}

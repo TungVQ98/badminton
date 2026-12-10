@@ -2,9 +2,9 @@
 
 Nguồn dữ liệu [QA_TEST_REGISTRY.json](QA_TEST_REGISTRY.json). Chỉnh registry và chạy `node qa_audit/sync.mjs`. Các mã đã cấp được giữ nguyên.
 
-Source 7c9ef3b0a214-adcd0694b8f9 · 2026-12-10T02:40:43.189Z
+Source c6e198a34f86-f6c01b3356ab · 2026-12-10T02:57:24.655Z
 
-PASS 1 · FAIL 1 · RETEST 46 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN PROGRESS 0
+PASS 1 · FAIL 1 · RETEST 48 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN PROGRESS 0
 
 ## Quy trình mỗi phiên
 
@@ -180,7 +180,7 @@ PASS 1 · FAIL 1 · RETEST 46 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN 
   - Tệp/SHA-256: src/App.jsx `be008060c0c48ceb09b116000020f935eae7ff800bf5257c645cb752d15236b8`, src/components/pages/AthleteWorkflowPages.jsx `b5c2bd1fe9a96d995573959953f2b92d8d65ded15e95c5367a8db9684283003f`, src/components/pages/SetupPage.jsx `91b5d10afcefb39b715fb27c25eac46e234e0f6528f03ec4c2d600a627a84271`, src/worker/athleteWorkflow.js `a4155a2b308a30a3c2c5b173ad11107c3f12bd6a7f5662ab94cff4b9f0cecefb`
   - Bug: — · Bằng chứng: [shared-athlete-pool-qa.log](logs/shared-athlete-pool-qa.log) · Automation: —
   - Lý do kiểm thử lại: SHA-256: src/components/pages/AthleteWorkflowPages.jsx
-- [x] **PASS · QA-05-10 · Sắp xếp VĐV theo tên gọi**
+- [ ] **RETEST · QA-05-10 · Sắp xếp VĐV theo tên gọi**
   - Trang/route và điều kiện: Danh sách VĐV chung · Chrome và Wrangler D1 local
   - Dữ liệu và kỳ vọng: Bốn tên tiếng Việt có họ và tên gọi khác nhau → Sắp theo tên gọi, giữ bộ lọc và thứ tự lưu
   - Kết quả thực tế: Đúng An, Bình, Đạt, Yến ở A–Z và ngược lại ở Z–A; giữ bộ lọc và khôi phục thứ tự ban đầu.
@@ -188,7 +188,7 @@ PASS 1 · FAIL 1 · RETEST 46 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN 
   - Module/dependency: Sắp xếp danh sách VĐV
   - Tệp/SHA-256: src/components/pages/AthleteWorkflowPages.jsx `5f8f8d9a45005b2dc9141fc32661a30177fff53cfef9cb798558628e6179bdbf`
   - Bug: — · Bằng chứng: [athlete-given-name-sort.log](logs/athlete-given-name-sort.log) · Automation: —
-  - Lý do kiểm thử lại: —
+  - Lý do kiểm thử lại: SHA-256: src/components/pages/AthleteWorkflowPages.jsx · Phạm vi chưa rõ: src/hooks/useTournamentStore.js
 
 ## QA-06 · Quản lý vận động viên
 
@@ -315,6 +315,15 @@ PASS 1 · FAIL 1 · RETEST 46 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN 
   - Tệp/SHA-256: src/components/pages/AthleteWorkflowPages.jsx `—`, src/worker/index.js `—`, src/worker/athleteWorkflow.js `—`
   - Bug: — · Bằng chứng: — · Automation: —
   - Lý do kiểm thử lại: Chưa chạy hết ma trận UI. BUG-0007 P1 vẫn mở.
+- [ ] **RETEST · QA-08-08 · Đôi nam và đôi nữ có VĐV dự bị đến chung cuộc**
+  - Trang/route và điều kiện: D1 QA, Worker và Viewer · Wrangler local và Chrome; dùng Engine để vận hành qua API
+  - Dữ liệu và kỳ vọng: 70 VĐV chung; mỗi nội dung đăng ký 33, 32 có mặt, 1 vắng, 2 dự bị ở danh sách chung → Mỗi nội dung tạo 16 đội, hoàn tất và xuất podium; dự bị và người vắng không vào bốc thăm
+  - Kết quả thực tế: Hai nội dung hoàn tất 50 trận mỗi nội dung. Viewer khớp podium D1. Vắng và dự bị không được bốc thăm. Kiểm tra dùng chung sân ghi riêng BUG-0007.
+  - Lần gần nhất: 2026-12-10T02:50:09.791Z · Source: c6e198a34f86-adcd0694b8f9 · Số lần: 1
+  - Module/dependency: Athlete workflow, Tournament Engine, Viewer
+  - Tệp/SHA-256: src/worker/athleteWorkflow.js `a4155a2b308a30a3c2c5b173ad11107c3f12bd6a7f5662ab94cff4b9f0cecefb`, src/worker/index.js `e18c0eecbd0752f75c21d82a8edfa71a2873af908a54ba6cbdfe63fa8a5ccace`, src/engine/tournamentEngine.js `ac556049a2bc7aa0ddf36c5be3f0a561b600e89480fc52e8daa92bf66a2a7cd9`, src/components/viewer/LiveViewer.jsx `2d19eec2a12cd9e3d0c77c5363d325291fda047827fe7fc5eac62bf2c1814dd7`
+  - Bug: — · Bằng chứng: [nam-nu-reserves-e2e.json](logs/nam-nu-reserves-e2e.json), [viewer-nam.png](screenshots/nam-nu-reserves/viewer-nam.png), [viewer-nu.png](screenshots/nam-nu-reserves/viewer-nu.png) · Automation: —
+  - Lý do kiểm thử lại: SHA-256: src/worker/athleteWorkflow.js · SHA-256: src/worker/index.js · Phạm vi chưa rõ: src/hooks/useTournamentStore.js
 
 ## QA-09 · Sơ đồ thi đấu
 
@@ -455,6 +464,15 @@ PASS 1 · FAIL 1 · RETEST 46 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN 
   - Module/dependency: schedule, saveCourtSettings
   - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `e55b4864401f987dd84579bb67675ed3cb5cec8c53c157df37e863ad0f2389a5`
   - Bug: BUG-0007 · Bằng chứng: [full-e2e-interleaved-1795848046624.jsonl](traces/full-e2e-interleaved-1795848046624.jsonl), [shared-schedule.png](screenshots/full-e2e-interleaved-1795848046624/shared-schedule.png) · Automation: [full-e2e-firefox.mjs](tests/full-e2e-firefox.mjs)
+  - Lý do kiểm thử lại: —
+- [x] **PASS · QA-13-05 · Phân bổ sân riêng cho các nội dung**
+  - Trang/route và điều kiện: Thiết lập, Bốc thăm, Worker và Viewer · Chrome và Wrangler D1 local; vận hành hai giải qua API
+  - Dữ liệu và kỳ vọng: Đôi nam sân 3, 5, 7; đôi nữ sân 9; mỗi nội dung 16 đội → Chặn chọn trùng trên UI và API, lưu qua F5, khóa sau bốc thăm, lịch hoàn tất không trùng sân
+  - Kết quả thực tế: Đạt Chrome, API và lịch sau 100 trận. Không có trận nào trùng sân giữa hai nội dung.
+  - Lần gần nhất: 2026-12-10T02:57:24.655Z · Source: c6e198a34f86-f6c01b3356ab · Số lần: 1
+  - Module/dependency: Phân bổ sân D1, Bốc thăm, Lịch sân
+  - Tệp/SHA-256: src/App.jsx `0a8cda4b226f2f08a1009ff4b0713468f472ff6cdb77ebf6172a3ad909586d0e`, src/components/pages/CourtAllocation.jsx `2cfc29d97333a105d8445a11deb4a39a4d92781e679d05fb4a590c4bfd0dd4e9`, src/components/pages/SetupPage.jsx `f8c2e1d1dd7511c983d9ac985cb9d822e5c7547da9cb32e60e74402fccce54c4`, src/worker/athleteWorkflow.js `1ac6d6110ca98b3374c8cad0d61cea045eeae75114278ec64b874ffe5b19652c`, src/worker/index.js `acc8e7a3486cd7dbeb56d5b4ead2f796adc5c053df8c2f539308eb52b47385b4`
+  - Bug: — · Bằng chứng: [court-allocation-qa.json](logs/court-allocation-qa.json) · Automation: —
   - Lý do kiểm thử lại: —
 
 ## QA-14 · Xác định thứ hạng và vô địch

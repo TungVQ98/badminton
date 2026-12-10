@@ -9,18 +9,44 @@ const requireCondition = (condition, message) => {
 };
 export const existingReal = (data, id) => (data?.events ?? data)?.[id]?.real;
 const entries = roster => roster.map(({ name, gender, level }) => [name, gender, level]);
+const physicalCourts = config => config?.courtIds ?? Array.from({ length: config?.courts ?? 0 }, (_, i) => i + 1);
+
+function validateCourtPlan(plan, tournament) {
+  const ids = plan?.ids;
+  const validIds = values => Array.isArray(values) && values.every(id => Number.isSafeInteger(id) && id > 0)
+    && new Set(values).size === values.length;
+  requireCondition(validIds(ids) && ids.length >= 1 && ids.length <= 32, 'Nhập từ 1 đến 32 số hiệu sân nguyên dương, không trùng.');
+  requireCondition(plan.allocations && typeof plan.allocations === 'object'
+    && Object.keys(plan.allocations).every(id => Object.hasOwn(EVENT_NAMES, id)), 'Phân bổ sân không hợp lệ.');
+  const occupied = new Set();
+  const allocations = Object.fromEntries(Object.keys(EVENT_NAMES).map(id => {
+    const selected = plan.allocations[id] ?? [];
+    requireCondition(validIds(selected) && selected.every(court => ids.includes(court)), 'Chỉ chọn sân trong danh sách sân chung.');
+    for (const court of selected) {
+      requireCondition(!occupied.has(court), `Sân ${court} đã được chọn cho nội dung khác.`);
+      occupied.add(court);
+    }
+    const active = existingReal(tournament, id)?.state?.c;
+    requireCondition(!active || JSON.stringify(selected) === JSON.stringify(physicalCourts(active)),
+      `Giữ nguyên sân của ${EVENT_NAMES[id]} vì nội dung này đã bốc thăm.`);
+    return [id, selected];
+  }));
+  return { ids, allocations };
+}
 
 export function drawEligibility(event, settings = {}) {
   const roster = event.snapshot?.present ?? [];
+  const assigned = event.courtPlan?.allocations[event.eventId];
   const cfg = {
     ...DEFAULT_CONFIG,
     ...Object.fromEntries(Object.keys(DEFAULT_CONFIG).filter(key => Object.hasOwn(settings, key))
       .map(key => [key, settings[key]])),
-    courtIds: settings.courtIds,
+    courtIds: assigned ?? settings.courtIds,
     mode: event.eventId,
     n: roster.length / 2,
     contents: 1,
   };
+  if (assigned) cfg.courts = assigned.length;
   const checks = {
     saved: event.rosterVersion > 0,
     resolved: event.roster.length > 0 && event.roster.every(player => player.attendance.status !== 'PENDING'),
@@ -30,15 +56,20 @@ export function drawEligibility(event, settings = {}) {
     gender: roster.length > 0 && roster.every(player => ['nam', 'nữ'].includes(player.gender)) && (event.eventId === 'mixed'
       ? roster.filter(player => player.gender === 'nam').length === cfg.n
       : roster.every(player => player.gender === event.eventId)),
+    courts: !assigned || assigned.length > 0,
   };
   let error = '';
   if (checks.closed) {
     try {
+      requireCondition(checks.courts, 'Hãy phân sân cho nội dung này trong Thiết lập trước khi bốc thăm.');
       requireCondition(Number.isInteger(cfg.n), 'Số VĐV có mặt phải là số chẵn.');
       requireCondition(['fixed', 'rotate'].includes(cfg.format) && ['draw', 'registered'].includes(cfg.pairing),
         'Thể thức hoặc cách ghép cặp không hợp lệ.');
       TournamentGraph.plan(cfg);
       checks.count = true;
+      const overlap = physicalCourts(cfg).find(court => event.otherCourts?.includes(court));
+      if (overlap !== undefined) checks.courts = false;
+      requireCondition(checks.courts, `Sân ${overlap} đã được dùng cho nội dung khác. Hãy phân sân riêng trong Thiết lập.`);
       requireCondition(checks.levels && roster.every(player => player.gender), 'Cần bổ sung giới tính và trình độ cho VĐV có mặt trước khi bốc thăm.');
       parse(entries(roster), cfg);
       if (cfg.format === 'fixed' && cfg.pairing === 'registered') {
@@ -55,9 +86,13 @@ export function drawEligibility(event, settings = {}) {
 }
 
 function view(doc, eventId, tournament) {
-  if (eventId === 'pool') return { ...emptyEvent(), ...doc.pool, eventId, hasReal: false };
+  if (eventId === 'pool') return { ...emptyEvent(), ...doc.pool, eventId, hasReal: false, courtPlan: doc.courtPlan ?? null };
   const event = doc.events[eventId] ?? emptyEvent();
   return { ...event, eventId, hasReal: Boolean(existingReal(tournament, eventId)),
+    courtPlan: doc.courtPlan ?? null,
+    activeCourts: physicalCourts(existingReal(tournament, eventId)?.state?.c),
+    otherCourts: Object.keys(EVENT_NAMES).filter(id => id !== eventId)
+      .flatMap(id => physicalCourts(existingReal(tournament, id)?.state?.c)),
     roster: event.roster.map(player => ({ ...player, attendance: doc.attendance[player.id] ?? pending })) };
 }
 
@@ -122,9 +157,12 @@ export function registerAthleteWorkflow(app, authenticate) {
       const audit = { action: body.action, eventId };
       let drawRecord = null;
       try {
-        requireCondition(!isPool || body.action === 'save', 'Danh sách chung chỉ dùng để quản lý hồ sơ VĐV.');
-        requireCondition(!current.hasReal && event.phase !== 'DRAWN', 'Nội dung đã có kết quả bốc thăm.');
+        requireCondition(!isPool || ['save', 'saveCourts'].includes(body.action), 'Danh sách chung chỉ dùng để quản lý hồ sơ VĐV.');
+        requireCondition(body.action === 'saveCourts' || (!current.hasReal && event.phase !== 'DRAWN'), 'Nội dung đã có kết quả bốc thăm.');
         switch (body.action) {
+          case 'saveCourts':
+            doc.courtPlan = validateCourtPlan(body.courtPlan, tournament);
+            break;
           case 'save':
             requireCondition(event.phase !== 'CLOSED', 'Mở lại điểm danh trước khi sửa danh sách.');
             event.roster = validatedRoster(body.roster, eventId, doc);
@@ -187,6 +225,7 @@ export function registerAthleteWorkflow(app, authenticate) {
             requireCondition(body.approved === true, 'BTC cần xác nhận cấu hình và danh sách bốc thăm.');
             const state = create(result.cfg, entries(current.snapshot.present), body.approved === true, false, true);
             state.manualRotation = state.manualRoundDraw = state.manualMedalDraw = true;
+            state.courtAllocationLocked = true;
             state.players.forEach((player, index) => { player.athleteId = current.snapshot.present[index].id; });
             verify(state);
             drawRecord = { state, undo: null };

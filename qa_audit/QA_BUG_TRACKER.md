@@ -53,6 +53,8 @@ FIXED · P0 · QA-12-03
 OPEN · P1 · QA-13-04
 
 - 2026-11-28T06:43:09.635Z · OPEN · API của ba lịch mở màn có 24 cặp trùng sân và 1 cặp trùng VĐV. Engine lập lịch riêng theo từng state; không có bộ phân bổ sân hoặc hồ sơ VĐV dùng chung. [full-e2e-interleaved-1795848046624.jsonl](traces/full-e2e-interleaved-1795848046624.jsonl), [shared-schedule.png](screenshots/full-e2e-interleaved-1795848046624/shared-schedule.png)
+- 2026-12-10T02:50:09.791Z · OPEN · Tái kiểm tra riêng đôi nam và đôi nữ dùng chung sân 1–3: 50 cặp trận chồng giờ. Ví dụ hai trận số 1 ở sân 2, bắt đầu phút 3. [nam-nu-reserves-e2e.json](logs/nam-nu-reserves-e2e.json)
+- 2026-12-10T02:57:24.655Z · OPEN · Phân bổ sân độc quyền đã đạt trên đôi nam và đôi nữ. Phạm vi VĐV đăng ký chéo và lịch dùng chung chưa được nghiệm thu ở đây. [court-allocation-qa.json](logs/court-allocation-qa.json)
 
 ## BUG-0008 · Khóa nhầm nhập VĐV và chọn tệp khi API chưa kết nối
 

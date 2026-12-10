@@ -427,7 +427,7 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
       try {
         TournamentGraph.plan({ ...DEFAULT_CONFIG, courts: nextCourts, courtIds: parsedIds });
         const active = currentState;
-        if (active?.c.courts === nextCourts && JSON.stringify(active.c.courtIds) !== JSON.stringify(parsedIds)) {
+        if (!active?.courtAllocationLocked && active?.c.courts === nextCourts && JSON.stringify(active.c.courtIds) !== JSON.stringify(parsedIds)) {
           const withIds = (st) => ({ ...st, c: { ...st.c, courtIds: parsedIds } });
           const undo = currentBucket[mode]?.undo;
           saveState(withIds(active), undo?.c.courts === nextCourts ? withIds(undo) : undo);
@@ -480,10 +480,10 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     [cfg, courtInput, roster, scheduleDraftSyncToD1]
   );
 
-  const computePlanPreview = useCallback(() => {
+  const computePlanPreview = useCallback((config = cfg) => {
     try {
-      const q = TournamentGraph.plan(cfg);
-      const simState = create(cfg, sample(cfg), true);
+      const q = TournamentGraph.plan(config);
+      const simState = create(config, sample(config), true);
       while (sim(simState));
       const mins = stats(simState).minutes;
       setPlanPreview({ plan: q, sampleMinutes: mins, error: null });

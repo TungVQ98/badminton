@@ -477,13 +477,14 @@ export function AttendancePage({ workflow, eventId, onSelectEvent, onDraw }) {
   </section>;
 }
 
-export function DrawWorkflowPage({ workflow, config, onRoster, onAttendance, onDraw }) {
+export function DrawWorkflowPage({ workflow, config, onRoster, onAttendance, onSetup, onDraw }) {
   const { data, connected, action, mutate } = workflow;
   const [approved, setApproved] = useState(false);
   const result = data ? drawEligibility(data, config) : null;
   const labels = {
     saved: 'Danh sách VĐV đã lưu', resolved: 'Đã xử lý toàn bộ điểm danh', closed: 'Đã chốt điểm danh',
     count: 'Số lượng VĐV hợp lệ', levels: 'Trình độ hợp lệ', gender: 'Điều kiện nội dung thi đấu hợp lệ',
+    courts: 'Sân không trùng nội dung khác',
   };
   return <section className="athlete-workflow">
     <h2>Bốc thăm · {EVENT_NAMES[config.mode]}</h2>
@@ -499,13 +500,15 @@ export function DrawWorkflowPage({ workflow, config, onRoster, onAttendance, onD
       <ol>{data.snapshot.present.map(player => <li key={player.id}>{player.name} · {player.level}</li>)}</ol>
     </details>}
     {result?.ready && <>
-      <p>{result.cfg.n} đội · {result.cfg.format === 'fixed' ? 'Cặp cố định' : 'Đảo cặp'} · {result.cfg.courts} sân</p>
+      <p>{result.cfg.n} đội · {result.cfg.format === 'fixed' ? 'Cặp cố định' : 'Đảo cặp'} · {result.cfg.courtIds
+        ? `Sân ${result.cfg.courtIds.join(', ')}` : `${result.cfg.courts} sân`}</p>
       <label><input type="checkbox" checked={approved} onChange={e => setApproved(e.target.checked)} />
         Xác nhận cấu hình, danh sách và phương án sơ loại hoặc suất miễn nếu có.</label>
     </>}
     <div className="workflow-tools">
       <button onClick={onRoster}>Quản lý VĐV</button>
       <button onClick={onAttendance}>Điểm danh VĐV</button>
+      <button onClick={onSetup}>Thiết lập sân</button>
       <button className="btn-primary" disabled={!result?.ready || !approved || !connected || !!action}
         onClick={async () => {
           const response = await mutate('draw', { settings: config, approved });

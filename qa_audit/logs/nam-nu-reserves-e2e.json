@@ -1,0 +1,77 @@
+{
+  "input": {
+    "pool": 70,
+    "registeredPerEvent": 33,
+    "activePerEvent": 32,
+    "absentPerEvent": 1,
+    "reservesPerEvent": 2
+  },
+  "roundDraws": 4,
+  "rotations": 14,
+  "results": 100,
+  "events": {
+    "nam": {
+      "phase": "DONE",
+      "teams": 16,
+      "matches": 50,
+      "podium": {
+        "RUNNER_UP": [
+          "QA Nam 19",
+          "QA Nam 24"
+        ],
+        "CHAMPION": [
+          "QA Nam 03",
+          "QA Nam 16"
+        ],
+        "THIRD_PLACE": [
+          "QA Nam 01",
+          "QA Nam 17"
+        ],
+        "FOURTH_PLACE": [
+          "QA Nam 20",
+          "QA Nam 29"
+        ]
+      }
+    },
+    "nữ": {
+      "phase": "DONE",
+      "teams": 16,
+      "matches": 50,
+      "podium": {
+        "RUNNER_UP": [
+          "QA Nữ 19",
+          "QA Nữ 24"
+        ],
+        "CHAMPION": [
+          "QA Nữ 03",
+          "QA Nữ 16"
+        ],
+        "THIRD_PLACE": [
+          "QA Nữ 01",
+          "QA Nữ 17"
+        ],
+        "FOURTH_PLACE": [
+          "QA Nữ 20",
+          "QA Nữ 29"
+        ]
+      }
+    }
+  },
+  "sharedCourt": {
+    "overlaps": 50,
+    "example": {
+      "court": 2,
+      "a": 1,
+      "b": 1,
+      "startA": 3,
+      "startB": 3
+    }
+  },
+  "environment": "Wrangler D1 local and Chrome public Viewer",
+  "checks": [
+    "Pool preserves four unregistered reserves",
+    "One absence per event excluded",
+    "Results persisted via API; both podiums visible in Chrome",
+    "Mixed tab had no published draw"
+  ]
+}
