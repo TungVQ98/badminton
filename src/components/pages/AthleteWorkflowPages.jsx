@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { User, UserCheck, UserX } from 'lucide-react';
 import { EVENT_NAMES, SKILL_LEVELS } from '../../engine/constants.js';
 import { sample } from '../../engine/tournamentEngine.js';
@@ -57,6 +57,7 @@ function Feedback({ workflow }) {
   return <>
     <p role="status">{workflow.connected ? 'Đã kết nối máy chủ' : 'Chưa kết nối máy chủ · Đang thử đồng bộ'}
       {workflow.action && ' · Đang lưu…'}</p>
+    {!workflow.connected && workflow.connectionError && <p role="status">{workflow.connectionError}</p>}
     {workflow.error && <p role="alert" className="workflow-error">{workflow.error}</p>}
   </>;
 }
@@ -74,9 +75,14 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance }) {
   const [importPreview, setImportPreview] = useState('');
   const [metadata, setMetadata] = useState(null);
   const [linkedId, setLinkedId] = useState('');
-  const roster = draft ?? data?.roster ?? [];
-  const locked = !data || data.hasReal || ['DRAWN', 'CLOSED'].includes(data.phase);
-  const outdated = draft !== null && baseVersion !== data?.rosterVersion;
+  const [focusId, setFocusId] = useState(null);
+  const listFile = useRef(null);
+  const imageFile = useRef(null);
+  const savedRoster = data?.roster ?? [];
+  // Rows entered before the first read are additions to the roster loaded from D1.
+  const roster = draft === null ? savedRoster : baseVersion === null ? [...savedRoster, ...draft] : draft;
+  const locked = data && (data.hasReal || ['DRAWN', 'CLOSED'].includes(data.phase));
+  const outdated = draft !== null && baseVersion !== null && baseVersion !== data?.rosterVersion;
   const matches = tier(roster, order).filter(player => searchKey(player.name + ' ' + player.code).includes(searchKey(query)));
   const availableLinks = [...new Map((data?.events ?? []).filter(event => event.eventId !== config.mode)
     .flatMap(event => event.roster).map(player => [player.id, player])).values()]
@@ -96,12 +102,14 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance }) {
   }, [draft]);
 
   function edit(next) {
-    if (draft === null) setBaseVersion(data.rosterVersion);
+    if (baseVersion === null && data) setBaseVersion(data.rosterVersion);
     setDraft(next);
     onDirty(true);
   }
   function newPlayer(name = '', gender = config.mode === 'mixed' ? '' : config.mode, level = '') {
-    const id = crypto.randomUUID();
+    const id = crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint8Array(16)),
+      (byte, index) => (index === 6 ? (byte & 15) | 64 : index === 8 ? (byte & 63) | 128 : byte)
+        .toString(16).padStart(2, '0')).join('').replace(/^(........)(....)(....)(....)/, '$1-$2-$3-$4-');
     return { id, code: 'VQ-' + id.slice(0, 8).toUpperCase(), name, gender, level, note: '' };
   }
   function appendImported(rows) {
@@ -137,11 +145,12 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance }) {
   }
   function discard() {
     setDraft(null);
+    setBaseVersion(null);
     setMetadata(null);
     onDirty(false);
   }
   async function save(go) {
-    if (outdated || locked || invalid) return;
+    if (!connected || !data || outdated || locked || invalid) return;
     const result = await mutate('save', { roster, ...metadata });
     if (result) {
       discard();
@@ -152,6 +161,7 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance }) {
   return <section id="athlete-roster" className="athlete-workflow">
     <h2>Quản lý VĐV · {EVENT_NAMES[config.mode]}</h2>
     <Feedback workflow={workflow} />
+    {!connected && <p>Có thể nhập trước. Cần kết nối D1 để lưu danh sách và bắt đầu điểm danh.</p>}
     <p>{draft ? 'Có thay đổi chưa lưu' : data?.rosterVersion ? 'Đã lưu vào D1' : 'Chưa có danh sách chính thức'}</p>
     {locked && data && <p>Danh sách đã khóa. {data.phase === 'CLOSED' && 'Mở lại điểm danh để chỉnh sửa.'}</p>}
     {outdated && <p role="alert">Danh sách chính thức đã thay đổi trên thiết bị khác. Hủy bản sửa này để tải danh sách mới.</p>}
@@ -162,7 +172,7 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance }) {
       <Sort order={order} onChange={setOrder} />
       <button onClick={() => setOrder('skill-desc')}>Tự động sắp xếp theo trình độ</button>
     </div>
-    <fieldset disabled={locked || !!action || importBusy}>
+    <fieldset disabled={Boolean(locked) || !!action}>
       <div className="workflow-tools">
         <label>Tên giải <input maxLength={120} value={metadata?.title ?? data?.title ?? ''} onChange={e => {
           setMetadata({ ...metadata, title: e.target.value }); edit(roster);
@@ -172,7 +182,12 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance }) {
         }} /></label>
       </div>
       <div className="workflow-tools">
-        <button onClick={() => edit([...roster, newPlayer()])}>Thêm VĐV</button>
+        <button type="button" onClick={() => {
+          const player = newPlayer();
+          setQuery('');
+          setFocusId(player.id);
+          edit([...roster, player]);
+        }}>Thêm VĐV thủ công</button>
         <button onClick={() => edit([...roster, ...Array.from({ length: 5 }, () => newPlayer())])}>Thêm 5 dòng</button>
         {!roster.length && data?.legacyRoster?.length > 0 && <button onClick={() =>
           edit(data.legacyRoster.filter(row => row?.[0]?.trim()).map(row => newPlayer(...row.slice(0, 3))))}>Nhập bản nháp cũ</button>}
@@ -191,9 +206,10 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance }) {
         }}>Thêm đăng ký</button>
       </div>}
       <div className="workflow-tools">
-        <label>Nhập từ tệp hoặc ảnh
-          <input type="file" accept=".xlsx,.csv,.tsv,.txt,.png,.jpg,.jpeg,.webp,.bmp" onChange={importFile} />
-        </label>
+        <button type="button" disabled={importBusy} onClick={() => listFile.current.click()}>Chọn tập tin danh sách</button>
+        <input hidden type="file" ref={listFile} accept=".xlsx,.csv,.tsv,.txt" onChange={importFile} />
+        <button type="button" disabled={importBusy} onClick={() => imageFile.current.click()}>Chọn ảnh danh sách</button>
+        <input hidden type="file" ref={imageFile} accept=".png,.jpg,.jpeg,.webp,.bmp" onChange={importFile} />
       </div>
       {importBusy && <p role="status">Đang đọc tệp{importProgress === null ? '…' : ` · OCR ${importProgress}%`}</p>}
       {importError && <p role="alert">{importError}</p>}
@@ -226,7 +242,7 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance }) {
             <span>{index + 1}{config.format === 'fixed' && config.pairing === 'registered'
               && <small> · Cặp {Math.floor(player.index / 2) + 1}</small>}</span>
             <label>Mã VĐV <input value={player.code} readOnly /></label>
-            <label>Họ tên <input value={player.name} onChange={e => update(player.id, 'name', e.target.value)} />
+            <label>Họ tên <input autoFocus={player.id === focusId} value={player.name} onChange={e => update(player.id, 'name', e.target.value)} />
               {duplicate && <small>Trùng tên</small>}</label>
             <label>Giới tính <select value={player.gender}
               onChange={e => update(player.id, 'gender', e.target.value)}>

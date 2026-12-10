@@ -1,7 +1,7 @@
 {
   "id": "full-e2e-verify-1795848139417",
   "phase": "NOT READY · Còn chờ nghiệm thu UI toàn giải và Cloudflare production",
-  "updatedAt": "2026-12-09T18:41:37.576Z",
+  "updatedAt": "2026-12-10T01:33:12.584Z",
   "lastCompletedTestCase": "QA-05-08",
   "blockers": [
     "BUG-0007 P1: lịch dùng chung trùng sân và VĐV; BUG-0005/BUG-0006 còn chờ nghiệm thu độc lập và các phạm vi chưa phủ."
@@ -11,25 +11,25 @@
   "server": {
     "status": "READY",
     "mode": "qa-local",
-    "pid": 18096,
-    "port": 12417,
-    "origin": "http://127.0.0.1:12417",
-    "btc": "http://127.0.0.1:12417/",
-    "viewer": "http://127.0.0.1:12417/viewer",
+    "pid": 27076,
+    "port": 8051,
+    "origin": "http://127.0.0.1:8051",
+    "btc": "http://127.0.0.1:8051/",
+    "viewer": "http://127.0.0.1:8051/viewer",
     "hashes": {
       "main.py": "14ffb34c340859f307b4834fdd51cb75803dd5059ef5ee3fc5a693d616d5bbd6",
-      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "5d6b1c99386acb6dc9a6da3f2d3eb74eda9e2e6433f605f9871e47ea3248f637"
+      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "1bd3133d6ffff7895cfb577c078172c12f6b3551eba879256c95dd605a150ae4"
     },
     "python": {
       "executable": "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
       "version": "3.13.5",
       "sqlite": "3.49.1"
     },
-    "database": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-mNzf0h\\vq-qa-12417.sqlite3",
-    "log": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-mNzf0h\\server.log",
-    "startedAt": "2026-12-09T18:40:08.970Z",
+    "database": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-jv59TZ\\vq-qa-8051.sqlite3",
+    "log": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-jv59TZ\\server.log",
+    "startedAt": "2026-12-10T01:32:03.873Z",
     "reused": false,
-    "evidence": "logs/server-bootstrap-2026-12-09T18-40-09-226Z.json"
+    "evidence": "logs/server-bootstrap-2026-12-10T01-32-04-128Z.json"
   },
   "browserEvidence": "logs/browser-bootstrap-2026-11-28T04-17-48-058Z.json",
   "registrationEvidence": "logs/ui-registration-8-2026-11-28T05-14-48-732Z.json",
@@ -162,11 +162,11 @@
   },
   "total": 71,
   "sourceVersion": {
-    "id": "93c45ab5b259-dee566a8d274",
-    "commit": "93c45ab5b259b9409217a13f010c9ff521bb32d6",
+    "id": "ddd6c5d1e34a-e79b50f1c19f",
+    "commit": "ddd6c5d1e34a3bb6d0a1e167624b4486b2745463",
     "hashes": {
       ".openai/hosting.json": "444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a",
-      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "8bfb66b7485ce43f915cc7a0059cb85506a814b534769acf4e2bef54dbe55647",
+      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "1bd3133d6ffff7895cfb577c078172c12f6b3551eba879256c95dd605a150ae4",
       "db.sql": "d0017dcb91e0e6e7f2446232eda388cceefcea51621a3db6d9245e6fac4fadcb",
       "index.html": "a24c1dee1df87a7b740e419e49fa0f0e59c5f6a1e61054bd0b12990477f1fb8c",
       "main.py": "14ffb34c340859f307b4834fdd51cb75803dd5059ef5ee3fc5a693d616d5bbd6",
@@ -194,7 +194,7 @@
       "src/components/modals/NodeDetailModal.jsx": "4f6a20867a04401fd45ddc02e14f05acc27c4a35a82857c4e3da68698f5be982",
       "src/components/modals/ResultEditorModal.jsx": "3f0bc903bb3553f51b09c23c64f3156b2f408b5c6e5231fb8ad3fa56485a713d",
       "src/components/modals/RoundRosterModal.jsx": "adb63fbb00e9fb53045186201bbb599b44da834d3b42a10ed39ed7608397b724",
-      "src/components/pages/AthleteWorkflowPages.jsx": "b159f1a98ec72e1864cc511ca79bf3d278f4ff8d673dbcf0d0b8896a9b569c10",
+      "src/components/pages/AthleteWorkflowPages.jsx": "2798a7eca23c5e82e8a08b04c872c59f187fcf1dd32db078bacc77a6819a7634",
       "src/components/pages/CourtsPage.jsx": "9d6bf4d1a78a92b7f5eca94caeef8b8a1001add1e6c2f5d3a67fc09a8ab14603",
       "src/components/pages/ExportPage.jsx": "76044b656f7932ae58e88e1ee71d5d9bce37f897ef1ca3b36685a8c0509c3380",
       "src/components/pages/GraphPage.jsx": "2baa6dc74f6c24bf9dfc76f1bddde3a5e4f5828e8c9c6b09a1d33c1c50d4eb5c",
@@ -205,7 +205,7 @@
       "src/components/viewer/LiveViewer.jsx": "2d19eec2a12cd9e3d0c77c5363d325291fda047827fe7fc5eac62bf2c1814dd7",
       "src/engine/constants.js": "6b0631c130f380bc061ab2310703257283665c7e975f43590b878c09ba552ca6",
       "src/engine/tournamentEngine.js": "ac556049a2bc7aa0ddf36c5be3f0a561b600e89480fc52e8daa92bf66a2a7cd9",
-      "src/hooks/useAthleteWorkflow.js": "73de7fc61ed6c6fc00455803b462970775f057d5ee01db6ef055e842aa6ff54b",
+      "src/hooks/useAthleteWorkflow.js": "9ff53dc6da866d09b3bec504a8de26ac37532f69318e55c4c6fc8886277014bf",
       "src/hooks/useLiveViewer.js": "4e918037550cc67e04b784b99feaf6f9df76c74484661f163526c374de97f7ee",
       "src/hooks/useTournamentStore.js": "06d5fb94f6863bca42ee7ad0d4175ac5a0997c7f47df8f14d150089ea8202b97",
       "src/main.jsx": "ed7ea9b736b0ad02b42f4f737b7f48b8bb8245e277e54f0b1fe15840a3b77e8c",
@@ -222,8 +222,8 @@
       "vite.config.js": "45d57c1307694d341ef15016f69ed5bf68435856540c8c38f552d13c9fdb78c2",
       "worker.mjs": "09bd51994b900e2d825ba20ba5d252a029dc109406b3a61df51f5bf21658de0b"
     },
-    "gitStatus": "M Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html\n M package-lock.json\n M package.json\n M src/App.jsx\n M src/components/pages/AthleteWorkflowPages.jsx\n M src/components/pages/SetupPage.jsx\n M src/worker/athleteWorkflow.js\n?? src/services/athleteImport.js",
-    "diffSummary": "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html |  43 +++-\n package-lock.json                               | 286 +++++++++++++++++++++++-\n package.json                                    |   5 +-\n src/App.jsx                                     |   4 +-\n src/components/pages/AthleteWorkflowPages.jsx   |  83 +++++--\n src/components/pages/SetupPage.jsx              |   1 +\n src/worker/athleteWorkflow.js                   |  12 +-\n 7 files changed, 398 insertions(+), 36 deletions(-)"
+    "gitStatus": "M Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html\n M src/components/pages/AthleteWorkflowPages.jsx\n M src/hooks/useAthleteWorkflow.js",
+    "diffSummary": "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html | 32 +++++++++----------\n src/components/pages/AthleteWorkflowPages.jsx   | 42 +++++++++++++++++--------\n src/hooks/useAthleteWorkflow.js                 | 16 +++++++---\n 3 files changed, 57 insertions(+), 33 deletions(-)"
   },
   "remaining": [
     {

@@ -1,6 +1,6 @@
 # Báo cáo QA
 
-Source 93c45ab5b259-dee566a8d274 · 2026-12-09T18:41:37.576Z
+Source ddd6c5d1e34a-e79b50f1c19f · 2026-12-10T01:33:12.584Z
 
 28 nhóm · 71 test case · 1.4% đạt
 
@@ -28,6 +28,7 @@ Nghiệp vụ thiết yếu chưa đạt: QA-05-01, QA-07-01, QA-07-03, QA-08-01
 - QA-08-06 · PASS · 9 mô phỏng Engine hoàn tất. Giải QA 14 đội ghi kết quả, qua các vòng và kết thúc qua API, podium khớp Viewer. · [athlete-workflow-d1-qa.log](logs/athlete-workflow-d1-qa.log)
 - QA-25-02 · PASS · Wrangler local áp dụng migration và deploy dry-run. SQLite kiểm tra migration lặp và rollback nguyên tử. · [athlete-workflow-d1-qa.log](logs/athlete-workflow-d1-qa.log)
 - QA-05-08 · PASS · Chrome nhập CSV, XLSX, PNG thành công. Worker lưu hồ sơ thiếu, chặn bốc thăm, rồi cho phép bốc thăm khi đã bổ sung. · [athlete-import-qa.log](logs/athlete-import-qa.log)
+- QA-05-08 · PASS · Hai nút mở hộp chọn tệp thực. Ba cách nhập hoạt động, giữ bản ghi cũ, lưu 5 VĐV, bốc thăm đúng 4 VĐV có mặt. · [athlete-picker-regression-qa.log](logs/athlete-picker-regression-qa.log)
 
 ## Lỗi tồn đọng và tái phát
 
@@ -38,6 +39,7 @@ Nghiệp vụ thiết yếu chưa đạt: QA-05-01, QA-07-01, QA-07-03, QA-08-01
 - BUG-0005 · P2 · FIXED · Viewer giữ tỷ số và đội thắng cũ trong popup đang mở
 - BUG-0006 · P0 · FIXED · Chốt thể lệ giải thật chặn đảo cặp sau lượt 2
 - BUG-0007 · P1 · OPEN · Lịch từng nội dung chiếm cùng sân và xếp trùng giờ VĐV đăng ký chéo
+- BUG-0008 · P2 · FIXED · Khóa nhầm nhập VĐV và chọn tệp khi API chưa kết nối
 
 ## Trở ngại xác định
 

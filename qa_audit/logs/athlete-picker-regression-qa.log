@@ -1,0 +1,7 @@
+Chrome baseline ddd6c5d: HTTP 503 from athlete API disabled the file selector and manual entry.
+PASS npm run build. PASS Chrome actual button clicks emitted native filechooser events for CSV and PNG.
+PASS Manual entry, CSV preview, OCR PNG preview independently during simulated D1 connection failure; Save stayed disabled.
+PASS Reconnect merged draft additions with existing server row, retained previous ID and note, saved five rows.
+PASS Attendance unavailable before save; drawing disabled before CLOSED; one absent omitted.
+PASS Local D1 read-only SQLite query returned (5, DRAWN, 4) and exactly one draw audit record.
+Production D1 was not queried: Wrangler is not authenticated.

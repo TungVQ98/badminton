@@ -53,3 +53,10 @@ FIXED · P0 · QA-12-03
 OPEN · P1 · QA-13-04
 
 - 2026-11-28T06:43:09.635Z · OPEN · API của ba lịch mở màn có 24 cặp trùng sân và 1 cặp trùng VĐV. Engine lập lịch riêng theo từng state; không có bộ phân bổ sân hoặc hồ sơ VĐV dùng chung. [full-e2e-interleaved-1795848046624.jsonl](traces/full-e2e-interleaved-1795848046624.jsonl), [shared-schedule.png](screenshots/full-e2e-interleaved-1795848046624/shared-schedule.png)
+
+## BUG-0008 · Khóa nhầm nhập VĐV và chọn tệp khi API chưa kết nối
+
+FIXED · P2 · QA-05-08
+
+- 2026-12-10T01:33:12.584Z · OPEN · Chrome tái hiện với API trả 503 trên ddd6c5d. [athlete-picker-regression-qa.log](logs/athlete-picker-regression-qa.log)
+- 2026-12-10T01:33:12.584Z · FIXED · Tách nhập bản nháp khỏi điều kiện lưu D1, dùng nút chọn tệp và ảnh riêng. [athlete-picker-regression-qa.log](logs/athlete-picker-regression-qa.log)

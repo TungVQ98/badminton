@@ -5,6 +5,7 @@ export function useAthleteWorkflow(eventId) {
   const url = '/api/btc/athlete-workflow/' + encodeURIComponent(eventId);
   const [data, setData] = useState(null);
   const [connected, setConnected] = useState(false);
+  const [connectionError, setConnectionError] = useState('');
   const [error, setError] = useState('');
   const [action, setAction] = useState('');
   const busy = useRef(false);
@@ -14,18 +15,25 @@ export function useAthleteWorkflow(eventId) {
     try {
       const response = await authFetch(url, { cache: 'no-store', signal });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error);
+      if (!response.ok) throw new Error(result.error || 'Không tải được danh sách từ máy chủ.');
       if (request !== generation.current || signal?.aborted) return;
       setConnected(true);
+      setConnectionError('');
       setData(previous => previous?.eventId === eventId && previous.version > result.version ? previous : result);
-    } catch {
-      if (request === generation.current && !signal?.aborted) setConnected(false);
+    } catch (exception) {
+      if (request === generation.current && !signal?.aborted) {
+        setConnected(false);
+        setConnectionError(exception instanceof SyntaxError
+          ? 'Máy chủ chưa cung cấp API quản lý VĐV.'
+          : exception.message);
+      }
     }
   }, [eventId, url]);
 
   useEffect(() => {
     const controller = new AbortController();
     setConnected(false);
+    setConnectionError('');
     setError('');
     void refresh(controller.signal);
     const synchronize = () => { if (!busy.current) void refresh(controller.signal); };
@@ -64,5 +72,5 @@ export function useAthleteWorkflow(eventId) {
       setAction('');
     }
   }
-  return { data: data?.eventId === eventId ? data : null, connected, error, action, mutate };
+  return { data: data?.eventId === eventId ? data : null, connected, connectionError, error, action, mutate };
 }

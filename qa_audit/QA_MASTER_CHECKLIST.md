@@ -2,7 +2,7 @@
 
 Nguồn dữ liệu [QA_TEST_REGISTRY.json](QA_TEST_REGISTRY.json). Chỉnh registry và chạy `node qa_audit/sync.mjs`. Các mã đã cấp được giữ nguyên.
 
-Source 93c45ab5b259-dee566a8d274 · 2026-12-09T18:41:37.576Z
+Source ddd6c5d1e34a-e79b50f1c19f · 2026-12-10T01:33:12.584Z
 
 PASS 1 · FAIL 1 · RETEST 44 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN PROGRESS 0
 
@@ -165,11 +165,11 @@ PASS 1 · FAIL 1 · RETEST 44 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN 
 - [x] **PASS · QA-05-08 · Nhập VĐV từ Thiết lập, tệp và ảnh**
   - Trang/route và điều kiện: Thiết lập và Bốc thăm · Chrome headless và Wrangler D1 local
   - Dữ liệu và kỳ vọng: CSV, XLSX, PNG và VĐV thiếu giới tính/trình độ → Xem trước, thêm, lưu D1; chỉ chặn bốc thăm khi thông tin của VĐV có mặt còn thiếu
-  - Kết quả thực tế: Chrome nhập CSV, XLSX, PNG thành công. Worker lưu hồ sơ thiếu, chặn bốc thăm, rồi cho phép bốc thăm khi đã bổ sung.
-  - Lần gần nhất: 2026-12-09T18:41:37.576Z · Source: 93c45ab5b259-dee566a8d274 · Số lần: 1
+  - Kết quả thực tế: Hai nút mở hộp chọn tệp thực. Ba cách nhập hoạt động, giữ bản ghi cũ, lưu 5 VĐV, bốc thăm đúng 4 VĐV có mặt.
+  - Lần gần nhất: 2026-12-10T01:33:12.584Z · Source: ddd6c5d1e34a-e79b50f1c19f · Số lần: 2
   - Module/dependency: Nhập VĐV, OCR Tesseract, D1, Cổng bốc thăm
-  - Tệp/SHA-256: src/App.jsx `3eaa18ea4fb79c8f4c66e30f61da3c52f7b51f7a7ad8492f52b5e85ff8d87c02`, src/components/pages/SetupPage.jsx `9d3e2f922035bac81a31b26e2720be6aad90f503fc4e972b3f391adbe9ca4132`, src/components/pages/AthleteWorkflowPages.jsx `b159f1a98ec72e1864cc511ca79bf3d278f4ff8d673dbcf0d0b8896a9b569c10`, src/services/athleteImport.js `6a74c1427bf71c748932b0c97d85546f5095f01051e60cac1b59e0cc68d54057`, src/worker/athleteWorkflow.js `af5f0b01c8466af767e79e40c54004cd11fd92f494ee9f55d72991a1daf5519c`
-  - Bug: — · Bằng chứng: [athlete-import-qa.log](logs/athlete-import-qa.log) · Automation: —
+  - Tệp/SHA-256: src/App.jsx `3eaa18ea4fb79c8f4c66e30f61da3c52f7b51f7a7ad8492f52b5e85ff8d87c02`, src/components/pages/SetupPage.jsx `9d3e2f922035bac81a31b26e2720be6aad90f503fc4e972b3f391adbe9ca4132`, src/components/pages/AthleteWorkflowPages.jsx `2798a7eca23c5e82e8a08b04c872c59f187fcf1dd32db078bacc77a6819a7634`, src/services/athleteImport.js `6a74c1427bf71c748932b0c97d85546f5095f01051e60cac1b59e0cc68d54057`, src/worker/athleteWorkflow.js `af5f0b01c8466af767e79e40c54004cd11fd92f494ee9f55d72991a1daf5519c`, src/hooks/useAthleteWorkflow.js `9ff53dc6da866d09b3bec504a8de26ac37532f69318e55c4c6fc8886277014bf`
+  - Bug: BUG-0008 · Bằng chứng: [athlete-picker-regression-qa.log](logs/athlete-picker-regression-qa.log) · Automation: —
   - Lý do kiểm thử lại: —
 
 ## QA-06 · Quản lý vận động viên

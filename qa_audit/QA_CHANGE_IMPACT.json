@@ -1,60 +1,32 @@
 {
-  "at": "2026-12-09T18:41:37.576Z",
-  "from": "93c45ab5b259-f495d6a374f4",
-  "to": "93c45ab5b259-dee566a8d274",
+  "at": "2026-12-10T01:33:12.584Z",
+  "from": "ddd6c5d1e34a-dee566a8d274",
+  "to": "ddd6c5d1e34a-e79b50f1c19f",
   "changed": [
     {
       "file": "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-      "before": "696fc60e425835124f2047ae53c3519068ee654fd3b3780d22f05280ab455d2d",
-      "after": "8bfb66b7485ce43f915cc7a0059cb85506a814b534769acf4e2bef54dbe55647"
-    },
-    {
-      "file": "package-lock.json",
-      "before": "3fb598db65463b939aa7101ef0a8674df819c7e2c0685e2bf6906922c19becde",
-      "after": "5f7ee1e1b77f9a426204d539ff4d0e6b873e42af8d9d698721fa9e70228941d2"
-    },
-    {
-      "file": "package.json",
-      "before": "2d6c7c7336979e7098fec70153650f9e69b24d6403bdb96a1736e748c287fc5b",
-      "after": "3cb8f7f036f62989ebc333bfa5189685ee8d40de8f92d1adf92acc26fae5e3cb"
-    },
-    {
-      "file": "src/App.jsx",
-      "before": "c1b326b0a119a8e7b5512868b3fddc1c613db4a712d7b1d89055393d11c61edb",
-      "after": "3eaa18ea4fb79c8f4c66e30f61da3c52f7b51f7a7ad8492f52b5e85ff8d87c02"
+      "before": "8bfb66b7485ce43f915cc7a0059cb85506a814b534769acf4e2bef54dbe55647",
+      "after": "1bd3133d6ffff7895cfb577c078172c12f6b3551eba879256c95dd605a150ae4"
     },
     {
       "file": "src/components/pages/AthleteWorkflowPages.jsx",
-      "before": "7c811faae75de48b69605049ad241f9945ece30a3b444ebc581e477ff51eaf30",
-      "after": "b159f1a98ec72e1864cc511ca79bf3d278f4ff8d673dbcf0d0b8896a9b569c10"
+      "before": "b159f1a98ec72e1864cc511ca79bf3d278f4ff8d673dbcf0d0b8896a9b569c10",
+      "after": "2798a7eca23c5e82e8a08b04c872c59f187fcf1dd32db078bacc77a6819a7634"
     },
     {
-      "file": "src/components/pages/SetupPage.jsx",
-      "before": "e2dc836be1cebc6e534919c05c0748a30a6ead8f3b548550f60609153319a1d5",
-      "after": "9d3e2f922035bac81a31b26e2720be6aad90f503fc4e972b3f391adbe9ca4132"
-    },
-    {
-      "file": "src/worker/athleteWorkflow.js",
-      "before": "8ee341c79e7915a5a1d888f3e0a633a68a7dc09df748bad7fbab9eecd7da1065",
-      "after": "af5f0b01c8466af767e79e40c54004cd11fd92f494ee9f55d72991a1daf5519c"
-    },
-    {
-      "file": "src/services/athleteImport.js",
-      "before": null,
-      "after": "6a74c1427bf71c748932b0c97d85546f5095f01051e60cac1b59e0cc68d54057"
+      "file": "src/hooks/useAthleteWorkflow.js",
+      "before": "73de7fc61ed6c6fc00455803b462970775f057d5ee01db6ef055e842aa6ff54b",
+      "after": "9ff53dc6da866d09b3bec504a8de26ac37532f69318e55c4c6fc8886277014bf"
     }
   ],
-  "unmapped": [
-    "package-lock.json"
-  ],
+  "unmapped": [],
   "affected": [
     {
       "id": "QA-01-01",
       "fromStatus": "BLOCKED",
       "status": "BLOCKED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -62,8 +34,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -71,8 +42,7 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -80,8 +50,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -89,8 +58,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -98,8 +66,7 @@
       "fromStatus": "BLOCKED",
       "status": "BLOCKED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -107,8 +74,7 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -116,8 +82,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -125,8 +90,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -134,8 +98,7 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -143,8 +106,7 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -152,8 +114,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -161,8 +122,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -170,8 +130,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -179,8 +138,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -188,8 +146,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -197,8 +154,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -206,8 +162,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -215,8 +170,7 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -224,8 +178,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -233,8 +186,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -242,8 +194,7 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -251,8 +202,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -260,8 +210,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -269,8 +218,7 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -278,8 +226,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -287,8 +234,7 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -296,8 +242,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -305,8 +250,7 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -314,8 +258,7 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -323,8 +266,7 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -332,16 +274,7 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
-      ]
-    },
-    {
-      "id": "QA-17-01",
-      "fromStatus": "RETEST",
-      "status": "RETEST",
-      "reason": [
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -349,32 +282,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
-      ]
-    },
-    {
-      "id": "QA-18-01",
-      "fromStatus": "RETEST",
-      "status": "RETEST",
-      "reason": [
-        "Phạm vi chưa rõ: package-lock.json"
-      ]
-    },
-    {
-      "id": "QA-18-02",
-      "fromStatus": "RETEST",
-      "status": "RETEST",
-      "reason": [
-        "Phạm vi chưa rõ: package-lock.json"
-      ]
-    },
-    {
-      "id": "QA-19-01",
-      "fromStatus": "NOT TESTED",
-      "status": "NOT TESTED",
-      "reason": [
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -382,8 +290,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -391,8 +298,7 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -400,16 +306,7 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
-      ]
-    },
-    {
-      "id": "QA-21-01",
-      "fromStatus": "RETEST",
-      "status": "RETEST",
-      "reason": [
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -417,8 +314,7 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -426,24 +322,7 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
-      ]
-    },
-    {
-      "id": "QA-22-02",
-      "fromStatus": "RETEST",
-      "status": "RETEST",
-      "reason": [
-        "Phạm vi chưa rõ: package-lock.json"
-      ]
-    },
-    {
-      "id": "QA-23-01",
-      "fromStatus": "RETEST",
-      "status": "RETEST",
-      "reason": [
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -451,8 +330,7 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -460,8 +338,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -469,8 +346,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -478,8 +354,7 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -487,8 +362,7 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -496,8 +370,7 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -505,8 +378,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -514,8 +386,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -523,8 +394,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -532,8 +402,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -541,8 +410,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -550,8 +418,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -559,8 +426,7 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -568,8 +434,7 @@
       "fromStatus": "FAIL",
       "status": "FAIL",
       "reason": [
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
@@ -577,86 +442,49 @@
       "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: src/components/pages/SetupPage.jsx",
-        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html"
       ]
     },
     {
       "id": "QA-05-04",
-      "fromStatus": "PASS",
+      "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
         "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
-        "SHA-256: src/worker/athleteWorkflow.js",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: src/hooks/useAthleteWorkflow.js"
       ]
     },
     {
       "id": "QA-05-05",
-      "fromStatus": "PASS",
+      "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
         "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
-        "SHA-256: src/worker/athleteWorkflow.js",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: src/hooks/useAthleteWorkflow.js"
       ]
     },
     {
       "id": "QA-05-06",
-      "fromStatus": "PASS",
+      "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: src/worker/athleteWorkflow.js",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: src/hooks/useAthleteWorkflow.js"
       ]
     },
     {
       "id": "QA-05-07",
-      "fromStatus": "PASS",
+      "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
-        "SHA-256: src/worker/athleteWorkflow.js",
-        "Phạm vi chưa rõ: package-lock.json"
-      ]
-    },
-    {
-      "id": "QA-07-04",
-      "fromStatus": "PASS",
-      "status": "RETEST",
-      "reason": [
-        "SHA-256: src/worker/athleteWorkflow.js",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: src/components/pages/AthleteWorkflowPages.jsx"
       ]
     },
     {
       "id": "QA-28-02",
-      "fromStatus": "PASS",
+      "fromStatus": "RETEST",
       "status": "RETEST",
       "reason": [
-        "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
-        "SHA-256: src/App.jsx",
-        "Phạm vi chưa rõ: package-lock.json"
-      ]
-    },
-    {
-      "id": "QA-08-06",
-      "fromStatus": "PASS",
-      "status": "RETEST",
-      "reason": [
-        "SHA-256: src/worker/athleteWorkflow.js",
-        "Phạm vi chưa rõ: package-lock.json"
-      ]
-    },
-    {
-      "id": "QA-25-02",
-      "fromStatus": "PASS",
-      "status": "RETEST",
-      "reason": [
-        "SHA-256: src/worker/athleteWorkflow.js",
-        "SHA-256: package.json",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: src/components/pages/AthleteWorkflowPages.jsx"
       ]
     },
     {
@@ -664,30 +492,16 @@
       "fromStatus": "NOT TESTED",
       "status": "NOT TESTED",
       "reason": [
-        "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
-        "SHA-256: src/worker/athleteWorkflow.js",
-        "Phạm vi chưa rõ: package-lock.json"
-      ]
-    },
-    {
-      "id": "QA-17-03",
-      "fromStatus": "BLOCKED",
-      "status": "BLOCKED",
-      "reason": [
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: src/components/pages/AthleteWorkflowPages.jsx"
       ]
     },
     {
       "id": "QA-05-08",
-      "fromStatus": "NOT TESTED",
-      "status": "NOT TESTED",
+      "fromStatus": "PASS",
+      "status": "RETEST",
       "reason": [
-        "SHA-256: src/App.jsx",
-        "SHA-256: src/components/pages/SetupPage.jsx",
         "SHA-256: src/components/pages/AthleteWorkflowPages.jsx",
-        "SHA-256: src/services/athleteImport.js",
-        "SHA-256: src/worker/athleteWorkflow.js",
-        "Phạm vi chưa rõ: package-lock.json"
+        "SHA-256: src/hooks/useAthleteWorkflow.js"
       ]
     }
   ],
