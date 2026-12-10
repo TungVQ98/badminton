@@ -193,14 +193,15 @@ function OrganizerConsole({ user, onLogout }) {
               onPreviewPlan={store.computePlanPreview}
               onGoOverview={() => selectPage('overview')}
               onGoAthletePool={() => selectPage('pool')}
+              onGoRoster={() => selectPage('athletes')}
             />
           )}
 
-          {(store.page === 'setup' || store.page === 'athletes') && <AthleteRosterPage key={store.eventId} workflow={workflow} config={store.cfg}
+          {store.page === 'athletes' && <AthleteRosterPage key={store.eventId} workflow={workflow} config={store.cfg}
             onDirty={value => { dirty.current = value; }} onAttendance={() => selectPage('attendance')}
             onPool={() => selectPage('pool')} />}
-          {store.page === 'pool' && <AthleteRosterPage key="pool" pool workflow={workflow} config={{ ...store.cfg, mode: 'mixed' }}
-            onDirty={value => { dirty.current = value; }} onPool={() => selectPage('athletes')} />}
+          {store.page === 'pool' && <AthleteRosterPage key={`pool-${store.eventId}`} pool workflow={workflow} config={{ ...store.cfg, mode: 'mixed' }}
+            sourceEventId={store.eventId} onDirty={value => { dirty.current = value; }} onPool={() => selectPage('athletes')} />}
           {store.page === 'attendance' && <AttendancePage key={store.eventId} workflow={workflow} eventId={store.eventId}
             onSelectEvent={selectEvent} onDraw={() => selectPage('draw')} />}
           {store.page === 'draw' && <DrawWorkflowPage key={store.eventId} workflow={workflow} config={store.cfg}

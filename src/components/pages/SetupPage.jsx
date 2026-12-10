@@ -91,14 +91,18 @@ export function SetupPage({
   onPreviewPlan,
   onGoOverview,
   onGoAthletePool,
+  onGoRoster,
 }) {
   const assigned = workflow.data?.courtPlan?.allocations[cfg.mode];
   const previewConfig = assigned ? { ...cfg, courtIds: assigned, courts: assigned.length } : cfg;
   return (
     <section>
-      <h2>1. Thiết lập giải</h2>
-      <button type="button" onClick={onGoAthletePool}>Danh sách VĐV chung</button>
-      <p><a href="#athlete-roster">Nhập danh sách VĐV từ máy hoặc từ ảnh</a></p>
+      <h2>Thiết lập giải</h2>
+      <div className="btn-row">
+        <button type="button" onClick={onGoAthletePool}>1. Nhập VĐV chung</button>
+        <button type="button" onClick={onGoRoster}>2. Chọn VĐV cho nội dung</button>
+      </div>
+      <CourtAllocation workflow={workflow} fallbackInput={courtInput} onDirty={onCourtDirty} />
       <div className="fields">
         <label>
           Thể thức
@@ -109,7 +113,7 @@ export function SetupPage({
         </label>
 
         <label>
-          Số VĐV
+          Số VĐV dự kiến
           <input
             id="n"
             type="number"
@@ -131,6 +135,10 @@ export function SetupPage({
           </label>
         )}
 
+      </div>
+      <details className="panel-details">
+        <summary>Cài đặt nâng cao</summary>
+        <div className="fields">
         {Object.entries(CONFIG_FIELD_LABELS)
           .filter(([k]) => k !== 'n' && (k !== 'courts' || !assigned))
           .map(([k, label]) => (
@@ -176,8 +184,8 @@ export function SetupPage({
             </select>
           </label>
         )}
-      </div>
-      <CourtAllocation workflow={workflow} fallbackInput={courtInput} onDirty={onCourtDirty} />
+        </div>
+      </details>
 
       {!assigned && courtStatus && (
         <p id="court-settings-status" role="status" className="callout callout-info">

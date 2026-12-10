@@ -112,7 +112,15 @@ function validatedRoster(raw, eventId, doc) {
     requireCondition(note.length <= 500 && (level === '' || SKILL_LEVELS.includes(level)), 'Trình độ hoặc ghi chú không hợp lệ.');
     requireCondition(gender === '' || ((gender === 'nam' || gender === 'nữ') && (['mixed', 'pool'].includes(eventId) || gender === eventId)), 'Giới tính không phù hợp.');
     const pooled = doc.pool?.roster.find(row => row.id === id);
-    const previous = pooled ?? doc.events[eventId]?.roster.find(row => row.id === id);
+    const registered = doc.events[eventId]?.roster.find(row => row.id === id);
+    if (eventId !== 'pool' && !registered) {
+      requireCondition(pooled, 'Thêm VĐV vào Danh sách VĐV chung trước khi đăng ký nội dung.');
+      requireCondition(pooled.gender && (eventId === 'mixed' || pooled.gender === eventId),
+        'Bổ sung giới tính phù hợp trong Danh sách VĐV chung trước khi đăng ký.');
+      requireCondition(gender === pooled.gender && name === pooled.name,
+        'Thông tin VĐV đã đổi. Hãy chọn lại từ Danh sách VĐV chung.');
+    }
+    const previous = pooled ?? registered;
     requireCondition(!previous || previous.code === code, 'Mã VĐV đã cấp phải nhất quán.');
     for (const [otherId, other] of Object.entries(doc.events)) {
       if (otherId === eventId) continue;
@@ -146,6 +154,8 @@ export function registerAthleteWorkflow(app, authenticate) {
         poolRoster: doc.pool?.roster ?? [],
         events: Object.keys(EVENT_NAMES).map(id => view(doc, id, tournament)),
         legacyRoster: tournament?.drafts?.[eventId]?.roster ?? [],
+        ...(isPool ? { legacyRosters: Object.fromEntries(Object.keys(EVENT_NAMES)
+          .map(id => [id, tournament?.drafts?.[id]?.roster ?? []])) } : {}),
       });
       if (c.req.method === 'GET') return c.json({ version, ...current, ...response() });
       let body;

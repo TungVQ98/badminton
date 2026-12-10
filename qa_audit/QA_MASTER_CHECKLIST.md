@@ -2,9 +2,9 @@
 
 Nguồn dữ liệu [QA_TEST_REGISTRY.json](QA_TEST_REGISTRY.json). Chỉnh registry và chạy `node qa_audit/sync.mjs`. Các mã đã cấp được giữ nguyên.
 
-Source c6e198a34f86-f6c01b3356ab · 2026-12-10T02:57:24.655Z
+Source d14d3db02741-d54efcfb3fd4 · 2026-12-10T03:11:21.935Z
 
-PASS 1 · FAIL 1 · RETEST 48 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN PROGRESS 0
+PASS 2 · FAIL 1 · RETEST 49 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN PROGRESS 0
 
 ## Quy trình mỗi phiên
 
@@ -189,6 +189,15 @@ PASS 1 · FAIL 1 · RETEST 48 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN 
   - Tệp/SHA-256: src/components/pages/AthleteWorkflowPages.jsx `5f8f8d9a45005b2dc9141fc32661a30177fff53cfef9cb798558628e6179bdbf`
   - Bug: — · Bằng chứng: [athlete-given-name-sort.log](logs/athlete-given-name-sort.log) · Automation: —
   - Lý do kiểm thử lại: SHA-256: src/components/pages/AthleteWorkflowPages.jsx · Phạm vi chưa rõ: src/hooks/useTournamentStore.js
+- [x] **PASS · QA-05-11 · Quản lý VĐV theo hồ sơ chung**
+  - Trang/route và điều kiện: Thiết lập, Danh sách chung và Quản lý VĐV · Chrome và Wrangler D1 local
+  - Dữ liệu và kỳ vọng: CSV/XLSX dạng dán, OCR PNG, hồ sơ thiếu hoặc sai giới tính → Chỉ hồ sơ chung có giới tính phù hợp được đăng ký mới. Thiết lập không lặp màn nhập.
+  - Kết quả thực tế: Chrome xếp hạng, lọc và nhập; API chặn đăng ký sai, Chrome cho chọn sau khi cập nhật giới tính đúng.
+  - Lần gần nhất: 2026-12-10T03:11:21.935Z · Source: d14d3db02741-d54efcfb3fd4 · Số lần: 1
+  - Module/dependency: src/App.jsx, src/components/pages/AthleteWorkflowPages.jsx, src/components/pages/SetupPage.jsx, src/styles/app.css, src/worker/athleteWorkflow.js
+  - Tệp/SHA-256: src/App.jsx `09249b47bd71c4fe217bee87e89c5df0e266e09309546a694a72acd35170da6a`, src/components/pages/AthleteWorkflowPages.jsx `1fddea4e503bf415a4d1a2b070c13257d413d7c5737be3007f32c483d40fb2c8`, src/components/pages/SetupPage.jsx `067477c35ed7f736f185c9877a42c595a1e1d0f08c1f53104f22ec9a78e059f6`, src/styles/app.css `942c55e5fea18078f833cf40af87271edeb921988621518af5537cc7c0b9a859`, src/worker/athleteWorkflow.js `7d396a79806ecf06b450bc63101cd39d024c5c9318e63bb475c8802901236794`
+  - Bug: — · Bằng chứng: [pool-registration-ui-audit.log](logs/pool-registration-ui-audit.log) · Automation: —
+  - Lý do kiểm thử lại: —
 
 ## QA-06 · Quản lý vận động viên
 
@@ -465,7 +474,7 @@ PASS 1 · FAIL 1 · RETEST 48 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN 
   - Tệp/SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html `e55b4864401f987dd84579bb67675ed3cb5cec8c53c157df37e863ad0f2389a5`
   - Bug: BUG-0007 · Bằng chứng: [full-e2e-interleaved-1795848046624.jsonl](traces/full-e2e-interleaved-1795848046624.jsonl), [shared-schedule.png](screenshots/full-e2e-interleaved-1795848046624/shared-schedule.png) · Automation: [full-e2e-firefox.mjs](tests/full-e2e-firefox.mjs)
   - Lý do kiểm thử lại: —
-- [x] **PASS · QA-13-05 · Phân bổ sân riêng cho các nội dung**
+- [ ] **RETEST · QA-13-05 · Phân bổ sân riêng cho các nội dung**
   - Trang/route và điều kiện: Thiết lập, Bốc thăm, Worker và Viewer · Chrome và Wrangler D1 local; vận hành hai giải qua API
   - Dữ liệu và kỳ vọng: Đôi nam sân 3, 5, 7; đôi nữ sân 9; mỗi nội dung 16 đội → Chặn chọn trùng trên UI và API, lưu qua F5, khóa sau bốc thăm, lịch hoàn tất không trùng sân
   - Kết quả thực tế: Đạt Chrome, API và lịch sau 100 trận. Không có trận nào trùng sân giữa hai nội dung.
@@ -473,7 +482,7 @@ PASS 1 · FAIL 1 · RETEST 48 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN 
   - Module/dependency: Phân bổ sân D1, Bốc thăm, Lịch sân
   - Tệp/SHA-256: src/App.jsx `0a8cda4b226f2f08a1009ff4b0713468f472ff6cdb77ebf6172a3ad909586d0e`, src/components/pages/CourtAllocation.jsx `2cfc29d97333a105d8445a11deb4a39a4d92781e679d05fb4a590c4bfd0dd4e9`, src/components/pages/SetupPage.jsx `f8c2e1d1dd7511c983d9ac985cb9d822e5c7547da9cb32e60e74402fccce54c4`, src/worker/athleteWorkflow.js `1ac6d6110ca98b3374c8cad0d61cea045eeae75114278ec64b874ffe5b19652c`, src/worker/index.js `acc8e7a3486cd7dbeb56d5b4ead2f796adc5c053df8c2f539308eb52b47385b4`
   - Bug: — · Bằng chứng: [court-allocation-qa.json](logs/court-allocation-qa.json) · Automation: —
-  - Lý do kiểm thử lại: —
+  - Lý do kiểm thử lại: SHA-256: src/App.jsx · SHA-256: src/components/pages/SetupPage.jsx · SHA-256: src/worker/athleteWorkflow.js
 
 ## QA-14 · Xác định thứ hạng và vô địch
 
@@ -726,6 +735,15 @@ PASS 1 · FAIL 1 · RETEST 48 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN 
   - Tệp/SHA-256: migrations/0001_athlete_workflow.sql `f9f3820a68e483e1e0aebc24f4041e825578f72b125424d249a5bba185c719e9`, src/worker/athleteWorkflow.js `8ee341c79e7915a5a1d888f3e0a633a68a7dc09df748bad7fbab9eecd7da1065`, package.json `2d6c7c7336979e7098fec70153650f9e69b24d6403bdb96a1736e748c287fc5b`
   - Bug: — · Bằng chứng: [athlete-workflow-d1-qa.log](logs/athlete-workflow-d1-qa.log) · Automation: —
   - Lý do kiểm thử lại: SHA-256: src/worker/athleteWorkflow.js · SHA-256: package.json · Phạm vi chưa rõ: package-lock.json
+- [x] **PASS · QA-25-03 · Smoke giao diện vận hành sau đổi luồng đăng ký**
+  - Trang/route và điều kiện: Chrome, Worker, D1 và Viewer · Chrome và Wrangler D1 local
+  - Dữ liệu và kỳ vọng: Giải QA đã đăng ký, điểm danh, chốt và bốc thăm → Các màn hình vận hành và xuất dữ liệu truy cập được; điểm số ghi đúng.
+  - Kết quả thực tế: Đạt điểm danh, khóa bốc thăm, phân sân, điều hành, sơ đồ, cây, xuất JSON/CSV và đọc kết quả qua Viewer. Chạy 9 hồi quy Engine.
+  - Lần gần nhất: 2026-12-10T03:11:21.935Z · Source: d14d3db02741-d54efcfb3fd4 · Số lần: 1
+  - Module/dependency: src/App.jsx, src/components/pages/AthleteWorkflowPages.jsx, src/worker/athleteWorkflow.js, src/components/viewer/LiveViewer.jsx
+  - Tệp/SHA-256: src/App.jsx `09249b47bd71c4fe217bee87e89c5df0e266e09309546a694a72acd35170da6a`, src/components/pages/AthleteWorkflowPages.jsx `1fddea4e503bf415a4d1a2b070c13257d413d7c5737be3007f32c483d40fb2c8`, src/worker/athleteWorkflow.js `7d396a79806ecf06b450bc63101cd39d024c5c9318e63bb475c8802901236794`, src/components/viewer/LiveViewer.jsx `2d19eec2a12cd9e3d0c77c5363d325291fda047827fe7fc5eac62bf2c1814dd7`
+  - Bug: — · Bằng chứng: [pool-registration-ui-audit.log](logs/pool-registration-ui-audit.log) · Automation: —
+  - Lý do kiểm thử lại: —
 
 ## QA-26 · Thiết lập giải
 

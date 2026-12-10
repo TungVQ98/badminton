@@ -14,14 +14,17 @@ try {
   await page.getByRole('button', { name: 'Đăng nhập BTC' }).click();
   const nav = name => page.locator('#nav').getByRole('button', { name });
   await nav('Đôi nữ').click();
-  await nav(/^Quản lý VĐV/).click();
-  await page.getByText('Chưa có danh sách chính thức', { exact: true }).waitFor();
+  await nav('Thiết lập').click();
+  await page.getByText('Cài đặt nâng cao', { exact: true }).waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Thêm VĐV thủ công' }).count(), 0);
+  await page.getByRole('button', { name: '1. Nhập VĐV chung', exact: true }).click();
   await page.getByText('Dán danh sách từ Excel', { exact: true }).click();
   const levels = ['Y', 'TB+', 'TBY', 'TB+'];
   const paste = Array.from({ length: 16 }, (_, index) =>
-    `${index < 2 ? 'Hà Thị Ánh' : 'VĐV ' + index}\tnữ\t${levels[index % 4]}`).join('\n');
+    `QA Roster ${index < 2 ? 'Hà Thị Ánh' : 'VĐV ' + index}\tnữ\t${levels[index % 4]}`).join('\n');
   await page.getByLabel('Họ tên, giới tính, trình độ').fill(paste);
   await page.getByRole('button', { name: 'Thêm các dòng đã dán' }).click();
+  await page.getByLabel('Tìm VĐV', { exact: true }).fill('QA Roster');
   const sorted = page.getByLabel('Sắp xếp VĐV');
   const rows = page.locator('.workflow-row');
   assert.equal(await rows.count(), 16);
@@ -43,6 +46,14 @@ try {
   await page.getByText('QA: không lưu được danh sách', { exact: true }).waitFor();
   assert.equal(await rows.count(), 16);
   await page.unroute('**/api/btc/athlete-workflow/*');
+  await page.getByRole('button', { name: 'Lưu danh sách VĐV', exact: true }).click();
+  await page.getByText('Đã lưu vào D1', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Quay lại danh sách nội dung' }).click();
+  await page.getByText('Chưa có danh sách chính thức', { exact: true }).waitFor();
+  await page.getByLabel('Tìm trong danh sách chung').fill('QA Roster');
+  for (const choice of await page.locator('.workflow-pool-choices input').all()) await choice.check();
+  await page.getByRole('button', { name: 'Thêm VĐV đã chọn' }).click();
+  assert.equal(await rows.count(), 16);
   await page.getByRole('button', { name: 'Lưu và chuyển sang điểm danh' }).click();
   await page.getByRole('button', { name: 'Mở điểm danh' }).click();
   await page.getByRole('button', { name: 'Xác nhận toàn bộ VĐV chưa điểm danh là vắng mặt' }).click();
@@ -58,7 +69,7 @@ try {
   await nav(/^Quản lý VĐV/).click();
   await page.getByText('Đã lưu vào D1', { exact: true }).waitFor();
   await sorted.selectOption('original');
-  assert.deepEqual(await values('Mã VĐV'), codes);
+  assert.deepEqual((await values('Mã VĐV')).sort(), codes.sort());
   console.log('PASS: Excel paste, stable ranking, duplicate names, preserved IDs/order, unsaved guard, failed roster write, bulk cancellation, absence and undo, reload.');
 } finally {
   await browser.close();

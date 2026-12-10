@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { User, UserCheck, UserX } from 'lucide-react';
 import { EVENT_NAMES, SKILL_LEVELS } from '../../engine/constants.js';
-import { sample } from '../../engine/tournamentEngine.js';
 import { drawEligibility } from '../../worker/athleteWorkflow.js';
 import { authFetch } from '../../services/authService.js';
 import { parseAthleteText, readAthleteFile } from '../../services/athleteImport.js';
@@ -74,7 +73,7 @@ function Feedback({ workflow }) {
   </>;
 }
 
-export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onPool, pool = false }) {
+export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onPool, pool = false, sourceEventId }) {
   const { data, mutate, action, connected } = workflow;
   const [draft, setDraft] = useState(null);
   const [baseVersion, setBaseVersion] = useState(null);
@@ -103,8 +102,10 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
     .filter(player => (pool || player.gender) && !roster.some(row => row.id === player.id)
       && (config.mode === 'mixed' || config.mode === player.gender));
   const poolCandidates = pool ? [] : (data?.poolRoster ?? []).filter(player =>
-    (config.mode === 'mixed' || !player.gender || config.mode === player.gender)
+    (['nam', 'nữ'].includes(player.gender) && (config.mode === 'mixed' || config.mode === player.gender))
     && !roster.some(row => row.id === player.id));
+  const missingGender = (data?.poolRoster ?? []).filter(player => !player.gender).length;
+  const legacyRoster = data?.legacyRosters?.[sourceEventId] ?? [];
   const invalid = !roster.length || roster.some(player => !player.name.trim() || !player.code.trim()
     || (player.level && !SKILL_LEVELS.includes(player.level))
     || (player.gender && (config.mode === 'mixed' ? !['nam', 'nữ'].includes(player.gender) : player.gender !== config.mode)))
@@ -189,10 +190,10 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
   return <section id="athlete-roster" className="athlete-workflow">
     <h2>{pool ? 'Danh sách VĐV chung' : 'Quản lý VĐV · ' + EVENT_NAMES[config.mode]}</h2>
     {pool ? <p>Lưu danh sách nam và nữ cùng nhau. Có thể bổ sung giới tính và trình độ sau khi lưu.</p>
-      : <p>Chọn VĐV từ danh sách chung hoặc nhập trực tiếp cho nội dung này.</p>}
+      : <p>Chọn VĐV từ danh sách chung. Chỉ những VĐV đã lưu giới tính phù hợp mới có thể đăng ký.</p>}
     <button type="button" onClick={onPool}>{pool ? 'Quay lại danh sách nội dung' : 'Mở danh sách VĐV chung'}</button>
     <Feedback workflow={workflow} />
-    {!connected && <p>Có thể nhập trước. Cần kết nối D1 để lưu danh sách và bắt đầu điểm danh.</p>}
+    {!connected && <p>{pool ? 'Có thể nhập trước. ' : ''}Cần kết nối D1 để lưu danh sách.</p>}
     <p>{draft ? 'Có thay đổi chưa lưu' : data?.rosterVersion ? 'Đã lưu vào D1' : 'Chưa có danh sách chính thức'}</p>
     {locked && data && <p>Danh sách đã khóa. {data.phase === 'CLOSED' && 'Mở lại điểm danh để chỉnh sửa.'}</p>}
     {outdated && <p role="alert">Danh sách chính thức đã thay đổi trên thiết bị khác. Hủy bản sửa này để tải danh sách mới.</p>}
@@ -213,6 +214,10 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
           setMetadata({ ...metadata, date: e.target.value }); edit(roster);
         }} /></label>
       </div>}
+      {!pool && data && !data.poolRoster?.length &&
+        <p>Chưa có VĐV chung. Mở Danh sách VĐV chung để nhập, chọn giới tính và lưu trước.</p>}
+      {!pool && missingGender > 0 &&
+        <p>{missingGender} VĐV chung chưa chọn giới tính. Bổ sung và lưu hồ sơ để có thể đăng ký.</p>}
       {!pool && Boolean(data?.poolRoster?.length) && <details open>
         <summary>Chọn từ danh sách VĐV chung ({poolCandidates.length} có thể thêm)</summary>
         <div className="workflow-tools">
@@ -238,7 +243,7 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
             </label>)}
         </div>
       </details>}
-      <div className="workflow-tools">
+      {pool && <><div className="workflow-tools">
         <button type="button" onClick={() => {
           const player = newPlayer();
           setQuery('');
@@ -246,10 +251,10 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
           edit([...roster, player]);
         }}>Thêm VĐV thủ công</button>
         <button onClick={() => edit([...roster, ...Array.from({ length: 5 }, () => newPlayer())])}>Thêm 5 dòng</button>
-        {!roster.length && data?.legacyRoster?.length > 0 && <button onClick={() =>
-          edit(data.legacyRoster.filter(row => row?.[0]?.trim()).map(row => newPlayer(...row.slice(0, 3))))}>Nhập bản nháp cũ</button>}
-        {!pool && !roster.length && config.n > 0 && <button onClick={() => edit(sample(config).split('\n')
-          .map(line => newPlayer(...line.split('|').map(value => value.trim()))))}>Điền VĐV mẫu</button>}
+        {legacyRoster.length > 0 && <button onClick={() =>
+          appendImported(legacyRoster.filter(row => row?.[0]?.trim()).map(([name, gender = '', level = '']) => [name, gender, level]))}>
+          Nhập bản nháp cũ · {EVENT_NAMES[sourceEventId]}
+        </button>}
       </div>
       {availableLinks.length > 0 && <div className="workflow-tools">
         <label>VĐV đã có trong {pool ? 'các nội dung' : 'nội dung khác'} <select value={linkedId} onChange={e => setLinkedId(e.target.value)}>
@@ -269,7 +274,6 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
         <input hidden type="file" ref={imageFile} accept=".png,.jpg,.jpeg,.webp,.bmp" onChange={importFile} />
       </div>
       {importBusy && <p role="status">Đang đọc tệp{importProgress === null ? '…' : ` · OCR ${importProgress}%`}</p>}
-      {importError && <p role="alert">{importError}</p>}
       {importPreview && <div className="workflow-tools">
         <label>Danh sách đọc được · Kiểm tra và chỉnh sửa trước khi thêm
           <textarea rows={6} value={importPreview} onChange={event => setImportPreview(event.target.value)} />
@@ -290,7 +294,8 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
             if (appendImported(parseAthleteText(paste, '\t'))) setPaste('');
           } catch (error) { setImportError(error.message); }
         }}>Thêm các dòng đã dán</button>
-      </details>
+      </details></>}
+      {importError && <p role="alert">{importError}</p>}
       <div className="workflow-roster">
         {matches.map((player, index) => {
           const duplicate = roster.some(row => row.id !== player.id && row.name.trim() &&
@@ -299,9 +304,10 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
             <span>{index + 1}{!pool && config.format === 'fixed' && config.pairing === 'registered'
               && <small> · Cặp {Math.floor(player.index / 2) + 1}</small>}</span>
             <label>Mã VĐV <input value={player.code} readOnly /></label>
-            <label>Họ tên <input autoFocus={player.id === focusId} value={player.name} onChange={e => update(player.id, 'name', e.target.value)} />
+            <label>Họ tên <input autoFocus={player.id === focusId} value={player.name} readOnly={!pool && data?.poolRoster?.some(row => row.id === player.id)}
+              onChange={e => update(player.id, 'name', e.target.value)} />
               {duplicate && <small>Trùng tên</small>}</label>
-            <label>Giới tính <select value={player.gender}
+            <label>Giới tính <select value={player.gender} disabled={!pool && data?.poolRoster?.some(row => row.id === player.id)}
               onChange={e => update(player.id, 'gender', e.target.value)}>
               <option value="">Để trống</option>
               {config.mode !== 'nữ' && <option value="nam">Nam</option>}
@@ -318,7 +324,7 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
         })}
       </div>
       {draft && invalid && <p>Kiểm tra họ tên, mã VĐV, giới tính đã nhập và giới hạn 256 VĐV.</p>}
-      {!pool && <p>Có thể lưu và điểm danh khi thiếu giới tính hoặc trình độ. Bổ sung cho VĐV có mặt trước khi bốc thăm.</p>}
+      {!pool && <p>Có thể bổ sung trình độ cho VĐV có mặt trước khi bốc thăm.</p>}
       <div className="workflow-tools">
         <button disabled={!draft || !connected || invalid || outdated} onClick={() => save(false)}>Lưu danh sách VĐV</button>
         {!pool && <button className="btn-primary" disabled={!draft || !connected || invalid || outdated} onClick={() => save(true)}>Lưu và chuyển sang điểm danh</button>}

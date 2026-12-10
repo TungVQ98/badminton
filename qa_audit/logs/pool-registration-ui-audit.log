@@ -1,0 +1,8 @@
+PASS Vite build; QA registry consistency.
+PASS Chrome and local D1: Setup separated from profile entry, advanced controls collapsed, duplicate file inputs hidden.
+PASS API rejects direct registration of non-pool, unknown-gender and mismatched-gender profiles. Chrome makes an unknown profile selectable after the matching gender is saved in the pool.
+PASS Excel paste, actual CSV file chooser, PNG OCR preview, sort, duplicate names, save failure and reload.
+PASS attendance filters and both layouts, absence and undo, lock and reopen, stale writes, concurrent draw and 360–1920px widths.
+PASS court allocation, score recorded in BTC and returned by public Viewer API, Viewer completed-match counter, overview, bracket, court schedule, JSON and CSV downloads.
+PASS nine Engine regressions across three modes and team sizes 16/22/32; no production writes.
+NOT TESTED in this run: every bracket and rotation action end-to-end through Chrome, print, all rollback/import cases, cross-registration shared athlete scheduling.

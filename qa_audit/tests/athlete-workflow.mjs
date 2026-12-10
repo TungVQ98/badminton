@@ -11,7 +11,7 @@ assert.equal(origin.hostname, '127.0.0.1', 'This test writes only to an isolated
 const username = process.env.ATHLETE_QA_USER;
 const password = process.env.ATHLETE_QA_PASSWORD;
 assert.ok(username && password, 'Set the isolated QA fixture credentials.');
-const screenshots = new URL('../screenshots/athlete-workflow/', import.meta.url);
+const screenshots = new URL('../screenshots/athlete-workflow-pool/', import.meta.url);
 const screenshot = name => fileURLToPath(new URL(name + '.png', screenshots));
 await mkdir(screenshots, { recursive: true });
 
@@ -46,13 +46,21 @@ const player = (i, gender = 'nam') => ({
   id: randomUUID(), code: 'QA-' + i, name: i === 0 || i === 1 ? 'Đặng Văn An' : 'Vận động viên ' + i,
   gender, level: SKILL_LEVELS[(i * 5) % SKILL_LEVELS.length], note: '',
 });
-const roster = Array.from({ length: 32 }, (_, i) => player(i));
+const poolPath = '/api/btc/athlete-workflow/pool';
+const candidates = Array.from({ length: 64 }, (_, i) => player(i));
+const roster = candidates.slice(0, 32);
+const mixedRoster = [roster[0], ...Array.from({ length: 3 }, (_, i) => player(101 + i, i === 1 ? 'nam' : 'nữ'))];
+const unknown = player(110, '');
 await post({ action: 'save', version: initial.version, roster: [] }, 422);
 await post({ action: 'save', version: initial.version, roster: [{ ...roster[0], level: 'invalid' }] }, 422);
 await post({ action: 'save', version: initial.version, roster: [roster[0], roster[0]] }, 422);
-let state = initial;
+await post({ action: 'save', version: initial.version, roster }, 422);
+let state = await post({ action: 'save', version: initial.version,
+  roster: [...candidates, ...mixedRoster.slice(1), unknown] }, 200, tokenA, poolPath);
+await post({ action: 'save', version: state.version, roster: [{ ...unknown, gender: 'nam' }] }, 422);
+await post({ action: 'save', version: state.version, roster: [{ ...mixedRoster[1], gender: 'nam' }] }, 422);
 for (const count of [16, 44, 64, 32]) {
-  const input = count === 32 ? roster : Array.from({ length: count }, (_, i) => player(i));
+  const input = candidates.slice(0, count);
   state = await post({ action: 'save', version: state.version, roster: input });
   assert.deepEqual(state.roster.map(p => p.id), input.map(p => p.id));
 }
@@ -67,7 +75,7 @@ await post({ action: 'attendance', version, id: roster[0].id, status: 'ABSENT' }
 const repeated = await post({ action: 'attendance', version: state.version, id: roster[0].id, status: 'PRESENT' });
 assert.equal(repeated.version, state.version);
 state = await post({ action: 'attendance', version: state.version, id: roster[0].id, status: 'PENDING' });
-state = await post({ action: 'save', version: state.version, roster: [...roster, player(32)] });
+state = await post({ action: 'save', version: state.version, roster: [...roster, candidates[32]] });
 assert.equal(state.roster.at(-1).attendance.status, 'PENDING');
 state = await post({ action: 'save', version: state.version, roster });
 for (const [index, athlete] of roster.slice(0, 28).entries()) {
@@ -110,7 +118,6 @@ try {
   await page.getByText('Đã kết nối máy chủ', { exact: true }).waitFor();
   const mixed = '/api/btc/athlete-workflow/mixed';
   let cross = await read(mixed);
-  const mixedRoster = [roster[0], ...Array.from({ length: 3 }, (_, i) => player(101 + i, i === 1 ? 'nam' : 'nữ'))];
   cross = await post({ action: 'save', version: cross.version, roster: mixedRoster }, 200, tokenA, mixed);
   assert.equal(cross.roster[0].attendance.status, 'PRESENT');
   await page.getByText('Đã lưu vào D1', { exact: true }).waitFor();

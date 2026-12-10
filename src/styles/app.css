@@ -1433,6 +1433,10 @@ input[type="file"] {
   border-radius: 10px;
 }
 
+input[type="file"][hidden] {
+  display: none;
+}
+
 input[type="file"]::file-selector-button {
   margin-right: 12px;
   padding: 7px 12px;

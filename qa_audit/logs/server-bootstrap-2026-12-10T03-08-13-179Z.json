@@ -1,0 +1,22 @@
+{
+  "status": "READY",
+  "mode": "qa-local",
+  "pid": 29752,
+  "port": 1097,
+  "origin": "http://127.0.0.1:1097",
+  "btc": "http://127.0.0.1:1097/",
+  "viewer": "http://127.0.0.1:1097/viewer",
+  "hashes": {
+    "main.py": "14ffb34c340859f307b4834fdd51cb75803dd5059ef5ee3fc5a693d616d5bbd6",
+    "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "f5840dd4927d031cb8313eb5c1eeba9a164b7b171d5033f13b4b995b70462484"
+  },
+  "python": {
+    "executable": "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+    "version": "3.13.5",
+    "sqlite": "3.49.1"
+  },
+  "database": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-jh22JY\\vq-qa-1097.sqlite3",
+  "log": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-jh22JY\\server.log",
+  "startedAt": "2026-12-10T03:08:12.929Z",
+  "reused": false
+}

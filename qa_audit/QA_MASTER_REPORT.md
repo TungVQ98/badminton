@@ -1,10 +1,10 @@
 # Báo cáo QA
 
-Source c6e198a34f86-f6c01b3356ab · 2026-12-10T02:57:24.655Z
+Source d14d3db02741-d54efcfb3fd4 · 2026-12-10T03:11:21.935Z
 
-28 nhóm · 75 test case · 1.3% đạt
+28 nhóm · 77 test case · 2.6% đạt
 
-PASS 1 · FAIL 1 · RETEST 48 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN PROGRESS 0
+PASS 2 · FAIL 1 · RETEST 49 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN PROGRESS 0
 
 ## Kết luận · NO-GO
 
@@ -33,6 +33,8 @@ Nghiệp vụ thiết yếu chưa đạt: QA-05-01, QA-07-01, QA-07-03, QA-08-01
 - QA-05-10 · PASS · Đúng An, Bình, Đạt, Yến ở A–Z và ngược lại ở Z–A; giữ bộ lọc và khôi phục thứ tự ban đầu. · [athlete-given-name-sort.log](logs/athlete-given-name-sort.log)
 - QA-08-08 · PASS · Hai nội dung hoàn tất 50 trận mỗi nội dung. Viewer khớp podium D1. Vắng và dự bị không được bốc thăm. Kiểm tra dùng chung sân ghi riêng BUG-0007. · [nam-nu-reserves-e2e.json](logs/nam-nu-reserves-e2e.json), [viewer-nam.png](screenshots/nam-nu-reserves/viewer-nam.png), [viewer-nu.png](screenshots/nam-nu-reserves/viewer-nu.png)
 - QA-13-05 · PASS · Đạt Chrome, API và lịch sau 100 trận. Không có trận nào trùng sân giữa hai nội dung. · [court-allocation-qa.json](logs/court-allocation-qa.json)
+- QA-05-11 · PASS · Chrome xếp hạng, lọc và nhập; API chặn đăng ký sai, Chrome cho chọn sau khi cập nhật giới tính đúng. · [pool-registration-ui-audit.log](logs/pool-registration-ui-audit.log)
+- QA-25-03 · PASS · Đạt điểm danh, khóa bốc thăm, phân sân, điều hành, sơ đồ, cây, xuất JSON/CSV và đọc kết quả qua Viewer. Chạy 9 hồi quy Engine. · [pool-registration-ui-audit.log](logs/pool-registration-ui-audit.log)
 
 ## Lỗi tồn đọng và tái phát
 
