@@ -62,7 +62,7 @@ function Feedback({ workflow }) {
   </>;
 }
 
-export function AthleteRosterPage({ workflow, config, onDirty, onAttendance }) {
+export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onPool, pool = false }) {
   const { data, mutate, action, connected } = workflow;
   const [draft, setDraft] = useState(null);
   const [baseVersion, setBaseVersion] = useState(null);
@@ -75,6 +75,8 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance }) {
   const [importPreview, setImportPreview] = useState('');
   const [metadata, setMetadata] = useState(null);
   const [linkedId, setLinkedId] = useState('');
+  const [poolQuery, setPoolQuery] = useState('');
+  const [selectedIds, setSelectedIds] = useState(new Set());
   const [focusId, setFocusId] = useState(null);
   const listFile = useRef(null);
   const imageFile = useRef(null);
@@ -84,9 +86,13 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance }) {
   const locked = data && (data.hasReal || ['DRAWN', 'CLOSED'].includes(data.phase));
   const outdated = draft !== null && baseVersion !== null && baseVersion !== data?.rosterVersion;
   const matches = tier(roster, order).filter(player => searchKey(player.name + ' ' + player.code).includes(searchKey(query)));
-  const availableLinks = [...new Map((data?.events ?? []).filter(event => event.eventId !== config.mode)
+  const availableLinks = [...new Map((data?.events ?? []).filter(event => pool || event.eventId !== config.mode)
     .flatMap(event => event.roster).map(player => [player.id, player])).values()]
-    .filter(player => player.gender && !roster.some(row => row.id === player.id) && (config.mode === 'mixed' || config.mode === player.gender));
+    .filter(player => (pool || player.gender) && !roster.some(row => row.id === player.id)
+      && (config.mode === 'mixed' || config.mode === player.gender));
+  const poolCandidates = pool ? [] : (data?.poolRoster ?? []).filter(player =>
+    (config.mode === 'mixed' || !player.gender || config.mode === player.gender)
+    && !roster.some(row => row.id === player.id));
   const invalid = !roster.length || roster.some(player => !player.name.trim() || !player.code.trim()
     || (player.level && !SKILL_LEVELS.includes(player.level))
     || (player.gender && (config.mode === 'mixed' ? !['nam', 'nữ'].includes(player.gender) : player.gender !== config.mode)))
@@ -120,6 +126,16 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance }) {
     edit([...roster, ...rows.map(row => newPlayer(...row))]);
     setImportError('');
     return true;
+  }
+
+  function appendFromPool(players) {
+    if (roster.length + players.length > 256) {
+      setImportError('Danh sách nội dung tối đa 256 VĐV.');
+      return;
+    }
+    edit([...roster, ...players]);
+    setSelectedIds(new Set());
+    setImportError('');
   }
 
   async function importFile(event) {
@@ -159,7 +175,10 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance }) {
   }
 
   return <section id="athlete-roster" className="athlete-workflow">
-    <h2>Quản lý VĐV · {EVENT_NAMES[config.mode]}</h2>
+    <h2>{pool ? 'Danh sách VĐV chung' : 'Quản lý VĐV · ' + EVENT_NAMES[config.mode]}</h2>
+    {pool ? <p>Lưu danh sách nam và nữ cùng nhau. Có thể bổ sung giới tính và trình độ sau khi lưu.</p>
+      : <p>Chọn VĐV từ danh sách chung hoặc nhập trực tiếp cho nội dung này.</p>}
+    <button type="button" onClick={onPool}>{pool ? 'Quay lại danh sách nội dung' : 'Mở danh sách VĐV chung'}</button>
     <Feedback workflow={workflow} />
     {!connected && <p>Có thể nhập trước. Cần kết nối D1 để lưu danh sách và bắt đầu điểm danh.</p>}
     <p>{draft ? 'Có thay đổi chưa lưu' : data?.rosterVersion ? 'Đã lưu vào D1' : 'Chưa có danh sách chính thức'}</p>
@@ -173,14 +192,39 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance }) {
       <button onClick={() => setOrder('skill-desc')}>Tự động sắp xếp theo trình độ</button>
     </div>
     <fieldset disabled={Boolean(locked) || !!action}>
-      <div className="workflow-tools">
+      {!pool && <div className="workflow-tools">
         <label>Tên giải <input maxLength={120} value={metadata?.title ?? data?.title ?? ''} onChange={e => {
           setMetadata({ ...metadata, title: e.target.value }); edit(roster);
         }} /></label>
         <label>Ngày tổ chức <input type="date" value={metadata?.date ?? data?.date ?? ''} onChange={e => {
           setMetadata({ ...metadata, date: e.target.value }); edit(roster);
         }} /></label>
-      </div>
+      </div>}
+      {!pool && Boolean(data?.poolRoster?.length) && <details open>
+        <summary>Chọn từ danh sách VĐV chung ({poolCandidates.length} có thể thêm)</summary>
+        <div className="workflow-tools">
+          <label>Tìm trong danh sách chung <input value={poolQuery} onChange={e => setPoolQuery(e.target.value)} /></label>
+          {(['nam', 'nữ']).filter(gender => config.mode === 'mixed' || config.mode === gender).map(gender => {
+            const players = poolCandidates.filter(player => player.gender === gender);
+            return <button type="button" key={gender} disabled={!players.length}
+              onClick={() => appendFromPool(players)}>Thêm toàn bộ {gender} ({players.length})</button>;
+          })}
+          <button type="button" disabled={!poolCandidates.some(player => selectedIds.has(player.id))}
+            onClick={() => appendFromPool(poolCandidates.filter(player => selectedIds.has(player.id)))}>Thêm VĐV đã chọn</button>
+        </div>
+        <div className="workflow-pool-choices">
+          {poolCandidates.filter(player => searchKey(player.name + ' ' + player.code).includes(searchKey(poolQuery)))
+            .map(player => <label key={player.id}>
+              <input type="checkbox" checked={selectedIds.has(player.id)}
+                onChange={event => setSelectedIds(current => {
+                  const next = new Set(current);
+                  if (event.target.checked) next.add(player.id);
+                  else next.delete(player.id);
+                  return next;
+                })} /> {player.name} · {player.code} · {player.gender || 'Chưa rõ giới tính'} · {player.level || 'Chưa có trình độ'}
+            </label>)}
+        </div>
+      </details>}
       <div className="workflow-tools">
         <button type="button" onClick={() => {
           const player = newPlayer();
@@ -191,11 +235,11 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance }) {
         <button onClick={() => edit([...roster, ...Array.from({ length: 5 }, () => newPlayer())])}>Thêm 5 dòng</button>
         {!roster.length && data?.legacyRoster?.length > 0 && <button onClick={() =>
           edit(data.legacyRoster.filter(row => row?.[0]?.trim()).map(row => newPlayer(...row.slice(0, 3))))}>Nhập bản nháp cũ</button>}
-        {!roster.length && config.n > 0 && <button onClick={() => edit(sample(config).split('\n')
+        {!pool && !roster.length && config.n > 0 && <button onClick={() => edit(sample(config).split('\n')
           .map(line => newPlayer(...line.split('|').map(value => value.trim()))))}>Điền VĐV mẫu</button>}
       </div>
       {availableLinks.length > 0 && <div className="workflow-tools">
-        <label>VĐV đã đăng ký nội dung khác <select value={linkedId} onChange={e => setLinkedId(e.target.value)}>
+        <label>VĐV đã có trong {pool ? 'các nội dung' : 'nội dung khác'} <select value={linkedId} onChange={e => setLinkedId(e.target.value)}>
           <option value="">Chọn VĐV</option>
           {availableLinks.map(player => <option key={player.id} value={player.id}>{player.name} · {player.code}</option>)}
         </select></label>
@@ -203,7 +247,7 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance }) {
           const player = availableLinks.find(row => row.id === linkedId);
           if (player) edit([...roster, player]);
           setLinkedId('');
-        }}>Thêm đăng ký</button>
+        }}>{pool ? 'Thêm vào danh sách chung' : 'Thêm đăng ký'}</button>
       </div>}
       <div className="workflow-tools">
         <button type="button" disabled={importBusy} onClick={() => listFile.current.click()}>Chọn tập tin danh sách</button>
@@ -239,7 +283,7 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance }) {
           const duplicate = roster.some(row => row.id !== player.id && row.name.trim() &&
             row.name.trim().toLocaleLowerCase('vi') === player.name.trim().toLocaleLowerCase('vi'));
           return <div className="workflow-row" key={player.id}>
-            <span>{index + 1}{config.format === 'fixed' && config.pairing === 'registered'
+            <span>{index + 1}{!pool && config.format === 'fixed' && config.pairing === 'registered'
               && <small> · Cặp {Math.floor(player.index / 2) + 1}</small>}</span>
             <label>Mã VĐV <input value={player.code} readOnly /></label>
             <label>Họ tên <input autoFocus={player.id === focusId} value={player.name} onChange={e => update(player.id, 'name', e.target.value)} />
@@ -261,10 +305,10 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance }) {
         })}
       </div>
       {draft && invalid && <p>Kiểm tra họ tên, mã VĐV, giới tính đã nhập và giới hạn 256 VĐV.</p>}
-      <p>Có thể lưu và điểm danh khi thiếu giới tính hoặc trình độ. Bổ sung cho VĐV có mặt trước khi bốc thăm.</p>
+      {!pool && <p>Có thể lưu và điểm danh khi thiếu giới tính hoặc trình độ. Bổ sung cho VĐV có mặt trước khi bốc thăm.</p>}
       <div className="workflow-tools">
         <button disabled={!draft || !connected || invalid || outdated} onClick={() => save(false)}>Lưu danh sách VĐV</button>
-        <button className="btn-primary" disabled={!draft || !connected || invalid || outdated} onClick={() => save(true)}>Lưu và chuyển sang điểm danh</button>
+        {!pool && <button className="btn-primary" disabled={!draft || !connected || invalid || outdated} onClick={() => save(true)}>Lưu và chuyển sang điểm danh</button>}
         {draft && <button onClick={discard}>Hủy thay đổi chưa lưu</button>}
       </div>
     </fieldset>

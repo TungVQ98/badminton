@@ -80,7 +80,7 @@ function OrganizerConsole({ user, onLogout }) {
   const localPublisher = document.documentElement.hasAttribute('data-local-publisher');
   const qaLocal = document.documentElement.hasAttribute('data-qa-local');
   const store = useTournamentStore({ localPublisher, qaLocal });
-  const workflow = useAthleteWorkflow(store.eventId);
+  const workflow = useAthleteWorkflow(store.page === 'pool' ? 'pool' : store.eventId);
   const dirty = useRef(false);
   const x = store.currentState;
   const phase = workflow.data?.phase;
@@ -187,11 +187,15 @@ function OrganizerConsole({ user, onLogout }) {
               onUpdateCourts={store.updateCourtsSettings}
               onPreviewPlan={store.computePlanPreview}
               onGoOverview={() => selectPage('overview')}
+              onGoAthletePool={() => selectPage('pool')}
             />
           )}
 
           {(store.page === 'setup' || store.page === 'athletes') && <AthleteRosterPage key={store.eventId} workflow={workflow} config={store.cfg}
-            onDirty={value => { dirty.current = value; }} onAttendance={() => store.setPage('attendance')} />}
+            onDirty={value => { dirty.current = value; }} onAttendance={() => store.setPage('attendance')}
+            onPool={() => selectPage('pool')} />}
+          {store.page === 'pool' && <AthleteRosterPage key="pool" pool workflow={workflow} config={{ ...store.cfg, mode: 'mixed' }}
+            onDirty={value => { dirty.current = value; }} onPool={() => selectPage('athletes')} />}
           {store.page === 'attendance' && <AttendancePage key={store.eventId} workflow={workflow} eventId={store.eventId}
             onSelectEvent={selectEvent} onDraw={() => selectPage('draw')} />}
           {store.page === 'draw' && <DrawWorkflowPage key={store.eventId} workflow={workflow} config={store.cfg}

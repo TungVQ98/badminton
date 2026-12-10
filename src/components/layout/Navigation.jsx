@@ -11,6 +11,7 @@ const PAGE_ICONS = {
   lab: FlaskConical,
   export: Database,
   athletes: Users,
+  pool: Users,
   attendance: UserCheck,
   draw: Shuffle,
 };

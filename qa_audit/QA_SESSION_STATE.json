@@ -1,8 +1,8 @@
 {
   "id": "full-e2e-verify-1795848139417",
   "phase": "NOT READY · Còn chờ nghiệm thu UI toàn giải và Cloudflare production",
-  "updatedAt": "2026-12-10T01:33:12.584Z",
-  "lastCompletedTestCase": "QA-05-08",
+  "updatedAt": "2026-12-10T02:01:18.008Z",
+  "lastCompletedTestCase": "QA-05-09",
   "blockers": [
     "BUG-0007 P1: lịch dùng chung trùng sân và VĐV; BUG-0005/BUG-0006 còn chờ nghiệm thu độc lập và các phạm vi chưa phủ."
   ],
@@ -11,25 +11,25 @@
   "server": {
     "status": "READY",
     "mode": "qa-local",
-    "pid": 27076,
-    "port": 8051,
-    "origin": "http://127.0.0.1:8051",
-    "btc": "http://127.0.0.1:8051/",
-    "viewer": "http://127.0.0.1:8051/viewer",
+    "pid": 7328,
+    "port": 2822,
+    "origin": "http://127.0.0.1:2822",
+    "btc": "http://127.0.0.1:2822/",
+    "viewer": "http://127.0.0.1:2822/viewer",
     "hashes": {
       "main.py": "14ffb34c340859f307b4834fdd51cb75803dd5059ef5ee3fc5a693d616d5bbd6",
-      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "1bd3133d6ffff7895cfb577c078172c12f6b3551eba879256c95dd605a150ae4"
+      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "de949ea7e37ea80e0cd010856b133f446cfad6fd2792811351f9157f7d77bf91"
     },
     "python": {
       "executable": "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
       "version": "3.13.5",
       "sqlite": "3.49.1"
     },
-    "database": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-jv59TZ\\vq-qa-8051.sqlite3",
-    "log": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-jv59TZ\\server.log",
-    "startedAt": "2026-12-10T01:32:03.873Z",
+    "database": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-MvV4eg\\vq-qa-2822.sqlite3",
+    "log": "C:\\Users\\Admin\\badmintonT\\qa_audit\\runtime\\server-MvV4eg\\server.log",
+    "startedAt": "2026-12-10T02:00:29.727Z",
     "reused": false,
-    "evidence": "logs/server-bootstrap-2026-12-10T01-32-04-128Z.json"
+    "evidence": "logs/server-bootstrap-2026-12-10T02-00-29-982Z.json"
   },
   "browserEvidence": "logs/browser-bootstrap-2026-11-28T04-17-48-058Z.json",
   "registrationEvidence": "logs/ui-registration-8-2026-11-28T05-14-48-732Z.json",
@@ -104,6 +104,7 @@
     "QA-08-04",
     "QA-09-04",
     "QA-19-03",
+    "QA-05-08",
     "QA-02-01",
     "QA-03-01",
     "QA-03-02",
@@ -154,19 +155,19 @@
   "counts": {
     "PASS": 1,
     "FAIL": 1,
-    "RETEST": 44,
+    "RETEST": 45,
     "NOT TESTED": 22,
     "BLOCKED": 3,
     "VERIFIED": 0,
     "IN PROGRESS": 0
   },
-  "total": 71,
+  "total": 72,
   "sourceVersion": {
-    "id": "ddd6c5d1e34a-e79b50f1c19f",
-    "commit": "ddd6c5d1e34a3bb6d0a1e167624b4486b2745463",
+    "id": "f061e0af328e-48e264af1f01",
+    "commit": "f061e0af328e926740bc2b31d72ef6d3de57f746",
     "hashes": {
       ".openai/hosting.json": "444ae995f92483aa2be162bbc229f4590400270378a7590bea7969e89cb3ac9a",
-      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "1bd3133d6ffff7895cfb577c078172c12f6b3551eba879256c95dd605a150ae4",
+      "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html": "de949ea7e37ea80e0cd010856b133f446cfad6fd2792811351f9157f7d77bf91",
       "db.sql": "d0017dcb91e0e6e7f2446232eda388cceefcea51621a3db6d9245e6fac4fadcb",
       "index.html": "a24c1dee1df87a7b740e419e49fa0f0e59c5f6a1e61054bd0b12990477f1fb8c",
       "main.py": "14ffb34c340859f307b4834fdd51cb75803dd5059ef5ee3fc5a693d616d5bbd6",
@@ -174,7 +175,7 @@
       "package-lock.json": "5f7ee1e1b77f9a426204d539ff4d0e6b873e42af8d9d698721fa9e70228941d2",
       "package.json": "3cb8f7f036f62989ebc333bfa5189685ee8d40de8f92d1adf92acc26fae5e3cb",
       "schema.sql": "b69a3b9fd3a6f548edb8d19d3f4cd6aa3ba323972a749195a29f29dcece295fa",
-      "src/App.jsx": "3eaa18ea4fb79c8f4c66e30f61da3c52f7b51f7a7ad8492f52b5e85ff8d87c02",
+      "src/App.jsx": "be008060c0c48ceb09b116000020f935eae7ff800bf5257c645cb752d15236b8",
       "src/components/auth/LoginPage.jsx": "6ad0d5f5ac48c2734a04423e6897375112c3df276903adda0dac32ee1fd3e43e",
       "src/components/bracket/BracketHelpers.jsx": "8ffd2550e2cd75f23ff092afb154720354d9853bdd0315399572eaa98a2f38ad",
       "src/components/bracket/LayerTree.jsx": "a017ff9c6c2183ef7f20e3867bf75c4d2bc0a31b9e8507e99b59ccda650059ec",
@@ -187,23 +188,23 @@
       "src/components/common/RoundStandings.jsx": "bd4a2de6b8447a70f66f8535c3b0bbc2be1b7faa3a7eb0bcf3fa52e15c6f3a2f",
       "src/components/common/TeamBadge.jsx": "7297ba124957629a0535d3c17bd81dd40429227dcb9c6660e95c6505c6b0b5be",
       "src/components/layout/Header.jsx": "3aad110163fa7d732792cf1217b7474b9b5052505f639f4e06f3cf111c70b393",
-      "src/components/layout/Navigation.jsx": "54d0957a08894e58dd2d83c6cdfa10f0a26ecf26bf79a34e6e3571cc18fc2bfe",
+      "src/components/layout/Navigation.jsx": "48329c0f2854ce1dba572e8e6592142c90b826f6e6252bfffa24d1fafc53b2f3",
       "src/components/layout/StatusBanner.jsx": "ee86cfde47ae9da0e6d8aee9569a516744d30907b72facfaf49603770a2100b3",
       "src/components/modals/DeleteTournamentModal.jsx": "e75e1a26c1c111e7313ec8f29115d17a05f5635c2284a5047c1e3ef55492e97f",
       "src/components/modals/DrawLotteryModal.jsx": "7b79bf0597825d0451681d3e180a91273d9c21436fbca89c05193fa7015d2eef",
       "src/components/modals/NodeDetailModal.jsx": "4f6a20867a04401fd45ddc02e14f05acc27c4a35a82857c4e3da68698f5be982",
       "src/components/modals/ResultEditorModal.jsx": "3f0bc903bb3553f51b09c23c64f3156b2f408b5c6e5231fb8ad3fa56485a713d",
       "src/components/modals/RoundRosterModal.jsx": "adb63fbb00e9fb53045186201bbb599b44da834d3b42a10ed39ed7608397b724",
-      "src/components/pages/AthleteWorkflowPages.jsx": "2798a7eca23c5e82e8a08b04c872c59f187fcf1dd32db078bacc77a6819a7634",
+      "src/components/pages/AthleteWorkflowPages.jsx": "b5c2bd1fe9a96d995573959953f2b92d8d65ded15e95c5367a8db9684283003f",
       "src/components/pages/CourtsPage.jsx": "9d6bf4d1a78a92b7f5eca94caeef8b8a1001add1e6c2f5d3a67fc09a8ab14603",
       "src/components/pages/ExportPage.jsx": "76044b656f7932ae58e88e1ee71d5d9bce37f897ef1ca3b36685a8c0509c3380",
       "src/components/pages/GraphPage.jsx": "2baa6dc74f6c24bf9dfc76f1bddde3a5e4f5828e8c9c6b09a1d33c1c50d4eb5c",
       "src/components/pages/LabPage.jsx": "337b2a613b3e80179f069b18e4cd153a0d6de7d683faf40409b7f1e5367e0589",
       "src/components/pages/OperationsPage.jsx": "568f7db7f9e4abdb54aacbd7308bdece560112c9b61aa5843f883b7c9b5824a9",
       "src/components/pages/OverviewPage.jsx": "d91cb615504d4434bb8921c6dff96ddb2cd1b9daa6b05d336feb4562a95b4dbe",
-      "src/components/pages/SetupPage.jsx": "9d3e2f922035bac81a31b26e2720be6aad90f503fc4e972b3f391adbe9ca4132",
+      "src/components/pages/SetupPage.jsx": "91b5d10afcefb39b715fb27c25eac46e234e0f6528f03ec4c2d600a627a84271",
       "src/components/viewer/LiveViewer.jsx": "2d19eec2a12cd9e3d0c77c5363d325291fda047827fe7fc5eac62bf2c1814dd7",
-      "src/engine/constants.js": "6b0631c130f380bc061ab2310703257283665c7e975f43590b878c09ba552ca6",
+      "src/engine/constants.js": "3dd898baa3596816fac39e29031eaba4eeb97c1368a0d967e48575cbb40acbce",
       "src/engine/tournamentEngine.js": "ac556049a2bc7aa0ddf36c5be3f0a561b600e89480fc52e8daa92bf66a2a7cd9",
       "src/hooks/useAthleteWorkflow.js": "9ff53dc6da866d09b3bec504a8de26ac37532f69318e55c4c6fc8886277014bf",
       "src/hooks/useLiveViewer.js": "4e918037550cc67e04b784b99feaf6f9df76c74484661f163526c374de97f7ee",
@@ -213,17 +214,17 @@
       "src/services/authService.js": "5f201632d5e688275a95bd178c50662c1cbcfa93b20fad6ddc32ab04f515df9b",
       "src/services/liveSyncService.js": "229071948314151598cc685f7142f56360771925cdd78ca82ef2d7f8382d8277",
       "src/services/storageService.js": "4a499e17360d453ce8fbe55b34d97dc24f1790c539f38ea93a0b77e310d06a06",
-      "src/styles/app.css": "7406612e897edbd643dc655727fcc8165daa1b94280f78d32b2330b637861e0b",
+      "src/styles/app.css": "64d58d00560151bbe1edab644c7994659b8eeaa6b86b71c55c3c0bf056e7acbf",
       "src/utils/formatters.js": "fd19b8c9aa99c276adb2b48dc34b5c791384f128284d923cbfb5f49b275db547",
       "src/utils/svgConnectors.js": "80ccb1b3b65c67c12cbd5a03b15ab4fea61aa9417de570c7e8099c17e142e71e",
-      "src/worker/athleteWorkflow.js": "af5f0b01c8466af767e79e40c54004cd11fd92f494ee9f55d72991a1daf5519c",
+      "src/worker/athleteWorkflow.js": "a4155a2b308a30a3c2c5b173ad11107c3f12bd6a7f5662ab94cff4b9f0cecefb",
       "src/worker/crypto.js": "244b5921ab9e74747c3c9f9e75f8855c5321ad995bf6d9dda51c98b69022a8a5",
       "src/worker/index.js": "e18c0eecbd0752f75c21d82a8edfa71a2873af908a54ba6cbdfe63fa8a5ccace",
       "vite.config.js": "45d57c1307694d341ef15016f69ed5bf68435856540c8c38f552d13c9fdb78c2",
       "worker.mjs": "09bd51994b900e2d825ba20ba5d252a029dc109406b3a61df51f5bf21658de0b"
     },
-    "gitStatus": "M Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html\n M src/components/pages/AthleteWorkflowPages.jsx\n M src/hooks/useAthleteWorkflow.js",
-    "diffSummary": "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html | 32 +++++++++----------\n src/components/pages/AthleteWorkflowPages.jsx   | 42 +++++++++++++++++--------\n src/hooks/useAthleteWorkflow.js                 | 16 +++++++---\n 3 files changed, 57 insertions(+), 33 deletions(-)"
+    "gitStatus": "M Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html\n M src/App.jsx\n M src/components/layout/Navigation.jsx\n M src/components/pages/AthleteWorkflowPages.jsx\n M src/components/pages/SetupPage.jsx\n M src/engine/constants.js\n M src/styles/app.css\n M src/worker/athleteWorkflow.js",
+    "diffSummary": "Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html | 34 ++++++-------\n src/App.jsx                                     |  8 ++-\n src/components/layout/Navigation.jsx            |  1 +\n src/components/pages/AthleteWorkflowPages.jsx   | 68 ++++++++++++++++++++-----\n src/components/pages/SetupPage.jsx              |  2 +\n src/engine/constants.js                         |  1 +\n src/styles/app.css                              |  7 +++\n src/worker/athleteWorkflow.js                   | 16 ++++--\n 8 files changed, 101 insertions(+), 36 deletions(-)"
   },
   "remaining": [
     {
@@ -369,6 +370,12 @@
       "status": "RETEST",
       "task": "Tự cập nhật popup chi tiết trận đang mở",
       "reason": "SHA-256: main.py · SHA-256: Dieu_hanh_giai_cau_long_V11_So_do_theo_mau.html · Phạm vi chưa rõ: db.sql, index.html, package-lock.json, package.json, schema.sql, src/App.jsx, src/components/auth/LoginPage.jsx, src/components/bracket/BracketHelpers.jsx, src/components/bracket/LayerTree.jsx, src/components/bracket/ReferenceBoard.jsx, src/components/bracket/WholeBracket.jsx, src/components/common/LatestResult.jsx, src/components/common/LiveTimer.jsx, src/components/common/MatchCard.jsx, src/components/common/Podium.jsx, src/components/common/RoundStandings.jsx, src/components/common/TeamBadge.jsx, src/components/layout/Header.jsx, src/components/layout/Navigation.jsx, src/components/layout/StatusBanner.jsx, src/components/modals/DeleteTournamentModal.jsx, src/components/modals/DrawLotteryModal.jsx, src/components/modals/NodeDetailModal.jsx, src/components/modals/ResultEditorModal.jsx, src/components/modals/RoundRosterModal.jsx, src/components/pages/CourtsPage.jsx, src/components/pages/ExportPage.jsx, src/components/pages/GraphPage.jsx, src/components/pages/LabPage.jsx, src/components/pages/OperationsPage.jsx, src/components/pages/OverviewPage.jsx, src/components/pages/SetupPage.jsx, src/components/viewer/LiveViewer.jsx, src/engine/constants.js, src/engine/tournamentEngine.js, src/hooks/useLiveViewer.js, src/hooks/useTournamentStore.js, src/main.jsx, src/services/authService.js, src/services/liveSyncService.js, src/services/storageService.js, src/styles/app.css, src/utils/formatters.js, src/utils/svgConnectors.js, src/worker/crypto.js, src/worker/index.js, vite.config.js"
+    },
+    {
+      "id": "QA-05-08",
+      "status": "RETEST",
+      "task": "Nhập VĐV từ Thiết lập, tệp và ảnh",
+      "reason": "SHA-256: src/App.jsx · SHA-256: src/components/pages/SetupPage.jsx · SHA-256: src/components/pages/AthleteWorkflowPages.jsx · SHA-256: src/worker/athleteWorkflow.js · Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js"
     },
     {
       "id": "QA-02-01",

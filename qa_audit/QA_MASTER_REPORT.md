@@ -1,10 +1,10 @@
 # Báo cáo QA
 
-Source ddd6c5d1e34a-e79b50f1c19f · 2026-12-10T01:33:12.584Z
+Source f061e0af328e-48e264af1f01 · 2026-12-10T02:01:18.008Z
 
-28 nhóm · 71 test case · 1.4% đạt
+28 nhóm · 72 test case · 1.4% đạt
 
-PASS 1 · FAIL 1 · RETEST 44 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN PROGRESS 0
+PASS 1 · FAIL 1 · RETEST 45 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN PROGRESS 0
 
 ## Kết luận · NO-GO
 
@@ -29,6 +29,7 @@ Nghiệp vụ thiết yếu chưa đạt: QA-05-01, QA-07-01, QA-07-03, QA-08-01
 - QA-25-02 · PASS · Wrangler local áp dụng migration và deploy dry-run. SQLite kiểm tra migration lặp và rollback nguyên tử. · [athlete-workflow-d1-qa.log](logs/athlete-workflow-d1-qa.log)
 - QA-05-08 · PASS · Chrome nhập CSV, XLSX, PNG thành công. Worker lưu hồ sơ thiếu, chặn bốc thăm, rồi cho phép bốc thăm khi đã bổ sung. · [athlete-import-qa.log](logs/athlete-import-qa.log)
 - QA-05-08 · PASS · Hai nút mở hộp chọn tệp thực. Ba cách nhập hoạt động, giữ bản ghi cũ, lưu 5 VĐV, bốc thăm đúng 4 VĐV có mặt. · [athlete-picker-regression-qa.log](logs/athlete-picker-regression-qa.log)
+- QA-05-09 · PASS · Lưu 100 hồ sơ, sửa hồ sơ thiếu sau tải lại, chọn 50 nam và 50 nữ cho hai nội dung, chọn thủ công một VĐV cho đôi nam nữ với cùng ID. · [shared-athlete-pool-qa.log](logs/shared-athlete-pool-qa.log)
 
 ## Lỗi tồn đọng và tái phát
 

@@ -55,6 +55,7 @@ export function drawEligibility(event, settings = {}) {
 }
 
 function view(doc, eventId, tournament) {
+  if (eventId === 'pool') return { ...emptyEvent(), ...doc.pool, eventId, hasReal: false };
   const event = doc.events[eventId] ?? emptyEvent();
   return { ...event, eventId, hasReal: Boolean(existingReal(tournament, eventId)),
     roster: event.roster.map(player => ({ ...player, attendance: doc.attendance[player.id] ?? pending })) };
@@ -74,13 +75,15 @@ function validatedRoster(raw, eventId, doc) {
     requireCondition(name.length > 0 && name.length <= 120, 'Họ tên VĐV không hợp lệ.');
     requireCondition(code.length > 0 && code.length <= 32 && !codes.has(code.toUpperCase()), 'Mã VĐV thiếu hoặc bị trùng.');
     requireCondition(note.length <= 500 && (level === '' || SKILL_LEVELS.includes(level)), 'Trình độ hoặc ghi chú không hợp lệ.');
-    requireCondition(gender === '' || ((gender === 'nam' || gender === 'nữ') && (eventId === 'mixed' || gender === eventId)), 'Giới tính không phù hợp.');
-    const previous = doc.events[eventId]?.roster.find(row => row.id === id);
+    requireCondition(gender === '' || ((gender === 'nam' || gender === 'nữ') && (['mixed', 'pool'].includes(eventId) || gender === eventId)), 'Giới tính không phù hợp.');
+    const pooled = doc.pool?.roster.find(row => row.id === id);
+    const previous = pooled ?? doc.events[eventId]?.roster.find(row => row.id === id);
     requireCondition(!previous || previous.code === code, 'Mã VĐV đã cấp phải nhất quán.');
     for (const [otherId, other] of Object.entries(doc.events)) {
       if (otherId === eventId) continue;
       const linked = other.roster.find(row => row.id === id);
-      requireCondition(!linked || (linked.code === code && linked.gender === gender && linked.name === name),
+      requireCondition(!linked || (linked.code === code && (pooled || eventId === 'pool'
+        || (linked.gender === gender && linked.name === name))),
         'Thông tin VĐV liên kết không trùng khớp.');
     }
     ids.add(id);
@@ -93,7 +96,8 @@ export function registerAthleteWorkflow(app, authenticate) {
   const url = '/api/btc/athlete-workflow/:eventId';
   app.on(['GET', 'POST'], url, authenticate, async c => {
     const eventId = c.req.param('eventId');
-    if (!Object.hasOwn(EVENT_NAMES, eventId)) return c.json({ error: 'Nội dung không hợp lệ.' }, 404);
+    const isPool = eventId === 'pool';
+    if (!isPool && !Object.hasOwn(EVENT_NAMES, eventId)) return c.json({ error: 'Nội dung không hợp lệ.' }, 404);
     c.header('Cache-Control', 'no-store');
     const db = c.env.DB;
     try {
@@ -104,6 +108,7 @@ export function registerAthleteWorkflow(app, authenticate) {
       const version = row?.version ?? 0;
       const current = view(doc, eventId, tournament);
       const response = () => ({
+        poolRoster: doc.pool?.roster ?? [],
         events: Object.keys(EVENT_NAMES).map(id => view(doc, id, tournament)),
         legacyRoster: tournament?.drafts?.[eventId]?.roster ?? [],
       });
@@ -111,12 +116,13 @@ export function registerAthleteWorkflow(app, authenticate) {
       let body;
       try { body = await c.req.json(); } catch { return c.json({ error: 'JSON không hợp lệ.' }, 400); }
       if (!body || body.version !== version) return c.json({ error: 'Dữ liệu đã thay đổi. Thử lại sau khi đồng bộ.' }, 409);
-      const event = doc.events[eventId] ??= emptyEvent();
+      const event = isPool ? (doc.pool ??= emptyEvent()) : (doc.events[eventId] ??= emptyEvent());
       const now = Date.now();
       const user = c.get('user').username;
       const audit = { action: body.action, eventId };
       let drawRecord = null;
       try {
+        requireCondition(!isPool || body.action === 'save', 'Danh sách chung chỉ dùng để quản lý hồ sơ VĐV.');
         requireCondition(!current.hasReal && event.phase !== 'DRAWN', 'Nội dung đã có kết quả bốc thăm.');
         switch (body.action) {
           case 'save':

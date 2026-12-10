@@ -2,9 +2,9 @@
 
 Nguồn dữ liệu [QA_TEST_REGISTRY.json](QA_TEST_REGISTRY.json). Chỉnh registry và chạy `node qa_audit/sync.mjs`. Các mã đã cấp được giữ nguyên.
 
-Source ddd6c5d1e34a-e79b50f1c19f · 2026-12-10T01:33:12.584Z
+Source f061e0af328e-48e264af1f01 · 2026-12-10T02:01:18.008Z
 
-PASS 1 · FAIL 1 · RETEST 44 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN PROGRESS 0
+PASS 1 · FAIL 1 · RETEST 45 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN PROGRESS 0
 
 ## Quy trình mỗi phiên
 
@@ -162,7 +162,7 @@ PASS 1 · FAIL 1 · RETEST 44 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN 
   - Tệp/SHA-256: src/components/pages/AthleteWorkflowPages.jsx `7c811faae75de48b69605049ad241f9945ece30a3b444ebc581e477ff51eaf30`, src/worker/athleteWorkflow.js `8ee341c79e7915a5a1d888f3e0a633a68a7dc09df748bad7fbab9eecd7da1065`, migrations/0001_athlete_workflow.sql `f9f3820a68e483e1e0aebc24f4041e825578f72b125424d249a5bba185c719e9`
   - Bug: — · Bằng chứng: [athlete-workflow-d1-qa.log](logs/athlete-workflow-d1-qa.log) · Automation: —
   - Lý do kiểm thử lại: SHA-256: src/components/pages/AthleteWorkflowPages.jsx · SHA-256: src/worker/athleteWorkflow.js · Phạm vi chưa rõ: package-lock.json
-- [x] **PASS · QA-05-08 · Nhập VĐV từ Thiết lập, tệp và ảnh**
+- [ ] **RETEST · QA-05-08 · Nhập VĐV từ Thiết lập, tệp và ảnh**
   - Trang/route và điều kiện: Thiết lập và Bốc thăm · Chrome headless và Wrangler D1 local
   - Dữ liệu và kỳ vọng: CSV, XLSX, PNG và VĐV thiếu giới tính/trình độ → Xem trước, thêm, lưu D1; chỉ chặn bốc thăm khi thông tin của VĐV có mặt còn thiếu
   - Kết quả thực tế: Hai nút mở hộp chọn tệp thực. Ba cách nhập hoạt động, giữ bản ghi cũ, lưu 5 VĐV, bốc thăm đúng 4 VĐV có mặt.
@@ -170,6 +170,15 @@ PASS 1 · FAIL 1 · RETEST 44 · NOT TESTED 22 · BLOCKED 3 · VERIFIED 0 · IN 
   - Module/dependency: Nhập VĐV, OCR Tesseract, D1, Cổng bốc thăm
   - Tệp/SHA-256: src/App.jsx `3eaa18ea4fb79c8f4c66e30f61da3c52f7b51f7a7ad8492f52b5e85ff8d87c02`, src/components/pages/SetupPage.jsx `9d3e2f922035bac81a31b26e2720be6aad90f503fc4e972b3f391adbe9ca4132`, src/components/pages/AthleteWorkflowPages.jsx `2798a7eca23c5e82e8a08b04c872c59f187fcf1dd32db078bacc77a6819a7634`, src/services/athleteImport.js `6a74c1427bf71c748932b0c97d85546f5095f01051e60cac1b59e0cc68d54057`, src/worker/athleteWorkflow.js `af5f0b01c8466af767e79e40c54004cd11fd92f494ee9f55d72991a1daf5519c`, src/hooks/useAthleteWorkflow.js `9ff53dc6da866d09b3bec504a8de26ac37532f69318e55c4c6fc8886277014bf`
   - Bug: BUG-0008 · Bằng chứng: [athlete-picker-regression-qa.log](logs/athlete-picker-regression-qa.log) · Automation: —
+  - Lý do kiểm thử lại: SHA-256: src/App.jsx · SHA-256: src/components/pages/SetupPage.jsx · SHA-256: src/components/pages/AthleteWorkflowPages.jsx · SHA-256: src/worker/athleteWorkflow.js · Phạm vi chưa rõ: src/components/layout/Navigation.jsx, src/engine/constants.js
+- [x] **PASS · QA-05-09 · Danh sách VĐV chung và đăng ký theo nội dung**
+  - Trang/route và điều kiện: Danh sách VĐV chung và Quản lý VĐV · Chrome và D1 local cô lập
+  - Dữ liệu và kỳ vọng: 100 hồ sơ nam nữ lẫn nhau, một hồ sơ thiếu giới tính và trình độ → Lưu và bổ sung sau, giữ ID, chỉ đăng ký khi BTC chọn và lưu nội dung
+  - Kết quả thực tế: Lưu 100 hồ sơ, sửa hồ sơ thiếu sau tải lại, chọn 50 nam và 50 nữ cho hai nội dung, chọn thủ công một VĐV cho đôi nam nữ với cùng ID.
+  - Lần gần nhất: 2026-12-10T02:01:18.008Z · Source: f061e0af328e-48e264af1f01 · Số lần: 1
+  - Module/dependency: Danh sách chung, Danh sách nội dung, D1
+  - Tệp/SHA-256: src/App.jsx `be008060c0c48ceb09b116000020f935eae7ff800bf5257c645cb752d15236b8`, src/components/pages/AthleteWorkflowPages.jsx `b5c2bd1fe9a96d995573959953f2b92d8d65ded15e95c5367a8db9684283003f`, src/components/pages/SetupPage.jsx `91b5d10afcefb39b715fb27c25eac46e234e0f6528f03ec4c2d600a627a84271`, src/worker/athleteWorkflow.js `a4155a2b308a30a3c2c5b173ad11107c3f12bd6a7f5662ab94cff4b9f0cecefb`
+  - Bug: — · Bằng chứng: [shared-athlete-pool-qa.log](logs/shared-athlete-pool-qa.log) · Automation: —
   - Lý do kiểm thử lại: —
 
 ## QA-06 · Quản lý vận động viên

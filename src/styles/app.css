@@ -2455,6 +2455,13 @@ body {
   border: 0;
 }
 
+.workflow-pool-choices {
+  display: grid;
+  gap: 6px;
+  max-height: 18rem;
+  overflow-y: auto;
+}
+
 .athlete-workflow button {
   min-height: 44px;
   max-width: 100%;
