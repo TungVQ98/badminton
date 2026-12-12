@@ -65,6 +65,21 @@ for (const count of [16, 44, 64, 32]) {
   assert.deepEqual(state.roster.map(p => p.id), input.map(p => p.id));
 }
 assert.equal(state.roster[0].name, state.roster[1].name);
+const mixedPath = '/api/btc/athlete-workflow/mixed';
+const shared = roster[0];
+state = await post({ action: 'save', version: state.version, roster: mixedRoster }, 200, tokenA, mixedPath);
+const poolBefore = await read(poolPath);
+const cleared = await post({ action: 'save', version: state.version, roster,
+  levelEdits: [{ id: shared.id, level: '' }], poolRosterVersion: poolBefore.rosterVersion });
+assert.equal((await read(mixedPath)).roster[0].level, '');
+assert.equal(cleared.poolRoster.find(row => row.id === shared.id).level, '');
+const restore = { action: 'save', version: cleared.version, roster,
+  levelEdits: [{ id: shared.id, level: shared.level }], poolRosterVersion: poolBefore.rosterVersion };
+await post(restore, 422);
+state = await post({ ...restore, poolRosterVersion: cleared.poolRosterVersion });
+assert.equal((await read(mixedPath)).roster[0].level, shared.level);
+assert.equal((await read(poolPath)).roster.find(row => row.id === shared.id).level, shared.level);
+console.log('PASS: Shared levels synchronize across event and pool reads; stale pool edits are rejected.');
 await post({ action: 'draw', version: state.version, approved: true }, 422);
 state = await post({ action: 'open', version: state.version });
 await post({ action: 'close', version: state.version }, 422);
@@ -117,8 +132,7 @@ try {
   await nav(/^Quản lý VĐV/).click();
   await page.getByText('Đã kết nối máy chủ', { exact: true }).waitFor();
   const mixed = '/api/btc/athlete-workflow/mixed';
-  let cross = await read(mixed);
-  cross = await post({ action: 'save', version: cross.version, roster: mixedRoster }, 200, tokenA, mixed);
+  const cross = await read(mixed);
   assert.equal(cross.roster[0].attendance.status, 'PRESENT');
   await page.getByText('Đã lưu vào D1', { exact: true }).waitFor();
   await page.screenshot({ path: screenshot('roster') });

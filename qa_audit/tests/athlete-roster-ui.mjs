@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import readExcel from 'read-excel-file/node';
 
 const origin = new URL(process.env.ATHLETE_QA_ORIGIN ?? 'http://127.0.0.1:19176');
 assert.equal(origin.hostname, '127.0.0.1');
@@ -54,6 +55,10 @@ try {
   for (const choice of await page.locator('.workflow-pool-choices input').all()) await choice.check();
   await page.getByRole('button', { name: 'Thêm VĐV đã chọn' }).click();
   assert.equal(await rows.count(), 16);
+  await sorted.selectOption('original');
+  const sharedRow = rows.filter({ has: page.locator(`input[value="${codes[0]}"]`) });
+  assert.equal(await sharedRow.getByLabel('Trình độ').inputValue(), 'Y');
+  await sharedRow.getByLabel('Trình độ').selectOption('TB+');
   await page.getByRole('button', { name: 'Lưu và chuyển sang điểm danh' }).click();
   await page.getByRole('button', { name: 'Mở điểm danh' }).click();
   await page.getByRole('button', { name: 'Xác nhận toàn bộ VĐV chưa điểm danh là vắng mặt' }).click();
@@ -69,8 +74,36 @@ try {
   await nav(/^Quản lý VĐV/).click();
   await page.getByText('Đã lưu vào D1', { exact: true }).waitFor();
   await sorted.selectOption('original');
-  assert.deepEqual((await values('Mã VĐV')).sort(), codes.sort());
-  console.log('PASS: Excel paste, stable ranking, duplicate names, preserved IDs/order, unsaved guard, failed roster write, bulk cancellation, absence and undo, reload.');
+  assert.deepEqual((await values('Mã VĐV')).sort(), [...codes].sort());
+  assert.equal(await sharedRow.getByLabel('Trình độ').inputValue(), 'TB+');
+  const downloaded = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Tải Excel' }).click();
+  const file = await downloaded;
+  assert.match(file.suggestedFilename(), /Đôi nữ\.xlsx$/);
+  const sheet = await readExcel(await file.path());
+  assert.equal(sheet.length, 17);
+  assert.equal(sheet.find(row => row[1] === codes[0])[4], 'TB+');
+  await page.evaluate(() => {
+    const open = window.open;
+    window.open = (...args) => {
+      const preview = open(...args);
+      preview.print = () => { preview.document.body.dataset.printRequested = 'true'; };
+      return preview;
+    };
+  });
+  const opened = page.waitForEvent('popup');
+  await page.getByRole('button', { name: 'In / Lưu PDF' }).click();
+  const preview = await opened;
+  await preview.locator('body[data-print-requested]').waitFor();
+  assert.equal(await preview.locator('tbody tr').count(), 16);
+  assert.match(await preview.getByRole('row').filter({ hasText: codes[0] }).innerText(), /Hà Thị Ánh.*TB\+/s);
+  const pdf = await preview.pdf({ preferCSSPageSize: true });
+  assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
+  await preview.close();
+  await page.getByRole('button', { name: 'Mở danh sách VĐV chung' }).click();
+  await page.getByText('Đã lưu vào D1', { exact: true }).waitFor();
+  assert.equal(await sharedRow.getByLabel('Trình độ').inputValue(), 'TB+');
+  console.log('PASS: Roster edit updates shared profile; downloaded XLSX and printed PDF contain the saved roster. Existing roster and attendance checks passed.');
 } finally {
   await browser.close();
 }

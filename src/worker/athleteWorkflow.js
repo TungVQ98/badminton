@@ -88,12 +88,18 @@ export function drawEligibility(event, settings = {}) {
 function view(doc, eventId, tournament) {
   if (eventId === 'pool') return { ...emptyEvent(), ...doc.pool, eventId, hasReal: false, courtPlan: doc.courtPlan ?? null };
   const event = doc.events[eventId] ?? emptyEvent();
-  return { ...event, eventId, hasReal: Boolean(existingReal(tournament, eventId)),
+  const hasReal = Boolean(existingReal(tournament, eventId));
+  const editable = !hasReal && ['NEW', 'OPEN'].includes(event.phase);
+  return { ...event, eventId, hasReal,
     courtPlan: doc.courtPlan ?? null,
     activeCourts: physicalCourts(existingReal(tournament, eventId)?.state?.c),
     otherCourts: Object.keys(EVENT_NAMES).filter(id => id !== eventId)
       .flatMap(id => physicalCourts(existingReal(tournament, id)?.state?.c)),
-    roster: event.roster.map(player => ({ ...player, attendance: doc.attendance[player.id] ?? pending })) };
+    roster: event.roster.map(player => ({
+      ...player,
+      level: (editable ? doc.pool?.roster.find(row => row.id === player.id)?.level : undefined) ?? player.level,
+      attendance: doc.attendance[player.id] ?? pending,
+    })) };
 }
 
 function validatedRoster(raw, eventId, doc) {
@@ -131,8 +137,31 @@ function validatedRoster(raw, eventId, doc) {
     }
     ids.add(id);
     codes.add(code.toUpperCase());
-    return { id, code, name, gender, level, note };
+    return { id, code, name, gender, level: (eventId === 'pool' ? undefined : pooled?.level) ?? level, note };
   });
+}
+
+function saveSharedLevels(body, roster, pool, audit) {
+  if (body.levelEdits === undefined) return;
+  requireCondition(Array.isArray(body.levelEdits) && body.levelEdits.length <= roster.length, 'Danh sách sửa trình độ không hợp lệ.');
+  if (!body.levelEdits.length) return;
+  requireCondition(pool && body.poolRosterVersion === pool.rosterVersion,
+    'Danh sách VĐV chung đã thay đổi. Hủy bản sửa và tải lại danh sách.');
+  const levels = new Map();
+  for (const edit of body.levelEdits) {
+    requireCondition(edit && !levels.has(edit.id) && roster.some(player => player.id === edit.id)
+      && pool.roster.some(player => player.id === edit.id) && (edit.level === '' || SKILL_LEVELS.includes(edit.level)),
+    'Trình độ VĐV chung không hợp lệ.');
+    levels.set(edit.id, edit.level);
+  }
+  audit.levelChanges = [];
+  pool.roster = pool.roster.map(player => {
+    if (!levels.has(player.id) || levels.get(player.id) === player.level) return player;
+    const level = levels.get(player.id);
+    audit.levelChanges.push({ id: player.id, before: player.level, after: level });
+    return { ...player, level };
+  });
+  if (audit.levelChanges.length) pool.rosterVersion++;
 }
 
 export function registerAthleteWorkflow(app, authenticate) {
@@ -152,6 +181,7 @@ export function registerAthleteWorkflow(app, authenticate) {
       const current = view(doc, eventId, tournament);
       const response = () => ({
         poolRoster: doc.pool?.roster ?? [],
+        poolRosterVersion: doc.pool?.rosterVersion ?? 0,
         events: Object.keys(EVENT_NAMES).map(id => view(doc, id, tournament)),
         legacyRoster: tournament?.drafts?.[eventId]?.roster ?? [],
         ...(isPool ? { legacyRosters: Object.fromEntries(Object.keys(EVENT_NAMES)
@@ -173,9 +203,20 @@ export function registerAthleteWorkflow(app, authenticate) {
           case 'saveCourts':
             doc.courtPlan = validateCourtPlan(body.courtPlan, tournament);
             break;
-          case 'save':
+          case 'save': {
             requireCondition(event.phase !== 'CLOSED', 'Mở lại điểm danh trước khi sửa danh sách.');
-            event.roster = validatedRoster(body.roster, eventId, doc);
+            const roster = validatedRoster(body.roster, eventId, doc);
+            const previousPool = doc.pool?.roster ?? [];
+            if (!isPool) saveSharedLevels(body, roster, doc.pool, audit);
+            event.roster = roster;
+            const sharedLevels = new Map([...previousPool, ...(doc.pool?.roster ?? [])]
+              .map(player => [player.id, player.level]));
+            for (const [id, linked] of Object.entries(doc.events)) {
+              if (!['NEW', 'OPEN'].includes(linked.phase) || existingReal(tournament, id)) continue;
+              linked.roster = linked.roster.map(player => ({
+                ...player, level: sharedLevels.get(player.id) ?? player.level,
+              }));
+            }
             if (typeof body.title === 'string') event.title = body.title.trim().slice(0, 120);
             if (typeof body.date === 'string') {
               requireCondition(!body.date || (/^\d{4}-\d{2}-\d{2}$/.test(body.date)
@@ -185,6 +226,7 @@ export function registerAthleteWorkflow(app, authenticate) {
             }
             event.rosterVersion++;
             break;
+          }
           case 'open':
             requireCondition(event.phase === 'NEW' && event.rosterVersion > 0, 'Cần lưu danh sách trước khi điểm danh.');
             event.phase = 'OPEN';
@@ -220,6 +262,7 @@ export function registerAthleteWorkflow(app, authenticate) {
           case 'close':
             requireCondition(event.phase === 'OPEN' && current.roster.length &&
               current.roster.every(player => player.attendance.status !== 'PENDING'), 'Còn VĐV chưa điểm danh hoặc phiên chưa mở.');
+            event.roster = current.roster.map(({ attendance, ...player }) => player);
             event.phase = 'CLOSED';
             event.snapshot = { rosterVersion: event.rosterVersion, version: version + 1, at: now, by: user,
               present: current.roster.filter(player => player.attendance.status === 'PRESENT') };

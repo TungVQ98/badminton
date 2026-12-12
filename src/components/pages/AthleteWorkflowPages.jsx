@@ -4,6 +4,7 @@ import { EVENT_NAMES, SKILL_LEVELS } from '../../engine/constants.js';
 import { drawEligibility } from '../../worker/athleteWorkflow.js';
 import { authFetch } from '../../services/authService.js';
 import { parseAthleteText, readAthleteFile } from '../../services/athleteImport.js';
+import { exportRosterExcel, printRosterPdf } from '../../services/athleteExport.js';
 
 const statusLabels = { PENDING: 'Chưa điểm danh', PRESENT: 'Đã có mặt', ABSENT: 'Vắng mặt' };
 const skillRank = player => SKILL_LEVELS.indexOf(player.level);
@@ -77,6 +78,9 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
   const { data, mutate, action, connected } = workflow;
   const [draft, setDraft] = useState(null);
   const [baseVersion, setBaseVersion] = useState(null);
+  const [basePoolVersion, setBasePoolVersion] = useState(null);
+  const [exportError, setExportError] = useState('');
+  const [exporting, setExporting] = useState(false);
   const [order, setOrder] = useState('skill-desc');
   const [query, setQuery] = useState('');
   const [paste, setPaste] = useState('');
@@ -95,7 +99,8 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
   // Rows entered before the first read are additions to the roster loaded from D1.
   const roster = draft === null ? savedRoster : baseVersion === null ? [...savedRoster, ...draft] : draft;
   const locked = data && (data.hasReal || ['DRAWN', 'CLOSED'].includes(data.phase));
-  const outdated = draft !== null && baseVersion !== null && baseVersion !== data?.rosterVersion;
+  const outdated = draft !== null && baseVersion !== null && (baseVersion !== data?.rosterVersion
+    || (!pool && basePoolVersion !== data?.poolRosterVersion));
   const matches = tier(roster, order).filter(player => searchKey(player.name + ' ' + player.code).includes(searchKey(query)));
   const availableLinks = [...new Map((data?.events ?? []).filter(event => pool || event.eventId !== config.mode)
     .flatMap(event => event.roster).map(player => [player.id, player])).values()]
@@ -121,7 +126,10 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
   }, [draft]);
 
   function edit(next) {
-    if (baseVersion === null && data) setBaseVersion(data.rosterVersion);
+    if (baseVersion === null && data) {
+      setBaseVersion(data.rosterVersion);
+      setBasePoolVersion(data.poolRosterVersion);
+    }
     setDraft(next);
     onDirty(true);
   }
@@ -175,22 +183,42 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
   function discard() {
     setDraft(null);
     setBaseVersion(null);
+    setBasePoolVersion(null);
     setMetadata(null);
     onDirty(false);
   }
   async function save(go) {
     if (!connected || !data || outdated || locked || invalid) return;
-    const result = await mutate('save', { roster, ...metadata });
+    const levelEdits = pool ? undefined : roster.filter(player => {
+      const profile = data.poolRoster.find(row => row.id === player.id);
+      return profile && profile.level !== player.level;
+    }).map(({ id, level }) => ({ id, level }));
+    const result = await mutate('save', { roster, ...metadata, levelEdits, poolRosterVersion: basePoolVersion });
     if (result) {
       discard();
       if (go) onAttendance();
     }
   }
 
+  async function downloadRoster(format) {
+    setExportError('');
+    setExporting(true);
+    const event = EVENT_NAMES[config.mode];
+    const players = tier(savedRoster, order);
+    try {
+      if (format === 'excel') await exportRosterExcel(event, players);
+      else printRosterPdf(event, players);
+    } catch (error) {
+      setExportError(error.message || 'Không thể xuất danh sách VĐV.');
+    } finally {
+      setExporting(false);
+    }
+  }
+
   return <section id="athlete-roster" className="athlete-workflow">
     <h2>{pool ? 'Danh sách VĐV chung' : 'Quản lý VĐV · ' + EVENT_NAMES[config.mode]}</h2>
     {pool ? <p>Lưu danh sách nam và nữ cùng nhau. Có thể bổ sung giới tính và trình độ sau khi lưu.</p>
-      : <p>Chọn VĐV từ danh sách chung. Chỉ những VĐV đã lưu giới tính phù hợp mới có thể đăng ký.</p>}
+      : <p>Chọn VĐV có giới tính phù hợp từ danh sách chung. Khi sửa trình độ tại đây và lưu, hồ sơ VĐV chung cũng được cập nhật.</p>}
     <button type="button" onClick={onPool}>{pool ? 'Quay lại danh sách nội dung' : 'Mở danh sách VĐV chung'}</button>
     <Feedback workflow={workflow} />
     {!connected && <p>{pool ? 'Có thể nhập trước. ' : ''}Cần kết nối D1 để lưu danh sách.</p>}
@@ -204,7 +232,13 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
       <Sort order={order} onChange={setOrder} />
       <button type="button" aria-pressed={order === 'given-name'} onClick={() => setOrder('given-name')}>Xếp theo tên A–Z</button>
       <button onClick={() => setOrder('skill-desc')}>Tự động sắp xếp theo trình độ</button>
+      {!pool && <>
+        <button type="button" disabled={!savedRoster.length || exporting} onClick={() => downloadRoster('excel')}>Tải Excel</button>
+        <button type="button" disabled={!savedRoster.length || exporting} onClick={() => downloadRoster('pdf')}>In / Lưu PDF</button>
+      </>}
     </div>
+    {exportError && <p role="alert">{exportError}</p>}
+    {!pool && draft && savedRoster.length > 0 && <p>Tệp xuất dùng danh sách đã lưu.</p>}
     <fieldset disabled={Boolean(locked) || !!action}>
       {!pool && <div className="workflow-tools">
         <label>Tên giải <input maxLength={120} value={metadata?.title ?? data?.title ?? ''} onChange={e => {
