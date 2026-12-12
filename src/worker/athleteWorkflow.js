@@ -89,7 +89,6 @@ function view(doc, eventId, tournament) {
   if (eventId === 'pool') return { ...emptyEvent(), ...doc.pool, eventId, hasReal: false, courtPlan: doc.courtPlan ?? null };
   const event = doc.events[eventId] ?? emptyEvent();
   const hasReal = Boolean(existingReal(tournament, eventId));
-  const editable = !hasReal && ['NEW', 'OPEN'].includes(event.phase);
   return { ...event, eventId, hasReal,
     courtPlan: doc.courtPlan ?? null,
     activeCourts: physicalCourts(existingReal(tournament, eventId)?.state?.c),
@@ -97,9 +96,27 @@ function view(doc, eventId, tournament) {
       .flatMap(id => physicalCourts(existingReal(tournament, id)?.state?.c)),
     roster: event.roster.map(player => ({
       ...player,
-      level: (editable ? doc.pool?.roster.find(row => row.id === player.id)?.level : undefined) ?? player.level,
+      level: doc.pool?.roster.find(row => row.id === player.id)?.level ?? player.level,
       attendance: doc.attendance[player.id] ?? pending,
     })) };
+}
+
+function recoverSharedLevels(doc) {
+  if (!doc.pool) return;
+  // Old registrations could store their own level. Only recover a value when they agree by ID.
+  const registrations = new Map();
+  for (const event of Object.values(doc.events)) {
+    for (const player of event.roster) {
+      if (!SKILL_LEVELS.includes(player.level)) continue;
+      if (!registrations.has(player.id)) registrations.set(player.id, new Set());
+      registrations.get(player.id).add(player.level);
+    }
+  }
+  doc.pool.roster = doc.pool.roster.map(profile => {
+    const levels = registrations.get(profile.id);
+    if (profile.level || profile.levelCleared || levels?.size !== 1) return profile;
+    return { ...profile, level: levels.values().next().value };
+  });
 }
 
 function validatedRoster(raw, eventId, doc) {
@@ -137,7 +154,14 @@ function validatedRoster(raw, eventId, doc) {
     }
     ids.add(id);
     codes.add(code.toUpperCase());
-    return { id, code, name, gender, level: (eventId === 'pool' ? undefined : pooled?.level) ?? level, note };
+    if (eventId === 'pool') {
+      return { id, code, name, gender, level, note,
+        ...(!level && (pooled?.level || pooled?.levelCleared) ? { levelCleared: true } : {}) };
+    }
+    // Retain unresolved legacy values in storage until BTC assigns a shared level.
+    const savedLevel = pooled?.level || pooled?.levelCleared ? pooled.level
+      : pooled ? registered?.level ?? '' : level;
+    return { id, code, name, gender, level: savedLevel, note };
   });
 }
 
@@ -159,7 +183,7 @@ function saveSharedLevels(body, roster, pool, audit) {
     if (!levels.has(player.id) || levels.get(player.id) === player.level) return player;
     const level = levels.get(player.id);
     audit.levelChanges.push({ id: player.id, before: player.level, after: level });
-    return { ...player, level };
+    return { ...player, level, levelCleared: level === '' };
   });
   if (audit.levelChanges.length) pool.rosterVersion++;
 }
@@ -177,6 +201,7 @@ export function registerAthleteWorkflow(app, authenticate) {
       const tournamentRow = await db.prepare("SELECT payload FROM tournaments WHERE id = 'default'").first();
       const tournament = JSON.parse(tournamentRow?.payload ?? 'null');
       const doc = row ? JSON.parse(row.payload) : empty();
+      recoverSharedLevels(doc);
       const version = row?.version ?? 0;
       const current = view(doc, eventId, tournament);
       const response = () => ({
@@ -209,7 +234,9 @@ export function registerAthleteWorkflow(app, authenticate) {
             const previousPool = doc.pool?.roster ?? [];
             if (!isPool) saveSharedLevels(body, roster, doc.pool, audit);
             event.roster = roster;
+            if (isPool) recoverSharedLevels(doc);
             const sharedLevels = new Map([...previousPool, ...(doc.pool?.roster ?? [])]
+              .filter(player => player.level || player.levelCleared)
               .map(player => [player.id, player.level]));
             for (const [id, linked] of Object.entries(doc.events)) {
               if (!['NEW', 'OPEN'].includes(linked.phase) || existingReal(tournament, id)) continue;
@@ -262,7 +289,6 @@ export function registerAthleteWorkflow(app, authenticate) {
           case 'close':
             requireCondition(event.phase === 'OPEN' && current.roster.length &&
               current.roster.every(player => player.attendance.status !== 'PENDING'), 'Còn VĐV chưa điểm danh hoặc phiên chưa mở.');
-            event.roster = current.roster.map(({ attendance, ...player }) => player);
             event.phase = 'CLOSED';
             event.snapshot = { rosterVersion: event.rosterVersion, version: version + 1, at: now, by: user,
               present: current.roster.filter(player => player.attendance.status === 'PRESENT') };

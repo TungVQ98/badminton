@@ -3,8 +3,10 @@ import { randomUUID } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { Hono } from 'hono';
 import { DEFAULT_CONFIG, SKILL_LEVELS } from '../../src/engine/constants.js';
 import { create, sample, sim, verify } from '../../src/engine/tournamentEngine.js';
+import { registerAthleteWorkflow } from '../../src/worker/athleteWorkflow.js';
 
 const origin = new URL(process.env.ATHLETE_QA_ORIGIN ?? 'http://127.0.0.1:19176');
 assert.equal(origin.hostname, '127.0.0.1', 'This test writes only to an isolated loopback environment.');
@@ -51,6 +53,22 @@ const candidates = Array.from({ length: 64 }, (_, i) => player(i));
 const roster = candidates.slice(0, 32);
 const mixedRoster = [roster[0], ...Array.from({ length: 3 }, (_, i) => player(101 + i, i === 1 ? 'nam' : 'nữ'))];
 const unknown = player(110, '');
+const legacyDoc = {
+  attendance: {},
+  pool: { roster: [{ ...roster[0], level: '' }, { ...roster[1], level: '', levelCleared: true }] },
+  events: { nam: { roster: roster.slice(0, 2), phase: 'CLOSED' } },
+};
+const legacyApp = new Hono();
+registerAthleteWorkflow(legacyApp, async (_c, next) => next());
+const legacyDB = { prepare: sql => ({ first: async () => sql.includes('FROM athlete_workflows')
+  ? { version: 4, payload: JSON.stringify(legacyDoc) } : null }) };
+const legacyResponse = await legacyApp.request(poolPath, undefined, { DB: legacyDB });
+assert.equal(legacyResponse.status, 200);
+const recoveredPool = await legacyResponse.json();
+assert.deepEqual(recoveredPool.roster.map(row => row.level), [roster[0].level, '']);
+assert.deepEqual(recoveredPool.events.find(event => event.eventId === 'nam').roster.map(row => row.level),
+  [roster[0].level, '']);
+console.log('PASS: Legacy level recovered by athlete ID; explicit blank stays blank even with a locked registration.');
 await post({ action: 'save', version: initial.version, roster: [] }, 422);
 await post({ action: 'save', version: initial.version, roster: [{ ...roster[0], level: 'invalid' }] }, 422);
 await post({ action: 'save', version: initial.version, roster: [roster[0], roster[0]] }, 422);
@@ -193,6 +211,14 @@ const drawn = await requests.find(response => response.ok).json();
 assert.deepEqual(drawn.drawRecord.state.players.map(p => p.athleteId), roster.slice(0, 28).map(p => p.id));
 assert.equal(drawn.drawRecord.state.c.n, 14);
 await post({ action: 'save', version: drawn.version, roster }, 422);
+const profileState = await read(poolPath);
+const newLevel = SKILL_LEVELS.find(level => level !== shared.level);
+await post({ action: 'save', version: profileState.version, roster: profileState.roster
+  .map(player => player.id === shared.id ? { ...player, level: newLevel } : player) }, 200, tokenA, poolPath);
+const updatedDrawn = await read();
+assert.equal(updatedDrawn.roster[0].level, newLevel);
+assert.equal(updatedDrawn.snapshot.present[0].level, shared.level);
+assert.equal((await read(mixedPath)).roster[0].level, newLevel);
 const official = await request('/api/btc/tournament', { token: tokenA });
 assert.equal(official.data.events.nam.real.state.players.length, 28);
 await request('/api/live', { token: tokenA, method: 'PUT', data: { events: {} } });

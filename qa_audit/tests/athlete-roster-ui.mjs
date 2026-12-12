@@ -22,7 +22,7 @@ try {
   await page.getByText('Dán danh sách từ Excel', { exact: true }).click();
   const levels = ['Y', 'TB+', 'TBY', 'TB+'];
   const paste = Array.from({ length: 16 }, (_, index) =>
-    `QA Roster ${index < 2 ? 'Hà Thị Ánh' : 'VĐV ' + index}\tnữ\t${levels[index % 4]}`).join('\n');
+    `QA Roster ${index < 2 ? 'Hà Thị Ánh' : 'VĐV ' + index}\tnữ\t${index ? levels[index % 4] : ''}`).join('\n');
   await page.getByLabel('Họ tên, giới tính, trình độ').fill(paste);
   await page.getByRole('button', { name: 'Thêm các dòng đã dán' }).click();
   await page.getByLabel('Tìm VĐV', { exact: true }).fill('QA Roster');
@@ -35,7 +35,7 @@ try {
   await sorted.selectOption('original');
   const codes = await values('Mã VĐV');
   await sorted.selectOption('skill-asc');
-  assert.equal((await values('Trình độ'))[0], 'Y');
+  assert.equal((await values('Trình độ'))[0], '');
   await page.getByRole('button', { name: 'Tự động sắp xếp theo trình độ' }).click();
   assert.deepEqual((await values('Mã VĐV')).slice(0, 2), [codes[1], codes[3]]);
   page.once('dialog', dialog => dialog.dismiss());
@@ -57,7 +57,9 @@ try {
   assert.equal(await rows.count(), 16);
   await sorted.selectOption('original');
   const sharedRow = rows.filter({ has: page.locator(`input[value="${codes[0]}"]`) });
-  assert.equal(await sharedRow.getByLabel('Trình độ').inputValue(), 'Y');
+  assert.equal(await sharedRow.getByLabel('Trình độ').inputValue(), '');
+  assert.equal(await rows.filter({ has: page.locator(`input[value="${codes[1]}"]`) })
+    .getByLabel('Trình độ').inputValue(), 'TB+');
   await sharedRow.getByLabel('Trình độ').selectOption('TB+');
   await page.getByRole('button', { name: 'Lưu và chuyển sang điểm danh' }).click();
   await page.getByRole('button', { name: 'Mở điểm danh' }).click();
@@ -103,7 +105,13 @@ try {
   await page.getByRole('button', { name: 'Mở danh sách VĐV chung' }).click();
   await page.getByText('Đã lưu vào D1', { exact: true }).waitFor();
   assert.equal(await sharedRow.getByLabel('Trình độ').inputValue(), 'TB+');
-  console.log('PASS: Roster edit updates shared profile; downloaded XLSX and printed PDF contain the saved roster. Existing roster and attendance checks passed.');
+  await sharedRow.getByLabel('Trình độ').selectOption('TBY');
+  await page.getByRole('button', { name: 'Lưu danh sách VĐV', exact: true }).click();
+  await page.getByText('Đã lưu vào D1', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Quay lại danh sách nội dung' }).click();
+  await page.getByText('Đã lưu vào D1', { exact: true }).waitFor();
+  assert.equal(await sharedRow.getByLabel('Trình độ').inputValue(), 'TBY');
+  console.log('PASS: Shared level retained on registration; blank level filled from event; edits sync both ways; XLSX, PDF and attendance passed.');
 } finally {
   await browser.close();
 }
