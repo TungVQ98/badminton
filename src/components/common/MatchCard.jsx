@@ -6,10 +6,9 @@ import { LiveTimer, formatElapsedSeconds } from './LiveTimer.jsx';
 import { TeamBadge } from './TeamBadge.jsx';
 import { MatchScoringSummary } from './MatchScoringSummary.jsx';
 
-export function MatchCard({ state, match, isViewer = false, hideEdit = false, hideStatus = false, search = '', onStart, onWin, onEdit, onSetBestOf, onAdjustScore }) {
+export function MatchCard({ state, match, isViewer = false, hideEdit = false, hideStatus = false, search = '', onStart, onWin, onEdit, onAdjustScore }) {
   const isLive = !!match.live && match.winner === null;
   const statusLabel = match.winner !== null ? 'Đã xác nhận' : isLive ? '● Đang đánh' : 'Chờ đánh';
-  const isMedalFirstGame = state?.rounds?.[match.roundId - 1]?.plan?.kind === 'medal' && match.winner === null && !match.live && (!match.seriesGame || match.seriesGame === 1);
   const liveScores = Array.isArray(match.liveScores) ? match.liveScores : [0, 0];
 
   return (
@@ -60,7 +59,7 @@ export function MatchCard({ state, match, isViewer = false, hideEdit = false, hi
               {t.players.map((i) => match.totals[i]).join(' / ')}
             </small>
             {match.winner === null ? (
-              !isViewer && !match.scoring && onWin && (
+              !isViewer && !match.scoring && !state.rounds[match.roundId - 1]?.scoring && onWin && (
                 <div>
                   <button type="button" className="btn-primary btn-sm" onClick={() => onWin(match.id, sideIndex)}>
                     Chọn đội này thắng
@@ -79,23 +78,6 @@ export function MatchCard({ state, match, isViewer = false, hideEdit = false, hi
       })}
 
       {match.score && <div><strong>Tỷ số:</strong> {match.score}</div>}
-
-      {!isViewer && isMedalFirstGame && onSetBestOf && (
-        <div className="quick-score-row" style={{ marginTop: 4 }}>
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 700 }}>
-            <span>Số trận cặp này:</span>
-            <select
-              value={match.bestOf ?? 1}
-              onChange={(e) => onSetBestOf(match.id, Number(e.target.value))}
-              style={{ padding: '4px 8px', fontSize: 12.5 }}
-            >
-              <option value={1}>1 trận (Thắng 1)</option>
-              <option value={3}>3 trận (Thắng 2/3)</option>
-              <option value={5}>5 trận (Thắng 3/5)</option>
-            </select>
-          </label>
-        </div>
-      )}
 
       {!isViewer && (
         <div className="btn-row" style={{ margin: '2px 0 0' }}>

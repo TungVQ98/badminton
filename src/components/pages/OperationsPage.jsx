@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Calendar, Dices, RotateCcw, Search, Trash2 } from 'lucide-react';
 import { EVENT_NAMES } from '../../engine/constants.js';
-import { pending, stats, team, waitingRotations } from '../../engine/tournamentEngine.js';
+import { canConfigureRound, pending, stats, team, waitingRotations } from '../../engine/tournamentEngine.js';
 import { courtNumber, nodeTitle, roundDrawName } from '../../utils/formatters.js';
 import { LatestResult } from '../common/LatestResult.jsx';
 import { MatchCard } from '../common/MatchCard.jsx';
@@ -29,7 +29,7 @@ export function SummaryBar({ state }) {
   );
 }
 
-export function OperationsPage({ state, mode, eventId, onGoSetup, onGoCourts, onStart, onWin, onEdit, onSetBestOf, onAdjustScore, onResolveRule, onRoundRoster, onOpenRotate, onRequestDelete }) {
+export function OperationsPage({ state, mode, eventId, onGoSetup, onGoCourts, onStart, onWin, onEdit, onConfigureRound, onAdjustScore, onResolveRule, onRoundRoster, onOpenRotate, onRequestDelete }) {
   const [searchText, setSearchText] = useState('');
   const [courtFilter, setCourtFilter] = useState('all');
   const [selectedCourt, setSelectedCourt] = useState(null);
@@ -101,12 +101,21 @@ export function OperationsPage({ state, mode, eventId, onGoSetup, onGoCourts, on
             </span>
           </div>
         </div>
-        <button type="button" onClick={onGoCourts}>
-          <Calendar size={15} /> Lịch đầy đủ
-        </button>
+        <div className="btn-row">
+          {onConfigureRound && canConfigureRound(state, activeRound.index) && (
+            <button type="button" onClick={() => onConfigureRound(activeRound.index)}>
+              {activeRound.scoring ? 'Sửa luật vòng' : 'Cài đặt luật vòng'}
+            </button>
+          )}
+          <button type="button" onClick={onGoCourts}>
+            <Calendar size={15} /> Lịch đầy đủ
+          </button>
+        </div>
       </div>
 
-      {queueAll.length > 0 && <p>Chọn đội thắng khi trận kết thúc để nhập kết quả.</p>}
+      {activeRound.scoring
+        ? <p>Luật vòng {activeRound.index} · {activeRound.scoring.sets} séc mỗi trận · Thắng {activeRound.scoring.target}, chạm {activeRound.scoring.cap}</p>
+        : queueAll.length > 0 && <p>Chọn đội thắng khi trận kết thúc để nhập kết quả.</p>}
 
       {rule && (
         <div role="status" className="callout callout-warn" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
@@ -245,7 +254,6 @@ export function OperationsPage({ state, mode, eventId, onGoSetup, onGoCourts, on
                       onStart={onStart}
                       onWin={onWin}
                       onEdit={onEdit}
-                      onSetBestOf={onSetBestOf}
                       onAdjustScore={onAdjustScore}
                     />
                   ))}
@@ -294,7 +302,7 @@ export function OperationsPage({ state, mode, eventId, onGoSetup, onGoCourts, on
                 </span>
               </div>
               {next ? (
-                <MatchCard state={state} match={next} hideStatus search={qLower} onStart={onStart} onWin={onWin} onEdit={onEdit} onSetBestOf={onSetBestOf} onAdjustScore={onAdjustScore} />
+                <MatchCard state={state} match={next} hideStatus search={qLower} onStart={onStart} onWin={onWin} onEdit={onEdit} onAdjustScore={onAdjustScore} />
               ) : (
                 <p>Chưa có trận chờ trên sân này.</p>
               )}

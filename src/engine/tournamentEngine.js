@@ -505,7 +505,7 @@ function activate(s, r, node, ids = null, avoid) {
     return;
   }
   if (!r.plan.kind.startsWith('knockout')) ts = shuffle(ts, s).sort((a, b) => power(s, team(s, a).players) - power(s, team(s, b).players));
-  const bestOf = r.plan.kind === 'medal' ? (r.bestOf ?? s.c.medalBestOf ?? 1) : 1;
+  const bestOf = !r.scoring && r.plan.kind === 'medal' ? (r.bestOf ?? s.c.medalBestOf ?? 1) : 1;
   for (let j = 0; j < ts.length; j += 2) {
     const seriesInfo = bestOf > 1 ? { seriesId: `${node.nodeId}-S${j / 2 + 1}`, seriesGame: 1, bestOf } : null;
     schedule(s, node, ts[j], ts[j + 1], ready, seriesInfo);
@@ -684,6 +684,26 @@ function validateScoring({ sets, target, cap }) {
     'Điểm thắng và điểm chạm phải là số nguyên dương. Điểm chạm phải từ điểm thắng đến 999.');
 }
 
+export function canConfigureRound(s, roundId) {
+  return Boolean(s?.rounds[roundId - 1]) && !s.matches.some(m =>
+    m.roundId === roundId && (m.startedAt || m.live || m.winner !== null));
+}
+
+export function setRoundScoring(s, roundId, scoring) {
+  ok(canConfigureRound(s, roundId), 'Chỉ đổi luật trước khi vòng bắt đầu.');
+  validateScoring(scoring);
+  const round = s.rounds[roundId - 1];
+  round.scoring = { ...scoring };
+  for (const match of s.matches.filter(m => m.roundId === roundId)) {
+    // Pre-drawn legacy medal rounds have one scheduled entry per pairing before play.
+    delete match.seriesId;
+    delete match.seriesGame;
+    delete match.bestOf;
+    delete match.scoringPreset;
+  }
+  s.resultLog?.push({ roundScoring: roundId, scoring: round.scoring });
+}
+
 export function setWinner([a, b], { target, cap }) {
   const high = Math.max(a, b);
   const low = Math.min(a, b);
@@ -738,6 +758,7 @@ export function start(s, id, scoring = null) {
     !s.matches.some((x) => x.court === m.court && x.id !== m.id && (x.live || (x.winner === null && x.start < m.start))),
     'Sân còn trận trước'
   );
+  scoring = s.rounds[m.roundId - 1].scoring ?? scoring ?? m.scoringPreset;
   if (scoring) {
     validateScoring(scoring);
     ok(!(m.bestOf > 1 && scoring.sets !== 1), 'Trận này thuộc loạt tranh giải. Mỗi lượt có một séc.');
@@ -801,6 +822,7 @@ export function setSeriesBestOf(s, matchId, bestOf) {
   ok(m && m.winner === null, 'Chỉ đổi số trận khi trận chưa kết thúc.');
   ok(!m.scoring, 'Luật thi đấu đã được chốt khi bắt đầu trận.');
   const r = s.rounds[m.roundId - 1];
+  ok(!r?.scoring, 'Luật được đặt chung cho cả vòng.');
   ok(r?.plan.kind === 'medal', 'Chỉ áp dụng chọn số trận cho Vòng tranh giải.');
   const n = r.nodes.find((node) => node.nodeId === m.nodeId);
   if (!m.seriesId) {
@@ -975,6 +997,11 @@ export function sim(s, policy = 'random', id = null) {
   const prob = policy === 'weighted' ? 1 / (1 + Math.exp((b - a) * 0.35)) : 0.5;
   let winner = random(s) < prob ? 0 : 1;
   let score = '';
+  const roundScoring = s.rounds[m.roundId - 1].scoring;
+  if (!m.scoring && roundScoring) {
+    m.scoring = { ...roundScoring };
+    m.setScores = [];
+  }
   if (m.scoring) {
     const pairs = [...m.setScores];
     const target = m.scoring.target;
@@ -1124,6 +1151,11 @@ function replayResults(source, log, edit) {
   let removed = 0;
   let edited = false;
   for (const event of log) {
+    if (event.roundScoring) {
+      if (canConfigureRound(next, event.roundScoring)) setRoundScoring(next, event.roundScoring, event.scoring);
+      else if (!edit || !edited) throw new Error('Không thể khôi phục luật của vòng đã lưu.');
+      continue;
+    }
     if (event.setBestOf) {
       const { matchId: mid, bestOf } = event.setBestOf;
       if (next.matches[mid - 1]?.winner === null) setSeriesBestOf(next, mid, bestOf);

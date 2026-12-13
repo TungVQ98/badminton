@@ -17,7 +17,7 @@ import {
   resolveScoreAndWinner,
   rotate,
   sample,
-  setSeriesBestOf,
+  setRoundScoring,
   sim,
   start,
   stats,
@@ -574,9 +574,12 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
   );
 
   const startMatch = useCallback(
-    (matchId, scoring) => {
+    (matchId, roundScoring) => {
       setNotice('');
-      modifyState((x) => start(x, matchId, scoring));
+      modifyState((x) => {
+        if (roundScoring) setRoundScoring(x, x.matches[matchId - 1].roundId, roundScoring);
+        start(x, matchId);
+      });
     },
     [modifyState]
   );
@@ -624,6 +627,8 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
       const current = eventDataRef.current[eventIdRef.current]?.[modeRef.current]?.state;
       const matchObj = current?.matches[matchId - 1];
       ok(matchObj && (openedState ? openedState === current : true), 'Giải đã thay đổi. Hãy mở lại trận để ghi kết quả.');
+      ok(matchObj.winner !== null || matchObj.live || !current.rounds[matchObj.roundId - 1].scoring,
+        'Hãy bắt đầu trận để áp dụng luật điểm của vòng.');
       if (matchObj.scoring && matchObj.winner === null) {
         const next = cp(current);
         const winner = confirmMatchSet(next, matchId, rawScore);
@@ -710,18 +715,10 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     [modifyState]
   );
 
-  const setMatchBestOf = useCallback(
-    (matchId, bestOf) => {
-      try {
-        setNotice('');
-        modifyState((x) => setSeriesBestOf(x, matchId, bestOf));
-        setNotice(`Đã đặt trận ${matchId} đánh theo thể thức ${bestOf} trận.`);
-      } catch (error) {
-        setNotice(error.message);
-      }
-    },
-    [modifyState]
-  );
+  const saveRoundScoring = useCallback((roundId, scoring) => {
+    modifyState((x) => setRoundScoring(x, roundId, scoring));
+    setNotice(`Đã lưu luật thi đấu vòng ${roundId}.`);
+  }, [modifyState]);
 
   const resolveRule = useCallback(
     (roundIndex) => {
@@ -987,7 +984,7 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     undoLast,
     deleteRealTournament,
     confirmRoundDraw,
-    setMatchBestOf,
+    saveRoundScoring,
     resolveRule,
     previewRotation,
     confirmRotation,

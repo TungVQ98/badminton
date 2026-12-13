@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEFAULT_CONFIG } from '../../src/engine/constants.js';
 import {
-  adjustMatchLiveScore, confirmMatchSet, create, pending, prepareResult, sample, sim, start, verify,
+  adjustMatchLiveScore, canConfigureRound, confirmMatchSet, create, pending, prepareResult, sample, setRoundScoring, sim, start, verify,
 } from '../../src/engine/tournamentEngine.js';
 import { buildEventsSnapshot } from '../../src/services/liveSyncService.js';
 
@@ -61,4 +61,27 @@ test('legacy simulation and tournament completion still work with configured mat
       verify(state);
     }
   }
+});
+
+test('the round sets one rule for all matches and locks once play starts', () => {
+  const { state, match } = fixture();
+  const rules = { sets: 2, target: 21, cap: 31 };
+  const nextMatch = pending(state).find(other => other.roundId === match.roundId && other.court !== match.court);
+  assert.ok(nextMatch);
+  assert.equal(canConfigureRound(state, match.roundId), true);
+  setRoundScoring(state, match.roundId, rules);
+  start(state, match.id);
+  assert.equal(canConfigureRound(state, match.roundId), false);
+  assert.throws(() => setRoundScoring(state, match.roundId, { ...rules, cap: 25 }), /trước khi vòng bắt đầu/);
+  start(state, nextMatch.id);
+  assert.deepEqual(nextMatch.scoring, rules);
+  confirmMatchSet(state, nextMatch.id, '31-30');
+  confirmMatchSet(state, match.id, '21-19');
+  confirmMatchSet(state, match.id, '21-18');
+  const corrected = prepareResult(state, match.id, 1, '19-21, 20-22').next;
+  assert.deepEqual(corrected.rounds[match.roundId - 1].scoring, rules);
+  assert.deepEqual(corrected.matches[nextMatch.id - 1].setScores, [[31, 30]]);
+  while (state.rounds.at(-1).index === match.roundId && sim(state)) {}
+  assert.equal(state.rounds.at(-1).scoring, undefined);
+  verify(state);
 });
