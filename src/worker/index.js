@@ -287,8 +287,8 @@ app.post('/api/btc/tournament/delete', requireOrganizer, async (c) => {
       }
       if (registration) {
         recoverSharedLevels(doc);
-        assignAthleteCodes(doc);
         delete doc.events[eventId];
+        assignAthleteCodes(doc);
         const remaining = new Set(Object.values(doc.events).flatMap(event => event.roster.map(player => player.id)));
         for (const id of ids) if (!remaining.has(id)) delete doc.attendance[id];
         if (doc.courtPlan) doc.courtPlan.allocations[eventId] = [];

@@ -120,11 +120,23 @@ export function recoverSharedLevels(doc) {
 }
 
 export function assignAthleteCodes(doc) {
-  // UUIDs remain the registration keys. Keep assigned numbers even after removing a row.
-  const codes = doc.athleteCodes ??= {};
-  let next = Object.keys(codes).length + 1;
+  // Use the shared profile when linked, and keep UUIDs as the registration keys.
+  const profiles = new Map((doc.pool?.roster ?? []).map(player => [player.id, player]));
+  for (const eventId of Object.keys(EVENT_NAMES)) {
+    for (const player of doc.events[eventId]?.roster ?? []) {
+      if (!profiles.has(player.id)) profiles.set(player.id, player);
+    }
+  }
+  const names = new Intl.Collator('vi', { sensitivity: 'accent' });
+  const ranked = [...profiles.values()].sort((a, b) =>
+    SKILL_LEVELS.indexOf(b.level) - SKILL_LEVELS.indexOf(a.level)
+    || names.compare(a.name, b.name) || a.id.localeCompare(b.id));
+  const codes = Object.fromEntries(ranked.map((player, index) => [
+    player.id, 'V' + String(index + 1).padStart(3, '0'),
+  ]));
+  doc.athleteCodes = codes;
   const assign = player => {
-    const code = codes[player.id] ??= String(next++).padStart(2, '0');
+    const code = codes[player.id] ?? player.code;
     return player.code === code ? player : { ...player, code };
   };
   if (doc.pool) doc.pool.roster = doc.pool.roster.map(assign);
@@ -213,8 +225,8 @@ export function registerAthleteWorkflow(app, authenticate) {
       const tournamentRow = await db.prepare("SELECT payload FROM tournaments WHERE id = 'default'").first();
       const tournament = JSON.parse(tournamentRow?.payload ?? 'null');
       const doc = row ? JSON.parse(row.payload) : empty();
-      assignAthleteCodes(doc);
       recoverSharedLevels(doc);
+      assignAthleteCodes(doc);
       const version = row?.version ?? 0;
       const current = view(doc, eventId, tournament);
       const response = () => ({
@@ -247,7 +259,6 @@ export function registerAthleteWorkflow(app, authenticate) {
             const previousPool = doc.pool?.roster ?? [];
             if (!isPool) saveSharedLevels(body, roster, doc.pool, audit);
             event.roster = roster;
-            assignAthleteCodes(doc);
             if (isPool) recoverSharedLevels(doc);
             const sharedLevels = new Map([...previousPool, ...(doc.pool?.roster ?? [])]
               .filter(player => player.level || player.levelCleared)
@@ -258,6 +269,7 @@ export function registerAthleteWorkflow(app, authenticate) {
                 ...player, level: sharedLevels.get(player.id) ?? player.level,
               }));
             }
+            assignAthleteCodes(doc);
             if (typeof body.title === 'string') event.title = body.title.trim().slice(0, 120);
             if (typeof body.date === 'string') {
               requireCondition(!body.date || (/^\d{4}-\d{2}-\d{2}$/.test(body.date)

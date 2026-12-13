@@ -65,21 +65,34 @@ const legacyDB = { prepare: sql => ({ first: async () => sql.includes('FROM athl
 const legacyResponse = await legacyApp.request(poolPath, undefined, { DB: legacyDB });
 assert.equal(legacyResponse.status, 200);
 const recoveredPool = await legacyResponse.json();
-assert.deepEqual(recoveredPool.roster.map(row => row.code), ['01', '02']);
-assert.deepEqual(recoveredPool.events.find(event => event.eventId === 'nam').roster.map(row => row.code), ['01', '02']);
+assert.deepEqual(recoveredPool.roster.map(row => row.code), ['V001', 'V002']);
+assert.deepEqual(recoveredPool.events.find(event => event.eventId === 'nam').roster.map(row => row.code), ['V001', 'V002']);
 assert.deepEqual(recoveredPool.roster.map(row => row.level), [roster[0].level, '']);
 assert.deepEqual(recoveredPool.events.find(event => event.eventId === 'nam').roster.map(row => row.level),
   [roster[0].level, '']);
 console.log('PASS: Legacy level recovered by athlete ID; explicit blank stays blank even with a locked registration.');
-const numberFixture = structuredClone(legacyDoc);
+const numberFixture = { pool: { roster: [{ ...roster[0], level: '' }, { ...roster[1], level: 'TB+' }] },
+  events: { nam: { roster: roster.slice(0, 2) } } };
 assignAthleteCodes(numberFixture);
-numberFixture.pool.roster = [numberFixture.pool.roster[1], roster[2]];
-delete numberFixture.events.nam;
+assert.deepEqual(numberFixture.pool.roster.map(row => row.code), ['V002', 'V001']);
+numberFixture.pool.roster.reverse();
 assignAthleteCodes(numberFixture);
-assert.deepEqual(numberFixture.pool.roster.map(row => row.code), ['02', '03']);
-numberFixture.pool.roster.push(roster[0]);
+assert.deepEqual(numberFixture.pool.roster.map(row => row.code), ['V001', 'V002']);
+numberFixture.pool.roster[0].level = 'Y';
+numberFixture.pool.roster[1].level = 'TB';
 assignAthleteCodes(numberFixture);
-assert.equal(numberFixture.pool.roster.at(-1).code, '01');
+assert.deepEqual(numberFixture.events.nam.roster.map(row => row.code), ['V001', 'V002']);
+const fullRoster = Array.from({ length: 1024 }, (_, index) => player(index + 200));
+const full = { pool: { roster: fullRoster.slice(0, 256) }, events: {
+  nam: { roster: fullRoster.slice(256, 512) },
+  'nữ': { roster: fullRoster.slice(512, 768) },
+  mixed: { roster: fullRoster.slice(768) },
+} };
+assignAthleteCodes(full);
+const allCodes = Object.values(full.athleteCodes);
+assert.equal(new Set(allCodes).size, fullRoster.length);
+assert.ok(allCodes.every(code => /^V\d{3,4}$/.test(code)));
+console.log('PASS: Rank-based codes preserve linked IDs and fit five characters even with 1,024 legacy profiles.');
 await post({ action: 'save', version: initial.version, roster: [] }, 422);
 await post({ action: 'save', version: initial.version, roster: [{ ...roster[0], level: 'invalid' }] }, 422);
 await post({ action: 'save', version: initial.version, roster: [roster[0], roster[0]] }, 422);

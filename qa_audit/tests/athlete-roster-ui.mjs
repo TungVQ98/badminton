@@ -22,7 +22,7 @@ try {
   await page.getByText('Dán danh sách từ Excel', { exact: true }).click();
   const levels = ['Y', 'TB+', 'TBY', 'TB+'];
   const paste = Array.from({ length: 16 }, (_, index) =>
-    `QA Roster ${index < 2 ? 'Hà Thị Ánh' : 'VĐV ' + index}\tnữ\t${index ? levels[index % 4] : ''}`).join('\n');
+    `QA Roster ${index === 1 || index === 2 ? 'Hà Thị Ánh' : 'VĐV ' + index}\tnữ\t${index ? levels[index % 4] : ''}`).join('\n');
   await page.getByLabel('Họ tên, giới tính, trình độ').fill(paste);
   await page.getByRole('button', { name: 'Thêm các dòng đã dán' }).click();
   await page.getByLabel('Tìm VĐV', { exact: true }).fill('QA Roster');
@@ -52,7 +52,8 @@ try {
   await page.getByText('Đã lưu vào D1', { exact: true }).waitFor();
   await sorted.selectOption('original');
   const codes = await values('Mã VĐV');
-  assert.deepEqual(codes, Array.from({ length: 16 }, (_, index) => String(index + 1).padStart(2, '0')));
+  assert.deepEqual([...codes].sort(), Array.from({ length: 16 }, (_, index) => 'V' + String(index + 1).padStart(3, '0')));
+  assert.equal(codes[0], 'V016');
   await page.getByRole('button', { name: 'Quay lại danh sách nội dung' }).click();
   await page.getByText('Chưa có danh sách chính thức', { exact: true }).waitFor();
   await page.getByLabel('Tìm trong danh sách chung').fill('QA Roster');
@@ -60,7 +61,7 @@ try {
   await page.getByRole('button', { name: 'Thêm VĐV đã chọn' }).click();
   assert.equal(await rows.count(), 16);
   await sorted.selectOption('original');
-  const sharedRow = rows.filter({ has: page.locator(`input[value="${codes[0]}"]`) });
+  const sharedRow = rows.filter({ has: page.locator('input[value="QA Roster VĐV 0"]') });
   assert.equal(await sharedRow.getByLabel('Trình độ').inputValue(), '');
   assert.equal(await rows.filter({ has: page.locator(`input[value="${codes[1]}"]`) })
     .getByLabel('Trình độ').inputValue(), 'TB+');
@@ -82,13 +83,15 @@ try {
   await sorted.selectOption('original');
   assert.deepEqual((await values('Mã VĐV')).sort(), [...codes].sort());
   assert.equal(await sharedRow.getByLabel('Trình độ').inputValue(), 'TB+');
+  const updatedCode = await sharedRow.getByLabel('Mã VĐV').inputValue();
+  assert.notEqual(updatedCode, codes[0]);
   const downloaded = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Tải Excel' }).click();
   const file = await downloaded;
   assert.match(file.suggestedFilename(), /Đôi nữ\.xlsx$/);
   const sheet = await readExcel(await file.path());
   assert.equal(sheet.length, 17);
-  assert.equal(sheet.find(row => row[1] === codes[0])[4], 'TB+');
+  assert.equal(sheet.find(row => row[1] === updatedCode)[4], 'TB+');
   await page.evaluate(() => {
     const open = window.open;
     window.open = (...args) => {
@@ -102,8 +105,8 @@ try {
   const preview = await opened;
   await preview.locator('body[data-print-requested]').waitFor();
   assert.equal(await preview.locator('tbody tr').count(), 16);
-  const printed = preview.locator('tbody tr').filter({ has: preview.getByRole('cell', { name: codes[0], exact: true }) });
-  assert.match(await printed.innerText(), /Hà Thị Ánh.*TB\+/s);
+  const printed = preview.locator('tbody tr').filter({ has: preview.getByRole('cell', { name: updatedCode, exact: true }) });
+  assert.match(await printed.innerText(), /VĐV 0.*TB\+/s);
   const pdf = await preview.pdf({ preferCSSPageSize: true });
   assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
   await preview.close();

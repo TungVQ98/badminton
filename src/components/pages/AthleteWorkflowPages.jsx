@@ -9,6 +9,7 @@ import { exportRosterExcel, printRosterPdf } from '../../services/athleteExport.
 const statusLabels = { PENDING: 'Chưa điểm danh', PRESENT: 'Đã có mặt', ABSENT: 'Vắng mặt' };
 const skillRank = player => SKILL_LEVELS.indexOf(player.level);
 const nameCollator = new Intl.Collator('vi', { sensitivity: 'accent' });
+const codeCollator = new Intl.Collator('vi', { numeric: true });
 const givenName = name => name.trim().split(/\s+/).at(-1);
 const compareGivenNames = (a, b, direction) => {
   const left = givenName(a.name);
@@ -40,7 +41,7 @@ function legacyArrivals(eventId, roster) {
 }
 const tier = (players, order) => players.map((player, index) => ({ ...player, index })).sort((a, b) => {
   switch (order) {
-    case 'skill-desc': return skillRank(b) - skillRank(a);
+    case 'skill-desc': return skillRank(b) - skillRank(a) || codeCollator.compare(a.code || 'ZZ', b.code || 'ZZ');
     case 'skill-asc': return skillRank(a) - skillRank(b);
     case 'name': return a.name.localeCompare(b.name, 'vi');
     case 'name-desc': return b.name.localeCompare(a.name, 'vi');
@@ -216,8 +217,8 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
 
   return <section id="athlete-roster" className="athlete-workflow">
     <h2>{pool ? 'Danh sách VĐV chung' : 'Quản lý VĐV · ' + EVENT_NAMES[config.mode]}</h2>
-    {pool ? <p>Lưu danh sách nam và nữ cùng nhau. Có thể bổ sung giới tính và trình độ sau khi lưu.</p>
-      : <p>Chọn VĐV có giới tính phù hợp từ danh sách chung. Khi sửa trình độ tại đây và lưu, hồ sơ VĐV chung cũng được cập nhật.</p>}
+    {pool ? <p>Lưu chung danh sách nam và nữ. Mã VĐV được xếp lại theo trình độ từ cao xuống thấp khi lưu.</p>
+      : <p>Chọn VĐV có giới tính phù hợp từ danh sách chung. Nếu sửa trình độ và lưu, hồ sơ chung và mã xếp theo trình độ cũng được cập nhật.</p>}
     <button type="button" onClick={onPool}>{pool ? 'Quay lại danh sách nội dung' : 'Mở danh sách VĐV chung'}</button>
     <Feedback workflow={workflow} />
     {!connected && <p>{pool ? 'Có thể nhập trước. ' : ''}Cần kết nối D1 để lưu danh sách.</p>}
