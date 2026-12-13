@@ -98,7 +98,10 @@ try {
   const preview = await opened;
   await preview.locator('body[data-print-requested]').waitFor();
   assert.equal(await preview.locator('tbody tr').count(), 16);
-  assert.match(await preview.getByRole('row').filter({ hasText: codes[0] }).innerText(), /Hà Thị Ánh.*TB\+/s);
+  const number = String((await values('Mã VĐV')).indexOf(codes[0]) + 1).padStart(2, '0');
+  const printed = preview.locator('tbody tr').filter({ has: preview.getByRole('cell', { name: number, exact: true }) });
+  assert.match(await printed.innerText(), /Hà Thị Ánh.*TB\+/s);
+  assert.equal(await preview.getByText(codes[0], { exact: true }).count(), 0);
   const pdf = await preview.pdf({ preferCSSPageSize: true });
   assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
   await preview.close();

@@ -207,7 +207,7 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
     const players = tier(savedRoster, order);
     try {
       if (format === 'excel') await exportRosterExcel(event, players);
-      else printRosterPdf(event, players);
+      else printRosterPdf(event, players, { title: data?.title, date: data?.date });
     } catch (error) {
       setExportError(error.message || 'Không thể xuất danh sách VĐV.');
     } finally {
