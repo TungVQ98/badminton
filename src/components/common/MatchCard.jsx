@@ -17,7 +17,7 @@ export function MatchCard({ state, match, isViewer = false, hideEdit = false, hi
         <strong>
           {matchGroup(state, match)} · Trận {match.id}
           {match.bestOf > 1 ? ` (Lượt ${match.seriesGame}/${match.bestOf})` : ''} · Sân{' '}
-          {isViewer ? match.court : courtNumber(state, match.court)} · Phút {match.start}–{match.end}
+          {isViewer ? match.court : courtNumber(state, match)} · Phút {match.start}–{match.end}
         </strong>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           {isLive && match.startedAt && <LiveTimer startedAt={match.startedAt} />}

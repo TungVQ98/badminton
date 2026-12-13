@@ -38,7 +38,7 @@ function QuickMatchCard({ state, match, round, node, isViewer, onStart, onQuickS
         <b>
           Trận {match.id}
           {match.bestOf > 1 ? ` (Lượt ${match.seriesGame}/${match.bestOf})` : ''} · Sân{' '}
-          {isViewer ? match.court : courtNumber(state, match.court)}
+          {isViewer ? match.court : courtNumber(state, match)}
         </b>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           {isLive && match.startedAt && <LiveTimer startedAt={match.startedAt} />}

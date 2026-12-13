@@ -229,7 +229,7 @@ export function OperationsPage({ state, mode, eventId, onGoSetup, onGoCourts, on
             .filter((m) => (courtFilter === 'live' ? m.live : courtFilter === 'waiting' ? !m.live : true))
             .filter(matchesQuery);
           const doneForCourt = state.matches
-            .filter((m) => m.court === selectedCourt && m.winner !== null)
+            .filter((m) => m.winner !== null && courtNumber(state, m) === courtNumber(state, selectedCourt))
             .filter(matchesQuery)
             .sort((a, b) => b.id - a.id);
 

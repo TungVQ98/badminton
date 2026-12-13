@@ -375,7 +375,7 @@ export function OverviewPage({
                         return (
                           <div key={m.id} style={{ marginTop: 6 }}>
                             <b>
-                              Trận {m.id} · Sân {isViewer ? m.court : courtNumber(state, m.court)}
+                              Trận {m.id} · Sân {isViewer ? m.court : courtNumber(state, m)}
                             </b>{' '}
                             · phút {m.start}–{m.end} · {nodeTitle(n, nodes)}
                             <br />

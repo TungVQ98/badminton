@@ -22,11 +22,11 @@ export function buildLiveSnapshot(state) {
       entry,
       done,
     })),
-    matches: matches.map(({ id, nodeId, teams: ts, court, start, end, winner, live, score, seriesId, seriesGame, bestOf, startedAt, endedAt, durationSec, liveScores, scoring, setScores }) => ({
+    matches: matches.map(({ id, nodeId, teams: ts, court, playedCourt, start, end, winner, live, score, seriesId, seriesGame, bestOf, startedAt, endedAt, durationSec, liveScores, scoring, setScores }) => ({
       id,
       nodeId,
       teams: ts,
-      court: courtNumber(state, court),
+      court: playedCourt ?? courtNumber(state, court),
       start,
       end,
       winner,

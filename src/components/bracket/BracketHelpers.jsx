@@ -144,7 +144,7 @@ export function FullMatch({
     <article className={`v-match ${relevant ? '' : 'v-fade'}`} data-match={match.id}>
       <header>
         <b>
-          {matchGroup(state, match)} · Trận {match.id} · Sân {isViewer ? match.court : courtNumber(state, match.court)}
+          {matchGroup(state, match)} · Trận {match.id} · Sân {isViewer ? match.court : courtNumber(state, match)}
         </b>
         <small>
           {match.winner !== null ? 'Đã xác nhận' : match.live ? 'Đang đấu' : 'Chờ đấu'} · phút {match.start}–{match.end}
@@ -244,7 +244,7 @@ export function PrintFixtures({ state }) {
                         : ` · Thắng: ${names(m.teams[m.winner])}${m.score ? ` · ${m.score}` : ''}`;
                     return (
                       <li key={mid}>
-                        Trận {mid} · Sân {courtNumber(state, m.court)} · {names(m.teams[0])} gặp {names(m.teams[1])}
+                        Trận {mid} · Sân {courtNumber(state, m)} · {names(m.teams[0])} gặp {names(m.teams[1])}
                         {res}
                       </li>
                     );

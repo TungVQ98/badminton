@@ -201,6 +201,8 @@ function OrganizerConsole({ user, onLogout }) {
               cfg={store.cfg}
               workflow={workflow}
               onCourtDirty={value => { courtDirty.current = value; }}
+              onBeforeCourtSave={store.prepareCourtChange}
+              onCourtSaved={store.applyCourtChange}
               courtInput={store.courtInput}
               courtStatus={store.courtStatus}
               planPreview={store.planPreview}

@@ -83,6 +83,8 @@ export function SetupPage({
   cfg,
   workflow,
   onCourtDirty,
+  onBeforeCourtSave,
+  onCourtSaved,
   courtInput,
   courtStatus,
   planPreview,
@@ -102,7 +104,8 @@ export function SetupPage({
         <button type="button" onClick={onGoAthletePool}>1. Nhập VĐV chung</button>
         <button type="button" onClick={onGoRoster}>2. Chọn VĐV cho nội dung</button>
       </div>
-      <CourtAllocation workflow={workflow} fallbackInput={courtInput} onDirty={onCourtDirty} />
+      <CourtAllocation workflow={workflow} fallbackInput={courtInput} onDirty={onCourtDirty}
+        onBeforeSave={onBeforeCourtSave} onSaved={onCourtSaved} />
       <div className="fields">
         <label>
           Thể thức

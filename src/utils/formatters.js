@@ -1,6 +1,7 @@
 import { DEST_LABELS, GUIDE_LABELS, RANK_LABELS } from '../engine/constants.js';
 
 export function courtNumber(state, index) {
+  if (typeof index === 'object') return index.playedCourt ?? courtNumber(state, index.court);
   return state?.c?.courtIds?.[index - 1] ?? index;
 }
 
@@ -67,7 +68,7 @@ export function downloadTextFile(filename, content) {
 export function buildMatchesCsv(state) {
   const header = '\ufeffTrận,Vòng,Lượt,Nhánh,Sân,Bắt đầu,Kết thúc,Đội 1,Đội 2,Đội thắng\n';
   const rows = state.matches.map((m) =>
-    [m.id, m.roundId, m.layer, m.nodeId, courtNumber(state, m.court), m.start, m.end, ...m.teams, m.winner === null ? '' : m.teams[m.winner]].join(',')
+    [m.id, m.roundId, m.layer, m.nodeId, courtNumber(state, m), m.start, m.end, ...m.teams, m.winner === null ? '' : m.teams[m.winner]].join(',')
   );
   return header + rows.join('\n');
 }

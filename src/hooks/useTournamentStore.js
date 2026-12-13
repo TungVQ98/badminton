@@ -335,6 +335,24 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     [pushD1Document, queueLive]
   );
 
+  const prepareCourtChange = useCallback(async () => {
+    await d1WriteQueueRef.current;
+    if (!liveScoreDirtyRef.current) return;
+    clearTimeout(liveScoreTimerRef.current);
+    liveScoreTimerRef.current = 0;
+    liveScoreDirtyRef.current = false;
+    if (!await pushD1Document(eventDataRef.current, draftsRef.current, courtSettingsRef.current)) {
+      liveScoreDirtyRef.current = true;
+      throw new Error('Chưa lưu được điểm trực tiếp. Hãy thử lưu phân bổ sân lại.');
+    }
+  }, [pushD1Document]);
+
+  const applyCourtChange = useCallback(remote => {
+    if (!remote) return;
+    applyRemoteSnapshot(remote);
+    queueLive(eventDataRef.current, 'real');
+  }, [applyRemoteSnapshot, queueLive]);
+
   const modifyState = useCallback(
     (mutator) => {
       const old = eventDataRef.current[eventIdRef.current]?.[modeRef.current]?.state;
@@ -970,6 +988,8 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     selectEvent,
     updateConfigField,
     updateCourtsSettings,
+    prepareCourtChange,
+    applyCourtChange,
     updateRosterCell,
     fillSampleRoster,
     toggleApproved,

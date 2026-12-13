@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { team, waitingRotations } from '../../engine/tournamentEngine.js';
-import { groupLabel, rankLabel } from '../../utils/formatters.js';
+import { courtNumber, groupLabel, rankLabel } from '../../utils/formatters.js';
 import { drawReferenceLines } from '../../utils/svgConnectors.js';
 import { DisplayTeam, referenceOutcome } from './BracketHelpers.jsx';
 
@@ -251,7 +251,7 @@ function SingleReferenceBoard({ round, state, isViewer, pickedPlayer, all, onOpe
                 <div className="ref-match-meta">
                   <span>
                     Trận {m.id}
-                    {m.bestOf > 1 ? ` (${m.seriesGame}/${m.bestOf})` : ''} · Sân {m.court}
+                    {m.bestOf > 1 ? ` (${m.seriesGame}/${m.bestOf})` : ''} · Sân {isViewer ? m.court : courtNumber(state, m)}
                   </span>
                   {isLive && <span className="ref-mini-live">● Đang đấu</span>}
                   {isDone && (

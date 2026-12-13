@@ -1193,6 +1193,7 @@ function replayResults(source, log, edit) {
     }
     if (event.simulated) random(next);
     if (old.scoring) matchObj.scoring = old.scoring;
+    if (old.playedCourt !== undefined) matchObj.playedCourt = old.playedCourt;
     result(next, matchObj.id, target ? edit.winner : old.winner, target ? edit.score : old.score, event.simulated);
     if (target) edited = true;
   }
@@ -1273,6 +1274,7 @@ export function rebuildResult(source, id, winner, scoreStr, testMode, undo) {
     ) {
       const next = cp(undo);
       if (matchObj.scoring) next.matches[id - 1].scoring = cp(matchObj.scoring);
+      if (matchObj.playedCourt !== undefined) next.matches[id - 1].playedCourt = matchObj.playedCourt;
       result(next, id, winner, scoreStr);
       verify(next);
       return { next, removed: 0, liveRemoved: 0 };

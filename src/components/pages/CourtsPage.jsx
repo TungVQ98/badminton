@@ -22,6 +22,10 @@ export function CourtsPage({ state, onGoSetup, onStart, onWin, onEdit, onAdjustS
   }
 
   const qLower = searchText.trim().toLocaleLowerCase();
+  const courts = [...new Set([
+    ...Array.from({ length: state.c.courts }, (_, index) => courtNumber(state, index + 1)),
+    ...state.matches.map(match => courtNumber(state, match)),
+  ])];
 
   return (
     <section>
@@ -58,9 +62,9 @@ export function CourtsPage({ state, onGoSetup, onStart, onWin, onEdit, onAdjustS
         </div>
       </div>
 
-      {Array.from({ length: state.c.courts }, (_, j) => {
+      {courts.map(court => {
         const list = state.matches
-          .filter((m) => m.court === j + 1)
+          .filter((m) => courtNumber(state, m) === court)
           .filter((m) => {
             if (statusFilter === 'waiting') return m.winner === null && !m.live;
             if (statusFilter === 'live') return m.winner === null && m.live;
@@ -80,9 +84,9 @@ export function CourtsPage({ state, onGoSetup, onStart, onWin, onEdit, onAdjustS
         if (list.length === 0 && (qLower || statusFilter !== 'all')) return null;
 
         return (
-          <details key={j} open className="panel-details">
+          <details key={court} open className="panel-details">
             <summary>
-              Sân {courtNumber(state, j + 1)} · {list.length} trận
+              Sân {court} · {list.length} trận
             </summary>
             <div className="court-grid" style={{ marginTop: 10 }}>
               {list.map((m) => (

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { Hono } from 'hono';
 import { DEFAULT_CONFIG, SKILL_LEVELS } from '../../src/engine/constants.js';
-import { create, sample, sim, verify } from '../../src/engine/tournamentEngine.js';
+import { create, result, sample, sim, start, verify } from '../../src/engine/tournamentEngine.js';
 import { assignAthleteCodes, registerAthleteWorkflow } from '../../src/worker/athleteWorkflow.js';
 
 const origin = new URL(process.env.ATHLETE_QA_ORIGIN ?? 'http://127.0.0.1:19176');
@@ -251,6 +251,62 @@ assert.equal((await request('/api/live')).events.nam.players.length, 28);
 const audit = await request(nam + '/audit', { token: tokenA });
 assert.equal(audit.history.filter(row => row.operation.action === 'draw').length, 1);
 assert.equal(audit.history.find(row => row.operation.action === 'absentAll').operation.changes.length, 4);
+const operations = structuredClone(official.data);
+const played = operations.events.nam.real.state;
+const courtQueue = played.matches.filter(match => match.court === 1).sort((a, b) => a.start - b.start);
+assert.ok(courtQueue.length >= 2);
+const [completed, live] = courtQueue;
+start(played, completed.id);
+result(played, completed.id, 0, '21-19');
+start(played, live.id, { sets: 1, target: 21, cap: 25 });
+live.liveScores = [8, 7];
+await request('/api/btc/tournament', { token: tokenA, method: 'PUT', data: operations });
+const courtVersion = (await read(poolPath)).version;
+const plan = { ids: [2, 3, 11, 12], allocations: { nam: [2, 3, 11], mixed: [12] } };
+await post({ action: 'saveCourts', version: courtVersion,
+  courtPlan: { ...plan, allocations: { nam: [2, 11], mixed: [12] } } }, 422, tokenA, poolPath);
+const courtsBrowser = await chromium.launch({ executablePath: process.env.ATHLETE_QA_CHROME });
+let changedCourts;
+try {
+  const page = await courtsBrowser.newPage();
+  await page.goto(origin.href);
+  await page.locator('input[type=text]').first().fill(username);
+  await page.locator('input[type=password]').fill(password);
+  await page.getByRole('button', { name: 'Đăng nhập BTC' }).click();
+  await page.locator('#nav').getByRole('button', { name: 'Thiết lập' }).click();
+  const panel = page.getByRole('region', { name: 'Phân bổ sân theo nội dung' });
+  const men = panel.getByRole('group', { name: /^Đôi nam ·/ });
+  await men.getByRole('checkbox', { name: 'Sân 1', exact: true }).waitFor();
+  await panel.getByLabel('Danh sách sân chung').fill('2, 3, 11, 12');
+  await men.getByRole('checkbox', { name: /Sân 1 · Bỏ chọn/ }).click();
+  assert.equal(await men.getByRole('checkbox', { name: /Sân 1 · Bỏ chọn/ }).count(), 0);
+  await men.getByRole('checkbox', { name: 'Sân 11', exact: true }).check();
+  await panel.getByRole('group', { name: 'Đôi nam nữ', exact: true }).getByRole('checkbox', { name: 'Sân 12', exact: true }).check();
+  const saved = page.waitForResponse(response => response.url().includes('/api/btc/athlete-workflow/')
+    && response.request().method() === 'POST' && response.ok());
+  const publication = page.waitForResponse(response => response.url().endsWith('/api/live')
+    && response.request().method() === 'PUT' && response.ok());
+  await panel.getByRole('button', { name: 'Lưu phân bổ sân' }).click();
+  changedCourts = await (await saved).json();
+  await publication;
+} finally {
+  await courtsBrowser.close();
+}
+assert.deepEqual(changedCourts.courtPlan.allocations.nam, [11, 2, 3]);
+const moved = (await request('/api/btc/tournament', { token: tokenA })).data.events.nam.real.state;
+assert.deepEqual(moved.c.courtIds, [11, 2, 3]);
+assert.equal(moved.matches[completed.id - 1].playedCourt, 1);
+assert.equal(moved.matches[completed.id - 1].score, '21-19');
+assert.deepEqual(moved.matches[live.id - 1].liveScores, [8, 7]);
+assert.equal(moved.matches[live.id - 1].startedAt, live.startedAt);
+assert.deepEqual(moved.matches.map(match => [match.id, match.start, match.end, match.teams]),
+  played.matches.map(match => [match.id, match.start, match.end, match.teams]));
+await post({ action: 'saveCourts', version: courtVersion, courtPlan: plan }, 409, tokenB, poolPath);
+await request('/api/btc/tournament', { token: tokenA, method: 'PUT', data: operations, status: 409 });
+const newLive = (await request('/api/live')).events.nam.matches;
+assert.equal(newLive.find(match => match.id === completed.id).court, 1);
+assert.equal(newLive.find(match => match.id === live.id).court, 11);
+console.log('PASS: changed an in-use court after draw, preserved the completed court and live points, protected stale writes, and published current courts.');
 const deletePath = '/api/btc/tournament/delete';
 const deletion = (password, status = 200) => request(deletePath, {
   token: tokenA, method: 'POST', data: { eventId: 'nam', password }, status,

@@ -27,11 +27,40 @@ function validateCourtPlan(plan, tournament) {
       occupied.add(court);
     }
     const active = existingReal(tournament, id)?.state?.c;
-    requireCondition(!active || JSON.stringify(selected) === JSON.stringify(physicalCourts(active)),
-      `Giữ nguyên sân của ${EVENT_NAMES[id]} vì nội dung này đã bốc thăm.`);
-    return [id, selected];
+    if (!active) return [id, selected];
+    const previous = physicalCourts(active);
+    requireCondition(selected.length === previous.length,
+      `${EVENT_NAMES[id]} đã xếp lịch. Hãy chọn đủ ${previous.length} sân để thay thế các sân cũ.`);
+    const replacements = selected.filter(court => !previous.includes(court));
+    return [id, previous.map(court => selected.includes(court) ? court : replacements.shift())];
   }));
   return { ids, allocations };
+}
+
+function replaceTournamentCourts(tournament, plan) {
+  let changed = false;
+  for (const eventId of Object.keys(EVENT_NAMES)) {
+    const record = existingReal(tournament, eventId);
+    if (!record?.state) continue;
+    const old = physicalCourts(record.state.c);
+    const ids = plan.allocations[eventId];
+    if (ids.every((court, index) => court === old[index])) continue;
+    const replace = state => {
+      const previous = physicalCourts(state.c);
+      for (const match of state.matches) {
+        if (match.winner !== null && previous[match.court - 1] !== ids[match.court - 1]) {
+          match.playedCourt ??= previous[match.court - 1];
+        }
+      }
+      state.c.courtIds = ids;
+      state.courtAllocationLocked = true;
+      verify(state);
+    };
+    replace(record.state);
+    if (record.undo) replace(record.undo);
+    changed = true;
+  }
+  return changed;
 }
 
 export function drawEligibility(event, settings = {}) {
@@ -222,7 +251,7 @@ export function registerAthleteWorkflow(app, authenticate) {
     const db = c.env.DB;
     try {
       const row = await db.prepare("SELECT version, payload FROM athlete_workflows WHERE tournament_id = 'default'").first();
-      const tournamentRow = await db.prepare("SELECT payload FROM tournaments WHERE id = 'default'").first();
+      const tournamentRow = await db.prepare("SELECT payload, updated_at FROM tournaments WHERE id = 'default'").first();
       const tournament = JSON.parse(tournamentRow?.payload ?? 'null');
       const doc = row ? JSON.parse(row.payload) : empty();
       recoverSharedLevels(doc);
@@ -246,12 +275,17 @@ export function registerAthleteWorkflow(app, authenticate) {
       const user = c.get('user').username;
       const audit = { action: body.action, eventId };
       let drawRecord = null;
+      let courtUpdate = null;
       try {
         requireCondition(!isPool || ['save', 'saveCourts'].includes(body.action), 'Danh sách chung chỉ dùng để quản lý hồ sơ VĐV.');
         requireCondition(body.action === 'saveCourts' || (!current.hasReal && event.phase !== 'DRAWN'), 'Nội dung đã có kết quả bốc thăm.');
         switch (body.action) {
           case 'saveCourts':
             doc.courtPlan = validateCourtPlan(body.courtPlan, tournament);
+            if (replaceTournamentCourts(tournament, doc.courtPlan)) {
+              audit.courtChangeId = crypto.randomUUID();
+              courtUpdate = { data: tournament, updatedAt: Math.max(now, (tournamentRow?.updated_at ?? 0) + 1) };
+            }
             break;
           case 'save': {
             requireCondition(event.phase !== 'CLOSED', 'Mở lại điểm danh trước khi sửa danh sách.');
@@ -346,15 +380,22 @@ export function registerAthleteWorkflow(app, authenticate) {
       }
       await db.prepare("INSERT OR IGNORE INTO athlete_workflows VALUES ('default', 0, ?, ?, ?, '{}', NULL, NULL)")
         .bind(JSON.stringify(empty()), now, user).run();
-      const result = await db.prepare(`UPDATE athlete_workflows
+      const updateWorkflow = db.prepare(`UPDATE athlete_workflows
         SET version = version + 1, payload = ?, updated_at = ?, updated_by = ?, operation = ?, draw_event = ?, draw_record = ?
         WHERE tournament_id = 'default' AND version = ?
           AND (SELECT payload FROM tournaments WHERE id = 'default') IS ?`)
         .bind(JSON.stringify(doc), now, user, JSON.stringify(audit), drawRecord ? eventId : null,
-          drawRecord ? JSON.stringify(drawRecord) : null, version, tournamentRow?.payload ?? null).run();
+          drawRecord ? JSON.stringify(drawRecord) : null, version, tournamentRow?.payload ?? null);
+      const [result] = courtUpdate ? await db.batch([updateWorkflow, db.prepare(`UPDATE tournaments
+        SET payload = ?, updated_at = ?, updated_by = ?
+        WHERE id = 'default' AND EXISTS (
+          SELECT 1 FROM athlete_workflows WHERE tournament_id = 'default' AND version = ?
+            AND json_extract(operation, '$.courtChangeId') = ?
+        )`).bind(JSON.stringify(courtUpdate.data), courtUpdate.updatedAt, user, version + 1, audit.courtChangeId)])
+        : [await updateWorkflow.run()];
       if (!result.meta.changes) return c.json({ error: 'Dữ liệu đã thay đổi. Thử lại sau khi đồng bộ.' }, 409);
       if (drawRecord) return c.json({ version: version + 1, ...view(doc, eventId, { [eventId]: { real: drawRecord } }), drawRecord });
-      return c.json({ version: version + 1, ...view(doc, eventId, tournament), ...response() });
+      return c.json({ version: version + 1, ...view(doc, eventId, tournament), ...response(), ...(courtUpdate ? { courtUpdate } : {}) });
     } catch {
       return c.json({ error: 'Không thể truy cập cơ sở dữ liệu điểm danh.' }, 503);
     }
