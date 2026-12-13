@@ -448,7 +448,7 @@ function schedule(s, node, a, b, ready, seriesInfo = null) {
     cycle: [team(s, a).games, team(s, b).games],
     totals: Object.fromEntries(people.map((i) => [i, s.players[i].totalMatches])),
     score: '',
-    ...(seriesInfo ? { seriesId: seriesInfo.seriesId, seriesGame: seriesInfo.seriesGame, bestOf: seriesInfo.bestOf } : {}),
+    ...(seriesInfo ?? {}),
   };
   s.matches.push(m);
   s.courts[j].push({ start, end });
@@ -678,13 +678,72 @@ export function create(c, raw, approved = false, legacy32 = false, requireCompet
   return s;
 }
 
-export function start(s, id) {
+function validateScoring({ sets, target, cap }) {
+  ok(Number.isInteger(sets) && sets >= 1 && sets <= 5, 'Nhập số séc từ 1 đến 5.');
+  ok(Number.isInteger(target) && Number.isInteger(cap) && target >= 1 && cap >= target && cap <= 999,
+    'Điểm thắng và điểm chạm phải là số nguyên dương. Điểm chạm phải từ điểm thắng đến 999.');
+}
+
+export function setWinner([a, b], { target, cap }) {
+  const high = Math.max(a, b);
+  const low = Math.min(a, b);
+  return a !== b && high === Math.min(cap, Math.max(target, low + 2)) ? Number(b > a) : null;
+}
+
+function scorePairs(raw) {
+  const pairs = String(raw ?? '').trim().split(/[,;\n]+/).map(value => value.trim().match(/^(\d{1,3})\s*[-–—:]\s*(\d{1,3})$/));
+  ok(pairs.every(Boolean), 'Nhập tỷ số theo mẫu 21-19, mỗi séc cách nhau bằng dấu phẩy.');
+  return pairs.map(([, a, b]) => [Number(a), Number(b)]);
+}
+
+function checkSetScores(scoring, scores) {
+  const needed = Math.floor(scoring.sets / 2) + 1;
+  const wins = [0, 0];
+  let winner = null;
+  for (const pair of scores) {
+    ok(winner === null, 'Trận đã đủ số séc thắng.');
+    const side = setWinner(pair, scoring);
+    ok(side !== null, `Tỷ số chưa hợp lệ. Thắng ở ${scoring.target} điểm và cách 2, hoặc chạm ${scoring.cap} điểm.`);
+    if (++wins[side] === needed) winner = side;
+  }
+  return winner;
+}
+
+export function configuredResult(match, raw) {
+  const pairs = scorePairs(raw);
+  const winner = checkSetScores(match.scoring, pairs);
+  ok(winner !== null, 'Chưa đủ số séc thắng để chốt trận.');
+  return { winner, score: pairs.map(pair => pair.join('-')).join(', '), pairs };
+}
+
+export function confirmMatchSet(s, id, raw) {
+  const match = s.matches[id - 1];
+  ok(match?.scoring && match.live && match.winner === null, 'Trận chưa bắt đầu hoặc đã kết thúc.');
+  const currentSet = String(raw ?? '').trim() ? scorePairs(raw) : [match.liveScores];
+  ok(currentSet.length === 1, 'Chỉ nhập tỷ số của séc đang đánh.');
+  const scores = [...match.setScores, currentSet[0]];
+  const winner = checkSetScores(match.scoring, scores);
+  if (winner !== null) result(s, id, winner, scores.map(pair => pair.join('-')).join(', '));
+  else {
+    match.setScores = scores;
+    match.liveScores = [0, 0];
+  }
+  return winner;
+}
+
+export function start(s, id, scoring = null) {
   const m = s.matches[id - 1];
   ok(m && m.winner === null && !m.live, 'Trận không còn chờ');
   ok(
     !s.matches.some((x) => x.court === m.court && x.id !== m.id && (x.live || (x.winner === null && x.start < m.start))),
     'Sân còn trận trước'
   );
+  if (scoring) {
+    validateScoring(scoring);
+    ok(!(m.bestOf > 1 && scoring.sets !== 1), 'Trận này thuộc loạt tranh giải. Mỗi lượt có một séc.');
+    m.scoring = { ...scoring };
+    m.setScores = [];
+  }
   m.live = true;
   if (!m.startedAt) m.startedAt = Date.now();
   if (!Array.isArray(m.liveScores)) m.liveScores = [0, 0];
@@ -695,6 +754,10 @@ export function adjustMatchLiveScore(s, id, side, delta) {
   const m = s.matches[id - 1];
   ok(m && m.live && m.winner === null && [0, 1].includes(side), 'Trận chưa bắt đầu hoặc đã kết thúc.');
   const prev = Array.isArray(m.liveScores) ? m.liveScores : [0, 0];
+  if (m.scoring) {
+    ok(delta === 1 || delta === -1, 'Chỉ cộng hoặc trừ từng điểm.');
+    if (delta > 0) ok(setWinner(prev, m.scoring) === null, 'Séc đã đủ điểm thắng. Hãy xác nhận tỷ số.');
+  }
   const nextVal = Math.max(0, (Number(prev[side]) || 0) + delta);
   m.liveScores = side === 0 ? [nextVal, Number(prev[1]) || 0] : [Number(prev[0]) || 0, nextVal];
   return m.liveScores;
@@ -736,6 +799,7 @@ export function setSeriesBestOf(s, matchId, bestOf) {
   ok([1, 3, 5].includes(bestOf), 'Số trận phải là 1, 3 hoặc 5.');
   const m = s.matches[matchId - 1];
   ok(m && m.winner === null, 'Chỉ đổi số trận khi trận chưa kết thúc.');
+  ok(!m.scoring, 'Luật thi đấu đã được chốt khi bắt đầu trận.');
   const r = s.rounds[m.roundId - 1];
   ok(r?.plan.kind === 'medal', 'Chỉ áp dụng chọn số trận cho Vòng tranh giải.');
   const n = r.nodes.find((node) => node.nodeId === m.nodeId);
@@ -802,6 +866,12 @@ export function recoverRotations(s) {
 export function result(s, id, w, scoreStr = '', simulated = false) {
   const m = s.matches[id - 1];
   ok(m && m.winner === null && [0, 1].includes(w), 'Trận không hợp lệ hoặc đã có kết quả');
+  if (m.scoring) {
+    const scored = configuredResult(m, scoreStr);
+    ok(scored.winner === w, 'Đội thắng chưa khớp tỷ số.');
+    m.setScores = scored.pairs;
+    m.liveScores = scored.pairs.at(-1);
+  }
   const r = s.rounds[m.roundId - 1];
   const n = r.nodes.find((n) => n.nodeId === m.nodeId);
   m.winner = w;
@@ -854,6 +924,7 @@ export function result(s, id, w, scoreStr = '', simulated = false) {
         seriesId: m.seriesId,
         seriesGame: seriesMatches.length + 1,
         bestOf: m.bestOf,
+        ...(m.scoring ? { scoringPreset: m.scoring } : {}),
       });
     } else {
       const seriesWinnerIdx = wins[0] >= winsNeeded ? 0 : 1;
@@ -902,7 +973,16 @@ export function sim(s, policy = 'random', id = null) {
   if (!m) return false;
   const [a, b] = m.teams.map((t) => power(s, team(s, t).players));
   const prob = policy === 'weighted' ? 1 / (1 + Math.exp((b - a) * 0.35)) : 0.5;
-  result(s, m.id, random(s) < prob ? 0 : 1, '', true);
+  let winner = random(s) < prob ? 0 : 1;
+  let score = '';
+  if (m.scoring) {
+    const pairs = [...m.setScores];
+    const target = m.scoring.target;
+    while (checkSetScores(m.scoring, pairs) === null) pairs.push(winner === 0 ? [target, 0] : [0, target]);
+    winner = checkSetScores(m.scoring, pairs);
+    score = pairs.map(pair => pair.join('-')).join(', ');
+  }
+  result(s, m.id, winner, score, true);
   return true;
 }
 
@@ -1035,6 +1115,10 @@ export function fixture(s, m) {
 function replayResults(source, log, edit) {
   const roster = source.players.map((p) => [p.name, p.gender, p.skillLevel]);
   const next = create(source.c, roster, true, source.plan.rounds[0].kind === 'playin', source.requireCompetitionRules);
+  source.players.forEach((player, index) => {
+    if (player.athleteId) next.players[index].athleteId = player.athleteId;
+  });
+  if (source.courtAllocationLocked) next.courtAllocationLocked = true;
   const fixtures = new Map();
   let indexed = 0;
   let removed = 0;
@@ -1076,6 +1160,7 @@ function replayResults(source, log, edit) {
       continue;
     }
     if (event.simulated) random(next);
+    if (old.scoring) matchObj.scoring = old.scoring;
     result(next, matchObj.id, target ? edit.winner : old.winner, target ? edit.score : old.score, event.simulated);
     if (target) edited = true;
   }
@@ -1087,7 +1172,12 @@ function replayResults(source, log, edit) {
     const matchObj = next.matches.find((m) => fixture(next, m) === fixture(source, old));
     if (matchObj && matchObj.winner === null && matchObj.court === old.court && matchObj.start === old.start) {
       try {
-        start(next, matchObj.id);
+        start(next, matchObj.id, old.scoring);
+        if (old.scoring) {
+          matchObj.setScores = cp(old.setScores);
+          matchObj.liveScores = [...old.liveScores];
+          matchObj.startedAt = old.startedAt;
+        }
         continue;
       } catch (error) {
         if (!edit) throw error;
@@ -1114,7 +1204,14 @@ export function rebuildResult(source, id, winner, scoreStr, testMode, undo) {
   ok(matchObj && matchObj.winner !== null && [0, 1].includes(winner), 'Không tìm thấy kết quả cần sửa.');
   if (matchObj.winner === winner) {
     const next = cp(source);
-    next.matches[id - 1].score = scoreStr;
+    const edited = next.matches[id - 1];
+    if (edited.scoring) {
+      const scored = configuredResult(edited, scoreStr);
+      ok(scored.winner === winner, 'Đội thắng chưa khớp tỷ số.');
+      edited.setScores = scored.pairs;
+      edited.liveScores = scored.pairs.at(-1);
+    }
+    edited.score = scoreStr;
     return { next, removed: 0, liveRemoved: 0 };
   }
   const completed = source.matches.filter((m) => m.winner !== null);
@@ -1143,6 +1240,7 @@ export function rebuildResult(source, id, winner, scoreStr, testMode, undo) {
       )
     ) {
       const next = cp(undo);
+      if (matchObj.scoring) next.matches[id - 1].scoring = cp(matchObj.scoring);
       result(next, id, winner, scoreStr);
       verify(next);
       return { next, removed: 0, liveRemoved: 0 };

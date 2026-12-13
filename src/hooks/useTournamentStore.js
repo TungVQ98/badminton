@@ -3,6 +3,8 @@ import { DEFAULT_CONFIG, EVENT_NAMES } from '../engine/constants.js';
 import {
   TournamentGraph,
   adjustMatchLiveScore,
+  configuredResult,
+  confirmMatchSet,
   cp,
   create,
   drawRound as engineDrawRound,
@@ -110,6 +112,7 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
   const draftSaveTimerRef = useRef(0);
   const liveScoreDirtyRef = useRef(false);
   const liveScoreTimerRef = useRef(0);
+  const d1WriteQueueRef = useRef(Promise.resolve());
 
   const currentBucket = eventData[eventId] ?? { real: null, test: null };
   const currentState = currentBucket[mode]?.state ?? null;
@@ -118,24 +121,28 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     setPageState(nextPage);
   }, []);
 
-  const pushD1Document = useCallback(async (nextEvents, nextDrafts, nextCourtSettings) => {
+  const pushD1Document = useCallback((nextEvents, nextDrafts, nextCourtSettings) => {
     isSavingD1Ref.current = true;
-    try {
-      const res = await saveBtcTournamentRemote({
-        events: nextEvents,
-        drafts: nextDrafts,
-        courtSettings: nextCourtSettings,
-      });
-      if (res?.updatedAt) {
-        lastSyncedAtRef.current = Math.max(lastSyncedAtRef.current, res.updatedAt);
+    const write = d1WriteQueueRef.current.then(async () => {
+      try {
+        const res = await saveBtcTournamentRemote({
+          events: nextEvents,
+          drafts: nextDrafts,
+          courtSettings: nextCourtSettings,
+        });
+        if (res?.updatedAt) {
+          lastSyncedAtRef.current = Math.max(lastSyncedAtRef.current, res.updatedAt);
+        }
+        return true;
+      } catch (err) {
+        setNotice(`Lỗi đồng bộ D1: ${err.message}`);
+        return false;
       }
-      return true;
-    } catch (err) {
-      setNotice(`Lỗi đồng bộ D1: ${err.message}`);
-      return false;
-    } finally {
-      isSavingD1Ref.current = false;
-    }
+    }).finally(() => {
+      if (d1WriteQueueRef.current === write) isSavingD1Ref.current = false;
+    });
+    d1WriteQueueRef.current = write;
+    return write;
   }, []);
 
   const applyRemoteSnapshot = useCallback((remote) => {
@@ -567,13 +574,9 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
   );
 
   const startMatch = useCallback(
-    (matchId) => {
-      try {
-        setNotice('');
-        modifyState((x) => start(x, matchId));
-      } catch (error) {
-        setNotice(error.message);
-      }
+    (matchId, scoring) => {
+      setNotice('');
+      modifyState((x) => start(x, matchId, scoring));
     },
     [modifyState]
   );
@@ -621,7 +624,18 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
       const current = eventDataRef.current[eventIdRef.current]?.[modeRef.current]?.state;
       const matchObj = current?.matches[matchId - 1];
       ok(matchObj && (openedState ? openedState === current : true), 'Giải đã thay đổi. Hãy mở lại trận để ghi kết quả.');
-      const { winner, score } = resolveScoreAndWinner(rawScore, selectedWinner);
+      if (matchObj.scoring && matchObj.winner === null) {
+        const next = cp(current);
+        const winner = confirmMatchSet(next, matchId, rawScore);
+        verify(next);
+        saveState(next, current);
+        setNotice(winner === null ? `Đã lưu séc. Tiếp tục séc ${next.matches[matchId - 1].setScores.length + 1}.`
+          : `Đã lưu kết quả trận ${matchId}.`);
+        setResultModal(null);
+        if (winner !== null && !keepNodeModal) setNodeDetailModal(null);
+        return;
+      }
+      const { winner, score } = matchObj.scoring ? configuredResult(matchObj, rawScore) : resolveScoreAndWinner(rawScore, selectedWinner);
       if (winner === matchObj.winner && score === (matchObj.score ?? '')) {
         setResultModal(null);
         return;

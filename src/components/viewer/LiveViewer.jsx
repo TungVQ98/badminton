@@ -6,6 +6,7 @@ import { useLiveViewer } from '../../hooks/useLiveViewer.js';
 import { matchGroup, roundName } from '../../utils/formatters.js';
 import { WholeBracket } from '../bracket/WholeBracket.jsx';
 import { LiveTimer } from '../common/LiveTimer.jsx';
+import { MatchScoringSummary } from '../common/MatchScoringSummary.jsx';
 import { Podium } from '../common/Podium.jsx';
 import { Header } from '../layout/Header.jsx';
 import { StatusBanner } from '../layout/StatusBanner.jsx';
@@ -105,6 +106,7 @@ export function LiveViewer() {
                           <strong>Trận {m.id}</strong>
                           {m.bestOf > 1 ? ` (Lượt ${m.seriesGame}/${m.bestOf})` : ''} · {matchGroup(state, m)} · Phút {m.start}–{m.end}
                         </div>
+                        <MatchScoringSummary match={m} />
                         <div className="viewer-live-teams">
                           <div className="viewer-team-row" style={{ justifyContent: 'space-between' }}>
                             <div>

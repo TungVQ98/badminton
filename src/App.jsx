@@ -19,6 +19,7 @@ import { DrawLotteryModal } from './components/modals/DrawLotteryModal.jsx';
 import { RoundRosterModal } from './components/modals/RoundRosterModal.jsx';
 import { DeleteTournamentModal } from './components/modals/DeleteTournamentModal.jsx';
 import { LiveViewer } from './components/viewer/LiveViewer.jsx';
+import { StartMatchModal } from './components/modals/StartMatchModal.jsx';
 
 export default function App() {
   const isViewer =
@@ -77,6 +78,7 @@ function ProtectedBtcApp() {
 }
 
 function OrganizerConsole({ user, onLogout }) {
+  const [startingMatch, setStartingMatch] = useState(null);
   const localPublisher = document.documentElement.hasAttribute('data-local-publisher');
   const qaLocal = document.documentElement.hasAttribute('data-qa-local');
   const store = useTournamentStore({ localPublisher, qaLocal });
@@ -84,6 +86,7 @@ function OrganizerConsole({ user, onLogout }) {
   const dirty = useRef(false);
   const courtDirty = useRef(false);
   const x = store.currentState;
+  const openStartMatch = id => setStartingMatch({ id, state: x });
   const phase = workflow.data?.phase;
   const workflowSteps = {
     athletes: workflow.data?.hasReal || phase === 'CLOSED' ? 'Đang bị khóa'
@@ -264,7 +267,7 @@ function OrganizerConsole({ user, onLogout }) {
             <CourtsPage
               state={x}
               onGoSetup={() => store.setPage('setup')}
-              onStart={store.startMatch}
+              onStart={openStartMatch}
               onWin={openResultEditor}
               onEdit={(id) => openResultEditor(id)}
               onSetBestOf={store.setMatchBestOf}
@@ -286,7 +289,7 @@ function OrganizerConsole({ user, onLogout }) {
               eventId={store.eventId}
               onGoSetup={() => store.setPage('setup')}
               onGoCourts={() => store.setPage('courts')}
-              onStart={store.startMatch}
+              onStart={openStartMatch}
               onWin={openResultEditor}
               onEdit={(id) => openResultEditor(id)}
               onSetBestOf={store.setMatchBestOf}
@@ -320,7 +323,7 @@ function OrganizerConsole({ user, onLogout }) {
         onPreviewRotate={store.previewRotation}
         onConfirmRotate={store.confirmRotation}
         onOpenLottery={openLottery}
-        onStart={store.startMatch}
+        onStart={openStartMatch}
         onQuickSave={(matchId, sideIndex, scoreText) =>
           store.submitResult(matchId, sideIndex, scoreText, x, { keepNodeModal: true })
         }
@@ -328,6 +331,13 @@ function OrganizerConsole({ user, onLogout }) {
         onSetBestOf={store.setMatchBestOf}
         onAdjustScore={store.adjustLiveScore}
       />
+
+      {startingMatch && startingMatch.state === x && <StartMatchModal
+        key={startingMatch.id}
+        match={x.matches[startingMatch.id - 1]}
+        onClose={() => setStartingMatch(null)}
+        onStart={(id, rules) => { store.startMatch(id, rules); setStartingMatch(null); }}
+      />}
 
       <DrawLotteryModal
         state={x}

@@ -51,7 +51,7 @@ export function ResultEditorModal({ state, modal, onClose, onSubmit }) {
           </ol>
 
           <div className="fields" style={{ gridTemplateColumns: '1fr' }}>
-            <label>
+            {!match.scoring && <label>
               Đội thắng
               <select id="result-winner" value={winner} onChange={(e) => setWinner(Number(e.target.value))}>
                 {match.teams.map((tid, j) => (
@@ -62,10 +62,10 @@ export function ResultEditorModal({ state, modal, onClose, onSubmit }) {
                   </option>
                 ))}
               </select>
-            </label>
+            </label>}
 
             <label>
-              Tỷ số theo thứ tự hai đội (tùy chọn)
+              {match.scoring ? isNew ? 'Tỷ số séc đang đánh' : 'Tỷ số tất cả các séc' : 'Tỷ số theo thứ tự hai đội (tùy chọn)'}
               <input
                 id="result-score"
                 value={score}
@@ -79,10 +79,12 @@ export function ResultEditorModal({ state, modal, onClose, onSubmit }) {
                     }
                   } catch {}
                 }}
-                placeholder="21-9 hoặc 9-21 (bên cao hơn tự động thắng)"
+                placeholder={match.scoring && isNew ? match.liveScores?.join('-') : '21-9 hoặc 9-21'}
                 autoComplete="off"
               />
-              <small>Có thể để trống nếu chỉ chọn đội thắng. Nếu nhập tỷ số (VD 21-9 hoặc 9-21), bên điểm cao hơn tự động là đội thắng.</small>
+              <small>{match.scoring
+                ? isNew ? 'Để trống để xác nhận điểm trực tiếp.' : 'Nhập các séc theo thứ tự, cách nhau bằng dấu phẩy.'
+                : 'Có thể để trống nếu chỉ chọn đội thắng. Khi nhập tỷ số, hệ thống xác định đội thắng.'}</small>
             </label>
           </div>
 
@@ -97,7 +99,7 @@ export function ResultEditorModal({ state, modal, onClose, onSubmit }) {
               Hủy
             </button>
             <button type="submit" className="btn-primary">
-              Lưu kết quả
+              {isNew && match.scoring ? 'Xác nhận séc' : 'Lưu kết quả'}
             </button>
           </div>
         </form>

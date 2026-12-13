@@ -4,11 +4,12 @@ import { power, team } from '../../engine/tournamentEngine.js';
 import { courtNumber, matchGroup } from '../../utils/formatters.js';
 import { LiveTimer, formatElapsedSeconds } from './LiveTimer.jsx';
 import { TeamBadge } from './TeamBadge.jsx';
+import { MatchScoringSummary } from './MatchScoringSummary.jsx';
 
 export function MatchCard({ state, match, isViewer = false, hideEdit = false, hideStatus = false, search = '', onStart, onWin, onEdit, onSetBestOf, onAdjustScore }) {
   const isLive = !!match.live && match.winner === null;
   const statusLabel = match.winner !== null ? 'Đã xác nhận' : isLive ? '● Đang đánh' : 'Chờ đánh';
-  const isMedalFirstGame = state?.rounds?.[match.roundId - 1]?.plan?.kind === 'medal' && match.winner === null && (!match.seriesGame || match.seriesGame === 1);
+  const isMedalFirstGame = state?.rounds?.[match.roundId - 1]?.plan?.kind === 'medal' && match.winner === null && !match.live && (!match.seriesGame || match.seriesGame === 1);
   const liveScores = Array.isArray(match.liveScores) ? match.liveScores : [0, 0];
 
   return (
@@ -27,6 +28,7 @@ export function MatchCard({ state, match, isViewer = false, hideEdit = false, hi
           {!hideStatus && <small className={isLive ? 'match-live-pill' : ''}>{statusLabel}</small>}
         </div>
       </div>
+      <MatchScoringSummary match={match} />
 
       {match.teams.map((tid, sideIndex) => {
         const t = team(state, tid);
@@ -58,7 +60,7 @@ export function MatchCard({ state, match, isViewer = false, hideEdit = false, hi
               {t.players.map((i) => match.totals[i]).join(' / ')}
             </small>
             {match.winner === null ? (
-              !isViewer && onWin && (
+              !isViewer && !match.scoring && onWin && (
                 <div>
                   <button type="button" className="btn-primary btn-sm" onClick={() => onWin(match.id, sideIndex)}>
                     Chọn đội này thắng
@@ -97,6 +99,9 @@ export function MatchCard({ state, match, isViewer = false, hideEdit = false, hi
 
       {!isViewer && (
         <div className="btn-row" style={{ margin: '2px 0 0' }}>
+          {isLive && match.scoring && onWin && (
+            <button type="button" className="btn-primary btn-sm" onClick={() => onWin(match.id)}>Xác nhận séc</button>
+          )}
           {match.winner === null && !match.live && onStart && (
             <button type="button" className="btn-sm" onClick={() => onStart(match.id)}>
               <Play size={13} /> Đánh dấu bắt đầu

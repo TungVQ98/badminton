@@ -22,7 +22,7 @@ export function buildLiveSnapshot(state) {
       entry,
       done,
     })),
-    matches: matches.map(({ id, nodeId, teams: ts, court, start, end, winner, live, score, seriesId, seriesGame, bestOf, startedAt, endedAt, durationSec, liveScores }) => ({
+    matches: matches.map(({ id, nodeId, teams: ts, court, start, end, winner, live, score, seriesId, seriesGame, bestOf, startedAt, endedAt, durationSec, liveScores, scoring, setScores }) => ({
       id,
       nodeId,
       teams: ts,
@@ -36,6 +36,7 @@ export function buildLiveSnapshot(state) {
       ...(startedAt ? { startedAt } : {}),
       ...(endedAt ? { endedAt, durationSec } : {}),
       ...(Array.isArray(liveScores) ? { liveScores } : {}),
+      ...(scoring ? { scoring, setScores } : {}),
     })),
     podium,
     plan: { rounds: plan.rounds },

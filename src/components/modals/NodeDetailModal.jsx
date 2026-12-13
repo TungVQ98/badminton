@@ -4,6 +4,7 @@ import { TournamentGraph, roundLedger, team, waitingRotations } from '../../engi
 import { courtNumber, destLabel, nodeTitle, rankLabel } from '../../utils/formatters.js';
 import { DisplayTeam, DrawBlock, referenceOutcome } from '../bracket/BracketHelpers.jsx';
 import { LiveTimer, formatElapsedSeconds } from '../common/LiveTimer.jsx';
+import { MatchScoringSummary } from '../common/MatchScoringSummary.jsx';
 
 function QuickMatchCard({ state, match, round, node, isViewer, onStart, onQuickSave, onEdit, onSetBestOf, onAdjustScore }) {
   const [scoreText, setScoreText] = useState(match.score ?? '');
@@ -25,6 +26,7 @@ function QuickMatchCard({ state, match, round, node, isViewer, onStart, onQuickS
     setError('');
     try {
       onQuickSave(match.id, match.winner ?? 0, scoreText);
+      setScoreText('');
     } catch (err) {
       setError(err.message);
     }
@@ -48,6 +50,7 @@ function QuickMatchCard({ state, match, round, node, isViewer, onStart, onQuickS
           </small>
         </div>
       </header>
+      <MatchScoringSummary match={match} />
 
       {match.teams.map((tid, j) => {
         const done = match.winner !== null;
@@ -91,7 +94,7 @@ function QuickMatchCard({ state, match, round, node, isViewer, onStart, onQuickS
                 {won ? '✓ THẮNG' : '↘ THUA'} · {destText}
               </b>
             ) : (
-              !isViewer &&
+              !isViewer && !match.scoring &&
               onQuickSave && (
                 <button type="button" className="btn-primary btn-sm" style={{ marginTop: 6 }} onClick={() => handlePickTeam(j)}>
                   <Check size={13} /> Chọn Team {j + 1} thắng
@@ -102,7 +105,7 @@ function QuickMatchCard({ state, match, round, node, isViewer, onStart, onQuickS
         );
       })}
 
-      {match.winner === null && !isViewer && round.plan.kind === 'medal' && (!match.seriesGame || match.seriesGame === 1) && onSetBestOf && (
+      {match.winner === null && !match.live && !isViewer && round.plan.kind === 'medal' && (!match.seriesGame || match.seriesGame === 1) && onSetBestOf && (
         <div className="quick-score-row" style={{ marginTop: 6 }}>
           <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 700 }}>
             <span>Số trận cặp này:</span>
@@ -125,12 +128,12 @@ function QuickMatchCard({ state, match, round, node, isViewer, onStart, onQuickS
             type="text"
             value={scoreText}
             onChange={(e) => setScoreText(e.target.value)}
-            placeholder="Tỷ số (tùy chọn): 21-9 hoặc 9-21"
+            placeholder={match.scoring ? match.liveScores?.join('-') : 'Tỷ số (tùy chọn): 21-9 hoặc 9-21'}
             aria-label={`Tỷ số trận ${match.id}`}
           />
-          {scoreText.trim() && (
+          {(match.scoring || scoreText.trim()) && (
             <button type="submit" className="btn-primary btn-sm">
-              Lưu tỷ số
+              {match.scoring ? 'Xác nhận séc' : 'Lưu tỷ số'}
             </button>
           )}
           {!match.live && onStart && (
