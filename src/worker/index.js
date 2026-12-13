@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { signJwt, verifyJwt, verifyPassword } from './crypto.js';
-import { existingReal, recoverSharedLevels, registerAthleteWorkflow } from './athleteWorkflow.js';
+import { assignAthleteCodes, existingReal, recoverSharedLevels, registerAthleteWorkflow } from './athleteWorkflow.js';
 import { EVENT_NAMES } from '../engine/constants.js';
 import { buildEventsSnapshot } from '../services/liveSyncService.js';
 
@@ -287,6 +287,7 @@ app.post('/api/btc/tournament/delete', requireOrganizer, async (c) => {
       }
       if (registration) {
         recoverSharedLevels(doc);
+        assignAthleteCodes(doc);
         delete doc.events[eventId];
         const remaining = new Set(Object.values(doc.events).flatMap(event => event.roster.map(player => player.id)));
         for (const id of ids) if (!remaining.has(id)) delete doc.attendance[id];

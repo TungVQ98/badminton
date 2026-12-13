@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 import { Hono } from 'hono';
 import { DEFAULT_CONFIG, SKILL_LEVELS } from '../../src/engine/constants.js';
 import { create, sample, sim, verify } from '../../src/engine/tournamentEngine.js';
-import { registerAthleteWorkflow } from '../../src/worker/athleteWorkflow.js';
+import { assignAthleteCodes, registerAthleteWorkflow } from '../../src/worker/athleteWorkflow.js';
 
 const origin = new URL(process.env.ATHLETE_QA_ORIGIN ?? 'http://127.0.0.1:19176');
 assert.equal(origin.hostname, '127.0.0.1', 'This test writes only to an isolated loopback environment.');
@@ -65,10 +65,21 @@ const legacyDB = { prepare: sql => ({ first: async () => sql.includes('FROM athl
 const legacyResponse = await legacyApp.request(poolPath, undefined, { DB: legacyDB });
 assert.equal(legacyResponse.status, 200);
 const recoveredPool = await legacyResponse.json();
+assert.deepEqual(recoveredPool.roster.map(row => row.code), ['01', '02']);
+assert.deepEqual(recoveredPool.events.find(event => event.eventId === 'nam').roster.map(row => row.code), ['01', '02']);
 assert.deepEqual(recoveredPool.roster.map(row => row.level), [roster[0].level, '']);
 assert.deepEqual(recoveredPool.events.find(event => event.eventId === 'nam').roster.map(row => row.level),
   [roster[0].level, '']);
 console.log('PASS: Legacy level recovered by athlete ID; explicit blank stays blank even with a locked registration.');
+const numberFixture = structuredClone(legacyDoc);
+assignAthleteCodes(numberFixture);
+numberFixture.pool.roster = [numberFixture.pool.roster[1], roster[2]];
+delete numberFixture.events.nam;
+assignAthleteCodes(numberFixture);
+assert.deepEqual(numberFixture.pool.roster.map(row => row.code), ['02', '03']);
+numberFixture.pool.roster.push(roster[0]);
+assignAthleteCodes(numberFixture);
+assert.equal(numberFixture.pool.roster.at(-1).code, '01');
 await post({ action: 'save', version: initial.version, roster: [] }, 422);
 await post({ action: 'save', version: initial.version, roster: [{ ...roster[0], level: 'invalid' }] }, 422);
 await post({ action: 'save', version: initial.version, roster: [roster[0], roster[0]] }, 422);
@@ -86,6 +97,7 @@ assert.equal(state.roster[0].name, state.roster[1].name);
 const mixedPath = '/api/btc/athlete-workflow/mixed';
 const shared = roster[0];
 state = await post({ action: 'save', version: state.version, roster: mixedRoster }, 200, tokenA, mixedPath);
+assert.equal(state.roster[0].code, state.events.find(event => event.eventId === 'nam').roster[0].code);
 const poolBefore = await read(poolPath);
 const cleared = await post({ action: 'save', version: state.version, roster,
   levelEdits: [{ id: shared.id, level: '' }], poolRosterVersion: poolBefore.rosterVersion });

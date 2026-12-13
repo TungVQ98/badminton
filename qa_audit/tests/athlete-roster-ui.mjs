@@ -33,11 +33,12 @@ try {
   const values = (label) => rows.getByLabel(label).evaluateAll(inputs => inputs.map(input => input.value));
   assert.deepEqual((await values('Trình độ')).slice(0, 8), Array(8).fill('TB+'));
   await sorted.selectOption('original');
-  const codes = await values('Mã VĐV');
+  const names = await values('Họ tên');
+  assert.deepEqual(await values('Mã VĐV'), Array(16).fill(''));
   await sorted.selectOption('skill-asc');
   assert.equal((await values('Trình độ'))[0], '');
   await page.getByRole('button', { name: 'Tự động sắp xếp theo trình độ' }).click();
-  assert.deepEqual((await values('Mã VĐV')).slice(0, 2), [codes[1], codes[3]]);
+  assert.deepEqual((await values('Họ tên')).slice(0, 2), [names[1], names[3]]);
   page.once('dialog', dialog => dialog.dismiss());
   await nav(/^Điểm danh VĐV/).click();
   await page.getByText('Có thay đổi chưa lưu', { exact: true }).waitFor();
@@ -49,6 +50,9 @@ try {
   await page.unroute('**/api/btc/athlete-workflow/*');
   await page.getByRole('button', { name: 'Lưu danh sách VĐV', exact: true }).click();
   await page.getByText('Đã lưu vào D1', { exact: true }).waitFor();
+  await sorted.selectOption('original');
+  const codes = await values('Mã VĐV');
+  assert.deepEqual(codes, Array.from({ length: 16 }, (_, index) => String(index + 1).padStart(2, '0')));
   await page.getByRole('button', { name: 'Quay lại danh sách nội dung' }).click();
   await page.getByText('Chưa có danh sách chính thức', { exact: true }).waitFor();
   await page.getByLabel('Tìm trong danh sách chung').fill('QA Roster');
@@ -98,10 +102,8 @@ try {
   const preview = await opened;
   await preview.locator('body[data-print-requested]').waitFor();
   assert.equal(await preview.locator('tbody tr').count(), 16);
-  const number = String((await values('Mã VĐV')).indexOf(codes[0]) + 1).padStart(2, '0');
-  const printed = preview.locator('tbody tr').filter({ has: preview.getByRole('cell', { name: number, exact: true }) });
+  const printed = preview.locator('tbody tr').filter({ has: preview.getByRole('cell', { name: codes[0], exact: true }) });
   assert.match(await printed.innerText(), /Hà Thị Ánh.*TB\+/s);
-  assert.equal(await preview.getByText(codes[0], { exact: true }).count(), 0);
   const pdf = await preview.pdf({ preferCSSPageSize: true });
   assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
   await preview.close();

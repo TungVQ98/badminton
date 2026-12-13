@@ -119,19 +119,33 @@ export function recoverSharedLevels(doc) {
   });
 }
 
+export function assignAthleteCodes(doc) {
+  // UUIDs remain the registration keys. Keep assigned numbers even after removing a row.
+  const codes = doc.athleteCodes ??= {};
+  let next = Object.keys(codes).length + 1;
+  const assign = player => {
+    const code = codes[player.id] ??= String(next++).padStart(2, '0');
+    return player.code === code ? player : { ...player, code };
+  };
+  if (doc.pool) doc.pool.roster = doc.pool.roster.map(assign);
+  for (const eventId of Object.keys(EVENT_NAMES)) {
+    const event = doc.events[eventId];
+    if (!event) continue;
+    event.roster = event.roster.map(assign);
+    if (event.snapshot) event.snapshot.present = event.snapshot.present.map(assign);
+  }
+}
+
 function validatedRoster(raw, eventId, doc) {
   requireCondition(Array.isArray(raw) && raw.length > 0 && raw.length <= 256, 'Danh sách phải có từ 1 đến 256 VĐV.');
   const ids = new Set();
-  const codes = new Set();
   return raw.map(player => {
     requireCondition(player && typeof player === 'object', 'Dòng VĐV không hợp lệ.');
     const { id, gender = '', level = '' } = player;
     const name = typeof player.name === 'string' ? player.name.trim() : '';
-    const code = typeof player.code === 'string' ? player.code.trim() : '';
     const note = typeof player.note === 'string' ? player.note.trim() : '';
     requireCondition(typeof id === 'string' && /^[0-9a-f-]{36}$/.test(id) && !ids.has(id), 'ID VĐV không hợp lệ hoặc bị trùng.');
     requireCondition(name.length > 0 && name.length <= 120, 'Họ tên VĐV không hợp lệ.');
-    requireCondition(code.length > 0 && code.length <= 32 && !codes.has(code.toUpperCase()), 'Mã VĐV thiếu hoặc bị trùng.');
     requireCondition(note.length <= 500 && (level === '' || SKILL_LEVELS.includes(level)), 'Trình độ hoặc ghi chú không hợp lệ.');
     requireCondition(gender === '' || ((gender === 'nam' || gender === 'nữ') && (['mixed', 'pool'].includes(eventId) || gender === eventId)), 'Giới tính không phù hợp.');
     const pooled = doc.pool?.roster.find(row => row.id === id);
@@ -143,17 +157,15 @@ function validatedRoster(raw, eventId, doc) {
       requireCondition(gender === pooled.gender && name === pooled.name,
         'Thông tin VĐV đã đổi. Hãy chọn lại từ Danh sách VĐV chung.');
     }
-    const previous = pooled ?? registered;
-    requireCondition(!previous || previous.code === code, 'Mã VĐV đã cấp phải nhất quán.');
+    const code = doc.athleteCodes[id] ?? '';
     for (const [otherId, other] of Object.entries(doc.events)) {
       if (otherId === eventId) continue;
       const linked = other.roster.find(row => row.id === id);
-      requireCondition(!linked || (linked.code === code && (pooled || eventId === 'pool'
-        || (linked.gender === gender && linked.name === name))),
+      requireCondition(!linked || pooled || eventId === 'pool'
+        || (linked.gender === gender && linked.name === name),
         'Thông tin VĐV liên kết không trùng khớp.');
     }
     ids.add(id);
-    codes.add(code.toUpperCase());
     if (eventId === 'pool') {
       return { id, code, name, gender, level, note,
         ...(!level && (pooled?.level || pooled?.levelCleared) ? { levelCleared: true } : {}) };
@@ -201,6 +213,7 @@ export function registerAthleteWorkflow(app, authenticate) {
       const tournamentRow = await db.prepare("SELECT payload FROM tournaments WHERE id = 'default'").first();
       const tournament = JSON.parse(tournamentRow?.payload ?? 'null');
       const doc = row ? JSON.parse(row.payload) : empty();
+      assignAthleteCodes(doc);
       recoverSharedLevels(doc);
       const version = row?.version ?? 0;
       const current = view(doc, eventId, tournament);
@@ -234,6 +247,7 @@ export function registerAthleteWorkflow(app, authenticate) {
             const previousPool = doc.pool?.roster ?? [];
             if (!isPool) saveSharedLevels(body, roster, doc.pool, audit);
             event.roster = roster;
+            assignAthleteCodes(doc);
             if (isPool) recoverSharedLevels(doc);
             const sharedLevels = new Map([...previousPool, ...(doc.pool?.roster ?? [])]
               .filter(player => player.level || player.levelCleared)

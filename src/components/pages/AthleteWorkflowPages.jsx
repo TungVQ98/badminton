@@ -111,11 +111,10 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
     && !roster.some(row => row.id === player.id));
   const missingGender = (data?.poolRoster ?? []).filter(player => !player.gender).length;
   const legacyRoster = data?.legacyRosters?.[sourceEventId] ?? [];
-  const invalid = !roster.length || roster.some(player => !player.name.trim() || !player.code.trim()
+  const invalid = !roster.length || roster.some(player => !player.name.trim()
     || (player.level && !SKILL_LEVELS.includes(player.level))
     || (player.gender && (config.mode === 'mixed' ? !['nam', 'nữ'].includes(player.gender) : player.gender !== config.mode)))
-    || roster.length > 256
-    || new Set(roster.map(player => player.code.trim().toUpperCase())).size !== roster.length;
+    || roster.length > 256;
   const levels = SKILL_LEVELS.filter(level => roster.some(player => player.level === level));
 
   useEffect(() => {
@@ -137,7 +136,7 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
     const id = crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint8Array(16)),
       (byte, index) => (index === 6 ? (byte & 15) | 64 : index === 8 ? (byte & 63) | 128 : byte)
         .toString(16).padStart(2, '0')).join('').replace(/^(........)(....)(....)(....)/, '$1-$2-$3-$4-');
-    return { id, code: 'VQ-' + id.slice(0, 8).toUpperCase(), name, gender, level, note: '' };
+    return { id, code: '', name, gender, level, note: '' };
   }
   function appendImported(rows) {
     if (!rows.length || roster.length + rows.length > 256) {
@@ -337,7 +336,7 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
           return <div className="workflow-row" key={player.id}>
             <span>{index + 1}{!pool && config.format === 'fixed' && config.pairing === 'registered'
               && <small> · Cặp {Math.floor(player.index / 2) + 1}</small>}</span>
-            <label>Mã VĐV <input value={player.code} readOnly /></label>
+            <label>Mã VĐV <input value={player.code} placeholder="Cấp khi lưu" readOnly /></label>
             <label>Họ tên <input autoFocus={player.id === focusId} value={player.name} readOnly={!pool && data?.poolRoster?.some(row => row.id === player.id)}
               onChange={e => update(player.id, 'name', e.target.value)} />
               {duplicate && <small>Trùng tên</small>}</label>
@@ -357,7 +356,7 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
           </div>;
         })}
       </div>
-      {draft && invalid && <p>Kiểm tra họ tên, mã VĐV, giới tính đã nhập và giới hạn 256 VĐV.</p>}
+      {draft && invalid && <p>Kiểm tra họ tên, giới tính đã nhập và giới hạn 256 VĐV.</p>}
       {!pool && <p>Có thể bổ sung trình độ cho VĐV có mặt trước khi bốc thăm.</p>}
       <div className="workflow-tools">
         <button disabled={!draft || !connected || invalid || outdated} onClick={() => save(false)}>Lưu danh sách VĐV</button>

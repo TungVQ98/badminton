@@ -103,12 +103,9 @@ export function printRosterPdf(event, players, { title, date } = {}) {
     header.append(cell);
   }
   const body = table.createTBody();
-  const rows = rosterRows(players);
-  for (const [index, [, , ...details]] of rows.entries()) {
-    // The saved roster index stays stable when the display sort changes.
-    const number = (players[index].index ?? index) + 1;
+  for (const [, ...values] of rosterRows(players)) {
     const row = body.insertRow();
-    for (const value of [String(number).padStart(2, '0'), ...details]) row.insertCell().textContent = value;
+    for (const value of values) row.insertCell().textContent = value;
   }
   doc.body.append(reportHead, table);
   preview.print();
