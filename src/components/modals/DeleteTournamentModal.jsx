@@ -42,7 +42,7 @@ export function DeleteTournamentModal({ open, eventId, onClose, onConfirmDelete 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <AlertTriangle size={22} style={{ color: '#dc2626', flex: 'none' }} />
             <h2 id="delete-tournament-title" style={{ margin: 0, color: '#991b1b' }}>
-              Xoá toàn bộ giải {eventLabel}
+              Lưu trữ và xoá giải {eventLabel}
             </h2>
           </div>
           <button type="button" className="btn-sm" disabled={loading} onClick={onClose}>
@@ -51,8 +51,8 @@ export function DeleteTournamentModal({ open, eventId, onClose, onConfirmDelete 
         </div>
 
         <p className="callout callout-danger">
-          Thao tác này sẽ <strong>xoá vĩnh viễn</strong> toàn bộ danh sách VĐV, lịch sân, kết quả và dữ liệu trực tiếp của giải thật{' '}
-          <strong>{eventLabel}</strong>. Không thể hoàn tác.
+          Hệ thống tự lưu bản sao của giải <strong>{eventLabel}</strong> trước khi giải được xoá khỏi trang vận hành và Viewer.
+          Danh sách VĐV chung được giữ lại.
         </p>
 
         <form onSubmit={handleSubmit} className="login-form">
@@ -92,7 +92,7 @@ export function DeleteTournamentModal({ open, eventId, onClose, onConfirmDelete 
             </button>
             <button type="submit" className="btn-danger" disabled={loading || !password}>
               <Trash2 size={15} />
-              {loading ? 'Đang xác thực & xoá…' : `Xác nhận xoá giải ${eventLabel}`}
+              {loading ? 'Đang lưu trữ và xoá…' : `Lưu trữ và xoá giải ${eventLabel}`}
             </button>
           </div>
         </form>

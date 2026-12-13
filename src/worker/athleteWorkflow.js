@@ -101,7 +101,7 @@ function view(doc, eventId, tournament) {
     })) };
 }
 
-function recoverSharedLevels(doc) {
+export function recoverSharedLevels(doc) {
   if (!doc.pool) return;
   // Old registrations could store their own level. Only recover a value when they agree by ID.
   const registrations = new Map();
@@ -337,8 +337,12 @@ export function registerAthleteWorkflow(app, authenticate) {
     const eventId = c.req.param('eventId');
     if (!Object.hasOwn(EVENT_NAMES, eventId)) return c.json({ error: 'Nội dung không hợp lệ.' }, 404);
     const rows = await c.env.DB.prepare(`SELECT version, updated_at, updated_by, operation FROM athlete_workflow_audit
-      WHERE tournament_id = 'default' AND json_extract(operation, '$.eventId') = ? ORDER BY version DESC LIMIT 100`)
-      .bind(eventId).all();
+      WHERE tournament_id = 'default' AND json_extract(operation, '$.eventId') = ?
+      AND version > COALESCE((SELECT MAX(version) FROM athlete_workflow_audit
+        WHERE tournament_id = 'default' AND json_extract(operation, '$.eventId') = ?
+          AND json_extract(operation, '$.action') = 'archiveAndReset'), 0)
+      ORDER BY version DESC LIMIT 100`)
+      .bind(eventId, eventId).all();
     return c.json({ history: rows.results.map(row => ({ ...row, operation: JSON.parse(row.operation) })) });
   });
 }

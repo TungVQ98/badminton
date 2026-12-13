@@ -226,6 +226,26 @@ assert.equal((await request('/api/live')).events.nam.players.length, 28);
 const audit = await request(nam + '/audit', { token: tokenA });
 assert.equal(audit.history.filter(row => row.operation.action === 'draw').length, 1);
 assert.equal(audit.history.find(row => row.operation.action === 'absentAll').operation.changes.length, 4);
+const deletePath = '/api/btc/tournament/delete';
+const deletion = (password, status = 200) => request(deletePath, {
+  token: tokenA, method: 'POST', data: { eventId: 'nam', password }, status,
+});
+await deletion('incorrect-fixture-password', 403);
+assert.equal((await read()).hasReal, true);
+const poolBeforeDelete = (await read(poolPath)).roster;
+const mixedBeforeDelete = (await read(mixedPath)).roster;
+const archived = await deletion(password);
+assert.match(archived.archiveId, /^archive\/[0-9a-f-]{36}$/);
+const clearedEvent = await read();
+assert.equal(clearedEvent.hasReal, false);
+assert.equal(clearedEvent.phase, 'NEW');
+assert.deepEqual(clearedEvent.roster, []);
+assert.deepEqual((await read(poolPath)).roster, poolBeforeDelete);
+assert.deepEqual((await read(mixedPath)).roster, mixedBeforeDelete);
+assert.deepEqual((await request(nam + '/audit', { token: tokenA })).history, []);
+assert.equal((await request('/api/live')).events.nam, undefined);
+assert.equal((await deletion(password)).archiveId, null);
+console.log('PASS: Protected archive-and-reset; selected event cleared, shared pool and mixed event kept, Viewer updated, retry safe.');
 for (const mode of ['nam', 'mixed', 'nữ']) {
   for (const n of [16, 22, 32]) {
     const config = { ...DEFAULT_CONFIG, n, mode };

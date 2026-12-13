@@ -677,7 +677,9 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     setPickedPlayer(null);
     setOverviewPlayer(null);
     setCollapsed(new Set());
-    setNotice(`Đã xoá toàn bộ giải thật ${EVENT_NAMES[targetEventId]} trên D1.`);
+    setNotice(res?.archiveId
+      ? `Đã lưu trữ và xoá giải ${EVENT_NAMES[targetEventId]}. Mã lưu trữ ${res.archiveId}.`
+      : `Giải ${EVENT_NAMES[targetEventId]} đã trống.`);
   }, []);
 
   const confirmRoundDraw = useCallback(

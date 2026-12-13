@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { signJwt, verifyJwt, verifyPassword } from './crypto.js';
-import { existingReal, registerAthleteWorkflow } from './athleteWorkflow.js';
+import { existingReal, recoverSharedLevels, registerAthleteWorkflow } from './athleteWorkflow.js';
 import { EVENT_NAMES } from '../engine/constants.js';
 import { buildEventsSnapshot } from '../services/liveSyncService.js';
 
@@ -247,23 +247,58 @@ app.post('/api/btc/tournament/delete', requireOrganizer, async (c) => {
     }
 
     const now = Date.now();
-    const row = await c.env.DB.prepare('SELECT payload FROM tournaments WHERE id = ?').bind('default').first();
-    if (row?.payload) {
-      const data = JSON.parse(row.payload);
-      const eventsMap = data?.events ?? data;
-      if (eventsMap && eventsMap[eventId]) {
-        if (eventsMap[eventId].real?.state?.players?.some(player => player.athleteId)) {
-          return c.json({ error: 'Giải đã bốc thăm từ điểm danh. Cần lưu trữ giải trước khi xóa kết quả.' }, 409);
-        }
-        eventsMap[eventId] = { ...eventsMap[eventId], real: null };
-        const updated = await c.env.DB.prepare(
-          `UPDATE tournaments SET payload = ?, updated_at = ?, updated_by = ?
-           WHERE id = 'default' AND payload = ?`
-        )
-          .bind(JSON.stringify(data), now, sessionUser.username, row.payload)
-          .run();
-        if (!updated.meta.changes) return c.json({ error: 'Dữ liệu giải đã thay đổi. Vui lòng đồng bộ lại.' }, 409);
+    const db = c.env.DB;
+    const [row, workflow] = await Promise.all([
+      db.prepare("SELECT payload FROM tournaments WHERE id = 'default'").first(),
+      db.prepare("SELECT payload, version FROM athlete_workflows WHERE tournament_id = 'default'").first(),
+    ]);
+    const tournament = JSON.parse(row?.payload ?? 'null');
+    const events = tournament?.events ?? tournament;
+    const doc = JSON.parse(workflow?.payload ?? 'null');
+    const registration = doc?.events?.[eventId];
+    const real = events?.[eventId]?.real;
+    let archiveId = null;
+    if (real || registration?.rosterVersion) {
+      archiveId = 'archive/' + crypto.randomUUID();
+      const ids = new Set(registration?.roster.map(player => player.id) ?? []);
+      const archive = {
+        eventId, real: real ?? null, registration: registration ?? null,
+        attendance: Object.fromEntries(Object.entries(doc?.attendance ?? {}).filter(([id]) => ids.has(id))),
+        courts: doc?.courtPlan?.allocations[eventId] ?? null,
+      };
+      const statements = [db.prepare(`INSERT INTO tournaments (id, payload, updated_at, updated_by)
+        SELECT ?, json_set(?, '$.audit', json((SELECT json_group_array(json_object(
+          'version', version, 'at', updated_at, 'by', updated_by, 'operation', json(operation)
+        )) FROM athlete_workflow_audit
+        WHERE tournament_id = 'default' AND json_extract(operation, '$.eventId') = ?
+          AND version > COALESCE((SELECT MAX(version) FROM athlete_workflow_audit
+            WHERE tournament_id = 'default' AND json_extract(operation, '$.eventId') = ?
+              AND json_extract(operation, '$.action') = 'archiveAndReset'), 0)
+        ))), ?, ?
+        WHERE (SELECT payload FROM tournaments WHERE id = 'default') IS ?
+          AND (SELECT version FROM athlete_workflows WHERE tournament_id = 'default') IS ?`)
+        .bind(archiveId, JSON.stringify(archive), eventId, eventId, now, sessionUser.username,
+          row?.payload ?? null, workflow?.version ?? null)];
+      if (real) {
+        events[eventId].real = null;
+        statements.push(db.prepare(`UPDATE tournaments SET payload = ?, updated_at = ?, updated_by = ?
+          WHERE id = 'default' AND EXISTS (SELECT 1 FROM tournaments WHERE id = ?)`)
+          .bind(JSON.stringify(tournament), now, sessionUser.username, archiveId));
       }
+      if (registration) {
+        recoverSharedLevels(doc);
+        delete doc.events[eventId];
+        const remaining = new Set(Object.values(doc.events).flatMap(event => event.roster.map(player => player.id)));
+        for (const id of ids) if (!remaining.has(id)) delete doc.attendance[id];
+        if (doc.courtPlan) doc.courtPlan.allocations[eventId] = [];
+        statements.push(db.prepare(`UPDATE athlete_workflows SET payload = ?, version = version + 1,
+          updated_at = ?, updated_by = ?, operation = ?, draw_event = NULL, draw_record = NULL
+          WHERE tournament_id = 'default' AND EXISTS (SELECT 1 FROM tournaments WHERE id = ?)`)
+          .bind(JSON.stringify(doc), now, sessionUser.username,
+            JSON.stringify({ action: 'archiveAndReset', eventId, archiveId }), archiveId));
+      }
+      const [saved] = await db.batch(statements);
+      if (!saved.meta.changes) return c.json({ error: 'Dữ liệu giải đã thay đổi. Vui lòng đồng bộ lại.' }, 409);
     }
 
     // Also remove the deleted event from the public live snapshot
@@ -280,7 +315,7 @@ app.post('/api/btc/tournament/delete', requireOrganizer, async (c) => {
       }
     }
 
-    return c.json({ ok: true, eventId, deletedAt: now });
+    return c.json({ ok: true, eventId, archiveId, deletedAt: now });
   } catch (err) {
     return c.json({ error: err.message || 'Không thể xoá giải.' }, 500);
   }

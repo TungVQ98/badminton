@@ -353,6 +353,8 @@ def handler_for(publisher, page, origin, qa=False):
                     if not password:
                         self.reply_json(400, {"error": "Vui lòng nhập mật khẩu BTC để xác nhận xoá."})
                         return
+                    archive_id = None
+                    deleted_at = int(time.time() * 1000)
                     with publisher.connect() as db:
                         urow = db.execute("SELECT password_hash FROM users WHERE id = ?", (user["id"],)).fetchone()
                         if not urow or not _verify_pbkdf2(password, urow[0]):
@@ -362,19 +364,27 @@ def handler_for(publisher, page, origin, qa=False):
                         if trow and trow[0]:
                             tdata = json.loads(trow[0])
                             events_map = tdata.get("events") if isinstance(tdata, dict) and isinstance(tdata.get("events"), dict) else tdata
-                            if isinstance(events_map, dict) and event_id in events_map and isinstance(events_map[event_id], dict):
+                            if isinstance(events_map, dict) and isinstance(events_map.get(event_id), dict) and events_map[event_id].get("real"):
+                                archive_id = "archive/" + str(uuid.uuid4())
+                                db.execute(
+                                    "INSERT INTO tournaments (id, payload, updated_at, updated_by) VALUES (?, ?, ?, ?)",
+                                    (archive_id, json.dumps({"eventId": event_id, "real": events_map[event_id]["real"]}),
+                                     deleted_at, user["username"]),
+                                )
                                 events_map[event_id]["real"] = None
                                 db.execute(
-                                    "UPDATE tournaments SET payload = ?, updated_at = ?, updated_by = ? WHERE id = 'default'",
-                                    (json.dumps(tdata), int(time.time() * 1000), user["username"]),
+                                    "UPDATE tournaments SET payload = ?, updated_at = ?, updated_by = ? WHERE id = 'default' AND payload = ?",
+                                    (json.dumps(tdata), deleted_at, user["username"], trow[0]),
                                 )
+                                if db.execute("SELECT changes()").fetchone()[0] != 1:
+                                    raise ValueError("Dữ liệu giải đã thay đổi. Vui lòng đồng bộ lại.")
                     snap_raw = publisher.snapshot()
                     if snap_raw and snap_raw != b"null":
                         snap = json.loads(snap_raw)
                         if isinstance(snap, dict) and isinstance(snap.get("events"), dict) and event_id in snap["events"]:
                             del snap["events"][event_id]
                             publisher.enqueue(json.dumps(snap).encode("utf-8"))
-                    self.reply_json(200, {"ok": True, "eventId": event_id})
+                    self.reply_json(200, {"ok": True, "eventId": event_id, "archiveId": archive_id, "deletedAt": deleted_at})
                 except Exception as exc:
                     self.reply_json(400, {"error": str(exc)})
                 return
