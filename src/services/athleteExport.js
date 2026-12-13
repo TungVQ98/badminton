@@ -35,7 +35,7 @@ export function printRosterPdf(event, players, { title, date } = {}) {
     @page {
       size: A4;
       margin: 14mm 14mm 17mm;
-      @bottom-left { content: "VQ BADMINTON"; font: bold 8pt Arial, sans-serif; color: #486472; }
+      @bottom-left { content: ${JSON.stringify(`VQ BADMINTON · ${event}`)}; font: bold 8pt Arial, sans-serif; color: #486472; }
       @bottom-right { content: "Trang " counter(page) " / " counter(pages); font: 8pt Arial, sans-serif; color: #486472; }
     }
     body { color: #163142; font: 10pt/1.35 Arial, sans-serif; max-width: 182mm; margin: 2rem auto; }
