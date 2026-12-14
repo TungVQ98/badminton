@@ -193,6 +193,7 @@ function validatedRoster(raw, eventId, doc) {
     const registered = doc.events[eventId]?.roster.find(row => row.id === id);
     if (eventId !== 'pool' && !registered) {
       requireCondition(pooled, 'Thêm VĐV vào Danh sách VĐV chung trước khi đăng ký nội dung.');
+      requireCondition(pooled.paid === true, 'Xác nhận VĐV đã chuyển khoản trong danh sách chung trước khi đăng ký.');
       requireCondition(pooled.gender && (eventId === 'mixed' || pooled.gender === eventId),
         'Bổ sung giới tính phù hợp trong Danh sách VĐV chung trước khi đăng ký.');
       requireCondition(gender === pooled.gender && name === pooled.name,
@@ -208,7 +209,7 @@ function validatedRoster(raw, eventId, doc) {
     }
     ids.add(id);
     if (eventId === 'pool') {
-      return { id, code, name, gender, level, note,
+      return { id, code, name, gender, level, note, paid: player.paid === undefined ? pooled?.paid === true : player.paid === true,
         ...(!level && (pooled?.level || pooled?.levelCleared) ? { levelCleared: true } : {}) };
     }
     // Retain unresolved legacy values in storage until BTC assigns a shared level.

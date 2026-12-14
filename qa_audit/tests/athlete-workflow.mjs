@@ -98,7 +98,12 @@ await post({ action: 'save', version: initial.version, roster: [{ ...roster[0], 
 await post({ action: 'save', version: initial.version, roster: [roster[0], roster[0]] }, 422);
 await post({ action: 'save', version: initial.version, roster }, 422);
 let state = await post({ action: 'save', version: initial.version,
-  roster: [...candidates, ...mixedRoster.slice(1), unknown] }, 200, tokenA, poolPath);
+  roster: [...candidates, ...mixedRoster.slice(1), unknown].map((p, index) => ({ ...p, paid: index !== 0 })) },
+200, tokenA, poolPath);
+const rejectedPayment = await post({ action: 'save', version: state.version, roster: [{ ...roster[0], paid: true }] }, 422);
+assert.match(rejectedPayment.error, /chuyển khoản/);
+state = await post({ action: 'save', version: state.version,
+  roster: state.roster.map(p => ({ ...p, paid: true })) }, 200, tokenA, poolPath);
 await post({ action: 'save', version: state.version, roster: [{ ...unknown, gender: 'nam' }] }, 422);
 await post({ action: 'save', version: state.version, roster: [{ ...mixedRoster[1], gender: 'nam' }] }, 422);
 for (const count of [16, 44, 64, 32]) {

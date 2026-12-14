@@ -2512,6 +2512,9 @@ body {
   width: 100%;
   min-width: 0;
 }
+.workflow-name { min-width: 0; }
+.workflow-row .workflow-payment { display: flex; align-items: center; margin-top: 4px; }
+.workflow-row .workflow-payment input { width: auto; min-height: 0; }
 
 .workflow-roster { margin-top: 16px; }
 

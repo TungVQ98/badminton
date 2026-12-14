@@ -55,6 +55,13 @@ try {
   assert.deepEqual([...codes].sort(), Array.from({ length: 16 }, (_, index) => 'V' + String(index + 1).padStart(3, '0')));
   assert.equal(codes[0], 'V016');
   await page.getByRole('button', { name: 'Quay lại danh sách nội dung' }).click();
+  await page.getByText('Chọn từ danh sách VĐV chung (0 có thể thêm)').waitFor();
+  await page.getByRole('button', { name: 'Mở danh sách VĐV chung' }).click();
+  await page.getByText('Đã lưu vào D1', { exact: true }).waitFor();
+  for (const box of await rows.getByRole('checkbox', { name: 'Đã chuyển khoản' }).all()) await box.check();
+  await page.getByRole('button', { name: 'Lưu danh sách VĐV', exact: true }).click();
+  await page.getByText('Đã lưu vào D1', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Quay lại danh sách nội dung' }).click();
   await page.getByText('Chưa có danh sách chính thức', { exact: true }).waitFor();
   await page.getByLabel('Tìm trong danh sách chung').fill('QA Roster');
   for (const choice of await page.locator('.workflow-pool-choices input').all()) await choice.check();
