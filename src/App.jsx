@@ -12,6 +12,7 @@ import { GraphPage } from './components/pages/GraphPage.jsx';
 import { CourtsPage } from './components/pages/CourtsPage.jsx';
 import { SetupPage } from './components/pages/SetupPage.jsx';
 import { AthleteRosterPage, AttendancePage, DrawWorkflowPage } from './components/pages/AthleteWorkflowPages.jsx';
+import { PaymentsPage } from './components/pages/PaymentsPage.jsx';
 import { ExportPage } from './components/pages/ExportPage.jsx';
 import { ResultEditorModal } from './components/modals/ResultEditorModal.jsx';
 import { NodeDetailModal } from './components/modals/NodeDetailModal.jsx';
@@ -83,7 +84,7 @@ function OrganizerConsole({ user, onLogout }) {
   const localPublisher = document.documentElement.hasAttribute('data-local-publisher');
   const qaLocal = document.documentElement.hasAttribute('data-qa-local');
   const store = useTournamentStore({ localPublisher, qaLocal });
-  const workflow = useAthleteWorkflow(store.page === 'pool' ? 'pool' : store.eventId);
+  const workflow = useAthleteWorkflow(['pool', 'payments'].includes(store.page) ? 'pool' : store.eventId);
   const dirty = useRef(false);
   const courtDirty = useRef(false);
   const x = store.currentState;
@@ -217,9 +218,12 @@ function OrganizerConsole({ user, onLogout }) {
 
           {store.page === 'athletes' && <AthleteRosterPage key={store.eventId} workflow={workflow} config={store.cfg}
             onDirty={value => { dirty.current = value; }} onAttendance={() => selectPage('attendance')}
-            onPool={() => selectPage('pool')} />}
+            onPool={() => selectPage('pool')} onPayments={() => selectPage('payments')} />}
           {store.page === 'pool' && <AthleteRosterPage key={`pool-${store.eventId}`} pool workflow={workflow} config={{ ...store.cfg, mode: 'mixed' }}
-            sourceEventId={store.eventId} onDirty={value => { dirty.current = value; }} onPool={() => selectPage('athletes')} />}
+            sourceEventId={store.eventId} onDirty={value => { dirty.current = value; }} onPool={() => selectPage('athletes')}
+            onPayments={() => selectPage('payments')} />}
+          {store.page === 'payments' && <PaymentsPage key={store.eventId} workflow={workflow}
+            onDirty={value => { dirty.current = value; }} onPool={() => selectPage('pool')} />}
           {store.page === 'attendance' && <AttendancePage key={store.eventId} workflow={workflow} eventId={store.eventId}
             onSelectEvent={selectEvent} onDraw={() => selectPage('draw')} />}
           {store.page === 'draw' && <DrawWorkflowPage key={store.eventId} workflow={workflow} config={store.cfg}

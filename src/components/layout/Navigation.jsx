@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, Database, FlaskConical, GitBranch, LayoutGrid, PlayCircle, Shuffle, Sliders, UserCheck, Users } from 'lucide-react';
+import { Calendar, Database, FlaskConical, GitBranch, LayoutGrid, PlayCircle, ReceiptText, Shuffle, Sliders, UserCheck, Users } from 'lucide-react';
 import { EVENT_NAMES, FUNCTION_PAGES } from '../../engine/constants.js';
 
 const PAGE_ICONS = {
@@ -12,6 +12,7 @@ const PAGE_ICONS = {
   export: Database,
   athletes: Users,
   pool: Users,
+  payments: ReceiptText,
   attendance: UserCheck,
   draw: Shuffle,
 };

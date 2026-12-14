@@ -56,12 +56,18 @@ try {
   assert.equal(codes[0], 'V016');
   await page.getByRole('button', { name: 'Quay lại danh sách nội dung' }).click();
   await page.getByText('Chọn từ danh sách VĐV chung (0 có thể thêm)').waitFor();
-  await page.getByRole('button', { name: 'Mở danh sách VĐV chung' }).click();
-  await page.getByText('Đã lưu vào D1', { exact: true }).waitFor();
-  for (const box of await rows.getByRole('checkbox', { name: 'Đã chuyển khoản' }).all()) await box.check();
-  await page.getByRole('button', { name: 'Lưu danh sách VĐV', exact: true }).click();
-  await page.getByText('Đã lưu vào D1', { exact: true }).waitFor();
-  await page.getByRole('button', { name: 'Quay lại danh sách nội dung' }).click();
+  await nav('Lệ phí').click();
+  const checklist = page.getByRole('table');
+  await checklist.getByRole('checkbox', { name: /Đã chuyển khoản/ }).first().waitFor();
+  assert.equal(await checklist.locator('td.is-pending').count(), 16);
+  for (const box of await checklist.getByRole('checkbox', { name: /Đã chuyển khoản/ }).all()) await box.check();
+  assert.equal(await checklist.locator('td.is-paid').count(), 16);
+  await page.getByRole('button', { name: 'Lưu xác nhận', exact: true }).click();
+  await page.getByText(/thay đổi chưa lưu/).waitFor({ state: 'detached' });
+  if (process.env.ATHLETE_QA_PAYMENT_SCREENSHOT) {
+    await page.locator('.payments-page').screenshot({ path: process.env.ATHLETE_QA_PAYMENT_SCREENSHOT });
+  }
+  await nav(/^Quản lý VĐV/).click();
   await page.getByText('Chưa có danh sách chính thức', { exact: true }).waitFor();
   await page.getByLabel('Tìm trong danh sách chung').fill('QA Roster');
   for (const choice of await page.locator('.workflow-pool-choices input').all()) await choice.check();

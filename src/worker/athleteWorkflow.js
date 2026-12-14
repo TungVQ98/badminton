@@ -209,7 +209,7 @@ function validatedRoster(raw, eventId, doc) {
     }
     ids.add(id);
     if (eventId === 'pool') {
-      return { id, code, name, gender, level, note, paid: player.paid === undefined ? pooled?.paid === true : player.paid === true,
+      return { id, code, name, gender, level, note, paid: pooled?.paid === true,
         ...(!level && (pooled?.level || pooled?.levelCleared) ? { levelCleared: true } : {}) };
     }
     // Retain unresolved legacy values in storage until BTC assigns a shared level.
@@ -278,9 +278,25 @@ export function registerAthleteWorkflow(app, authenticate) {
       let drawRecord = null;
       let courtUpdate = null;
       try {
-        requireCondition(!isPool || ['save', 'saveCourts'].includes(body.action), 'Danh sách chung chỉ dùng để quản lý hồ sơ VĐV.');
+        requireCondition(!isPool || ['save', 'saveCourts', 'savePayments'].includes(body.action), 'Danh sách chung chỉ dùng để quản lý hồ sơ VĐV.');
         requireCondition(body.action === 'saveCourts' || (!current.hasReal && event.phase !== 'DRAWN'), 'Nội dung đã có kết quả bốc thăm.');
         switch (body.action) {
+          case 'savePayments': {
+            requireCondition(isPool && Array.isArray(body.changes) && body.changes.length > 0
+              && body.changes.length <= event.roster.length, 'Danh sách đối soát không hợp lệ.');
+            const byId = new Map(event.roster.map(player => [player.id, player]));
+            const updates = new Map();
+            for (const change of body.changes) {
+              requireCondition(change && byId.has(change.id) && !updates.has(change.id)
+                && typeof change.paid === 'boolean', 'Xác nhận chuyển khoản không hợp lệ.');
+              updates.set(change.id, change.paid);
+            }
+            event.roster = event.roster.map(player => updates.has(player.id)
+              ? { ...player, paid: updates.get(player.id) } : player);
+            event.rosterVersion++;
+            audit.payments = body.changes.map(({ id, paid }) => ({ id, paid }));
+            break;
+          }
           case 'saveCourts':
             doc.courtPlan = validateCourtPlan(body.courtPlan, tournament);
             if (replaceTournamentCourts(tournament, doc.courtPlan)) {

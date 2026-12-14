@@ -2513,8 +2513,30 @@ body {
   min-width: 0;
 }
 .workflow-name { min-width: 0; }
-.workflow-row .workflow-payment { display: flex; align-items: center; margin-top: 4px; }
-.workflow-row .workflow-payment input { width: auto; min-height: 0; }
+
+.payments-head {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  padding: 16px; border-left: 4px solid #168287; background: color-mix(in srgb, #168287 11%, var(--panel));
+}
+.payments-head h2 { display: flex; align-items: center; gap: 8px; margin: 0; }
+.payments-head p { margin: 5px 0 0; }
+.payments-stats { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)); margin: 12px 0; }
+.payments-stats > div {
+  display: flex; align-items: center; gap: 8px; padding: 9px 11px;
+  border: 1px solid var(--line); border-radius: 8px;
+}
+.payments-stats strong { margin-left: auto; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.payments-page .is-paid { background: color-mix(in srgb, #14a277 20%, transparent); }
+.payments-page .is-pending { background: color-mix(in srgb, #edb529 24%, transparent); }
+.payments-scroll { overflow: auto; border: 1px solid var(--line); border-radius: 9px; }
+.payments-table { width: 100%; border-collapse: collapse; min-width: 530px; }
+.payments-table th, .payments-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+.payments-table thead th { background: color-mix(in srgb, #2786a4 22%, var(--panel)); white-space: nowrap; }
+.payments-table tbody tr:nth-child(even) { background: color-mix(in srgb, currentColor 4%, transparent); }
+.payments-table tbody tr:last-child > * { border-bottom: 0; }
+.payment-code { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.payment-check { display: flex; align-items: center; gap: 7px; min-height: 32px; cursor: pointer; white-space: nowrap; }
+.payment-check input { width: 19px; height: 19px; flex: none; accent-color: #07835e; }
 
 .workflow-roster { margin-top: 16px; }
 

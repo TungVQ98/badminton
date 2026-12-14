@@ -75,7 +75,7 @@ function Feedback({ workflow }) {
   </>;
 }
 
-export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onPool, pool = false, sourceEventId }) {
+export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onPool, onPayments, pool = false, sourceEventId }) {
   const { data, mutate, action, connected } = workflow;
   const [draft, setDraft] = useState(null);
   const [baseVersion, setBaseVersion] = useState(null);
@@ -84,7 +84,6 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
   const [exporting, setExporting] = useState(false);
   const [order, setOrder] = useState('skill-desc');
   const [query, setQuery] = useState('');
-  const [payment, setPayment] = useState('');
   const [paste, setPaste] = useState('');
   const [importBusy, setImportBusy] = useState(false);
   const [importProgress, setImportProgress] = useState(null);
@@ -103,9 +102,7 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
   const locked = data && (data.hasReal || ['DRAWN', 'CLOSED'].includes(data.phase));
   const outdated = draft !== null && baseVersion !== null && (baseVersion !== data?.rosterVersion
     || (!pool && basePoolVersion !== data?.poolRosterVersion));
-  const matches = tier(roster, order).filter(player =>
-    searchKey(player.name + ' ' + player.code).includes(searchKey(query))
-    && (!pool || !payment || (player.paid === true) === (payment === 'paid')));
+  const matches = tier(roster, order).filter(player => searchKey(player.name + ' ' + player.code).includes(searchKey(query)));
   const availableLinks = [...new Map((data?.events ?? []).filter(event => pool || event.eventId !== config.mode)
     .flatMap(event => event.roster).map(player => [player.id, player])).values()]
     .filter(player => (pool || player.gender) && !roster.some(row => row.id === player.id)
@@ -220,9 +217,10 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
 
   return <section id="athlete-roster" className="athlete-workflow">
     <h2>{pool ? 'Danh sách VĐV chung' : 'Quản lý VĐV · ' + EVENT_NAMES[config.mode]}</h2>
-    {pool ? <p>Tích Đã chuyển khoản sau khi đối soát và bấm Lưu danh sách VĐV để mở đăng ký nội dung.</p>
+    {pool ? <p>Quản lý hồ sơ dùng chung cho các nội dung thi đấu.</p>
       : <p>Chỉ VĐV đã xác nhận chuyển khoản và có giới tính phù hợp mới được thêm. Khi lưu trình độ, hồ sơ chung cũng được cập nhật.</p>}
     <button type="button" onClick={onPool}>{pool ? 'Quay lại danh sách nội dung' : 'Mở danh sách VĐV chung'}</button>
+    <button type="button" onClick={onPayments}>Mở tab Lệ phí</button>
     <Feedback workflow={workflow} />
     {!connected && <p>{pool ? 'Có thể nhập trước. ' : ''}Cần kết nối D1 để lưu danh sách.</p>}
     <p>{draft ? 'Có thay đổi chưa lưu' : data?.rosterVersion ? 'Đã lưu vào D1' : 'Chưa có danh sách chính thức'}</p>
@@ -232,11 +230,6 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
     {levels.length > 0 && <p>Cao nhất {levels.at(-1)} · Thấp nhất {levels[0]}</p>}
     <div className="workflow-tools">
       <label>Tìm VĐV <input value={query} onChange={e => setQuery(e.target.value)} /></label>
-      {pool && <label>Chuyển khoản <select value={payment} onChange={e => setPayment(e.target.value)}>
-        <option value="">Tất cả</option>
-        <option value="paid">Đã chuyển khoản ({roster.filter(player => player.paid === true).length})</option>
-        <option value="unpaid">Chưa chuyển khoản ({roster.filter(player => player.paid !== true).length})</option>
-      </select></label>}
       <Sort order={order} onChange={setOrder} />
       <button type="button" aria-pressed={order === 'given-name'} onClick={() => setOrder('given-name')}>Xếp theo tên A–Z</button>
       <button onClick={() => setOrder('skill-desc')}>Tự động sắp xếp theo trình độ</button>
@@ -350,10 +343,6 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
               <label>Họ tên <input autoFocus={player.id === focusId} value={player.name} readOnly={!pool && data?.poolRoster?.some(row => row.id === player.id)}
                 onChange={e => update(player.id, 'name', e.target.value)} />
                 {duplicate && <small>Trùng tên</small>}</label>
-              {pool && <label className="workflow-payment">
-                <input type="checkbox" checked={player.paid === true} onChange={e => update(player.id, 'paid', e.target.checked)} />
-                Đã chuyển khoản
-              </label>}
             </div>
             <label>Giới tính <select value={player.gender} disabled={!pool && data?.poolRoster?.some(row => row.id === player.id)}
               onChange={e => update(player.id, 'gender', e.target.value)}>

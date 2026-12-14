@@ -29,6 +29,7 @@ export const FUNCTION_PAGES = [
   ['setup', 'Thiết lập'],
   ['athletes', 'Quản lý VĐV'],
   ['pool', 'Danh sách VĐV chung'],
+  ['payments', 'Lệ phí'],
   ['attendance', 'Điểm danh VĐV'],
   ['draw', 'Bốc thăm'],
   ['export', 'Dữ liệu'],
