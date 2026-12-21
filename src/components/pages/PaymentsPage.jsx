@@ -1,19 +1,27 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Clock3, ReceiptText, Users } from 'lucide-react';
+import { printRosterPdf } from '../../services/athleteExport.js';
 
 const searchKey = value => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
 const codes = new Intl.Collator('vi', { numeric: true });
+const paymentReports = [
+  { gender: 'nam', label: 'Đôi nam' },
+  { gender: 'nữ', label: 'Đôi nữ' },
+];
 
 export function PaymentsPage({ workflow, onDirty, onPool }) {
   const { data, connected, action, error, mutate } = workflow;
   const [draft, setDraft] = useState(null);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('all');
+  const [exportError, setExportError] = useState('');
   const roster = data?.roster ?? [];
   const stale = draft && draft.version !== data?.rosterVersion;
   const isPaid = player => draft?.changes.get(player.id) ?? player.paid === true;
   const paid = roster.filter(isPaid).length;
-  const visible = [...roster].sort((a, b) => codes.compare(a.code, b.code)).filter(player =>
+  const sortedRoster = [...roster].sort((a, b) => codes.compare(a.code, b.code));
+  const confirmed = sortedRoster.filter(player => player.paid === true);
+  const visible = sortedRoster.filter(player =>
     (status === 'all' || isPaid(player) === (status === 'paid'))
     && searchKey(player.name + ' ' + player.code).includes(searchKey(query.trim())));
 
@@ -44,6 +52,15 @@ export function PaymentsPage({ workflow, onDirty, onPool }) {
     if (result) discard();
   }
 
+  function exportConfirmed(label, players) {
+    setExportError('');
+    try {
+      printRosterPdf(label, players, { title: 'Đã xác nhận tham gia', includeNotes: false });
+    } catch (error) {
+      setExportError(error.message);
+    }
+  }
+
   return <section className="payments-page" aria-labelledby="payments-title">
     <header className="payments-head">
       <div><h2 id="payments-title"><ReceiptText size={24} /> Đối soát lệ phí</h2>
@@ -64,12 +81,20 @@ export function PaymentsPage({ workflow, onDirty, onPool }) {
       </select></label>
       <button type="button" className="btn-primary" disabled={!draft || stale || !connected || !!action}
         onClick={save}>Lưu xác nhận</button>
+      {paymentReports.map(({ gender, label }) => {
+        const players = confirmed.filter(player => player.gender === gender);
+        return <button key={gender} type="button" disabled={!players.length}
+          onClick={() => exportConfirmed(label, players)}>
+          In / Lưu PDF · {label}
+        </button>;
+      })}
       {draft && <button type="button" disabled={!!action} onClick={discard}>Hủy sửa</button>}
       {draft && <span role="status">{draft.changes.size} thay đổi chưa lưu</span>}
     </div>
     {!connected && <p role="status">{workflow.connectionError || 'Đang kết nối máy chủ.'}</p>}
     {stale && <p role="alert">Danh sách đã đổi trên thiết bị khác. Hủy bản sửa để đối soát lại.</p>}
     {error && <p role="alert" className="workflow-error">{error}</p>}
+    {exportError && <p role="alert" className="workflow-error">{exportError}</p>}
     {visible.length ? <div className="payments-scroll" tabIndex={0} aria-label="Bảng đối soát lệ phí">
       <table className="payments-table">
         <thead><tr><th scope="col">Mã VĐV</th><th scope="col">Họ tên</th><th scope="col">Giới tính</th>

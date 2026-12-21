@@ -23,7 +23,7 @@ export async function exportRosterExcel(event, players) {
   });
 }
 
-export function printRosterPdf(event, players, { title, date } = {}) {
+export function printRosterPdf(event, players, { title, date, includeNotes = true } = {}) {
   const preview = window.open('', '_blank');
   if (!preview) throw new Error('Hãy cho phép mở cửa sổ để lưu PDF.');
   preview.opener = null;
@@ -87,7 +87,8 @@ export function printRosterPdf(event, players, { title, date } = {}) {
   }
   reportHead.append(brand, heading, eventName, metadata);
   const table = doc.createElement('table');
-  const pdfColumns = [['Mã VĐV', 12], ['Họ tên', 36], ['Giới tính', 12], ['Hạng', 12], ['Ghi chú', 28]];
+  const pdfColumns = [['Mã VĐV', 12], ['Họ tên', includeNotes ? 36 : 64], ['Giới tính', 12], ['Hạng', 12]];
+  if (includeNotes) pdfColumns.push(['Ghi chú', 28]);
   const colgroup = doc.createElement('colgroup');
   for (const [, width] of pdfColumns) {
     const col = doc.createElement('col');
@@ -105,7 +106,7 @@ export function printRosterPdf(event, players, { title, date } = {}) {
   const body = table.createTBody();
   for (const [, ...values] of rosterRows(players)) {
     const row = body.insertRow();
-    for (const value of values) row.insertCell().textContent = value;
+    for (const value of values.slice(0, pdfColumns.length)) row.insertCell().textContent = value;
   }
   doc.body.append(reportHead, table);
   preview.print();
