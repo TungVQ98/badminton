@@ -272,7 +272,7 @@ await request('/api/btc/tournament', { token: tokenA, method: 'PUT', data: opera
 const courtVersion = (await read(poolPath)).version;
 const plan = { ids: [2, 3, 11, 12], allocations: { nam: [2, 3, 11], mixed: [12] } };
 await post({ action: 'saveCourts', version: courtVersion,
-  courtPlan: { ...plan, allocations: { nam: [2, 11], mixed: [12] } } }, 422, tokenA, poolPath);
+  courtPlan: { ...plan, allocations: { nam: [], mixed: [12] } } }, 422, tokenA, poolPath);
 const courtsBrowser = await chromium.launch({ executablePath: process.env.ATHLETE_QA_CHROME });
 let changedCourts;
 try {
@@ -297,18 +297,32 @@ try {
   await panel.getByRole('button', { name: 'Lưu phân bổ sân' }).click();
   changedCourts = await (await saved).json();
   await publication;
+  await men.getByRole('checkbox', { name: 'Sân 2', exact: true }).uncheck();
+  await men.getByRole('checkbox', { name: 'Sân 3', exact: true }).uncheck();
+  const reduced = page.waitForResponse(response => response.url().includes('/api/btc/athlete-workflow/')
+    && response.request().method() === 'POST' && response.ok());
+  const republished = page.waitForResponse(response => response.url().endsWith('/api/live')
+    && response.request().method() === 'PUT' && response.ok());
+  await panel.getByRole('button', { name: 'Lưu phân bổ sân' }).click();
+  assert.deepEqual((await (await reduced).json()).courtPlan.allocations.nam, [11]);
+  await republished;
+  await page.locator('#nav').getByRole('button', { name: 'Lịch sân' }).click();
+  await page.locator('#nav').getByRole('button', { name: 'Thiết lập' }).click();
+  assert.equal(await men.getByRole('checkbox', { name: 'Sân 11', exact: true }).isChecked(), true);
+  assert.equal(await men.getByRole('checkbox', { name: 'Sân 2', exact: true }).isChecked(), false);
 } finally {
   await courtsBrowser.close();
 }
 assert.deepEqual(changedCourts.courtPlan.allocations.nam, [11, 2, 3]);
 const moved = (await request('/api/btc/tournament', { token: tokenA })).data.events.nam.real.state;
-assert.deepEqual(moved.c.courtIds, [11, 2, 3]);
+assert.deepEqual(moved.c.courtIds, [11]);
 assert.equal(moved.matches[completed.id - 1].playedCourt, 1);
 assert.equal(moved.matches[completed.id - 1].score, '21-19');
 assert.deepEqual(moved.matches[live.id - 1].liveScores, [8, 7]);
 assert.equal(moved.matches[live.id - 1].startedAt, live.startedAt);
-assert.deepEqual(moved.matches.map(match => [match.id, match.start, match.end, match.teams]),
-  played.matches.map(match => [match.id, match.start, match.end, match.teams]));
+assert.deepEqual(moved.matches.map(match => [match.id, match.teams]), played.matches.map(match => [match.id, match.teams]));
+assert.equal(moved.matches[live.id - 1].start, live.start);
+verify(moved);
 await post({ action: 'saveCourts', version: courtVersion, courtPlan: plan }, 409, tokenB, poolPath);
 await request('/api/btc/tournament', { token: tokenA, method: 'PUT', data: operations, status: 409 });
 const newLive = (await request('/api/live')).events.nam.matches;

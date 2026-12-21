@@ -1013,6 +1013,63 @@ export function sim(s, policy = 'random', id = null) {
   return true;
 }
 
+export function changeCourtAllocation(s, ids, liveFixtures = s.matches.filter(m => m.live).map(m => fixture(s, m))) {
+  const old = s.c.courtIds ?? Array.from({ length: s.c.courts }, (_, i) => i + 1);
+  if (ids.length === old.length && ids.every((id, i) => id === old[i])) return;
+  s.initialCourtAllocation ??= { courts: s.c.courts, courtIds: old };
+  const live = s.matches.filter(m => m.winner === null && liveFixtures.includes(fixture(s, m)));
+  ok(ids.length >= Math.max(live.length, 1), 'Cần ít nhất một sân cho mỗi trận đang đánh.');
+
+  if (ids.length === old.length) {
+    for (const match of s.matches) {
+      if (match.winner !== null && old[match.court - 1] !== ids[match.court - 1]) {
+        match.playedCourt ??= old[match.court - 1];
+      }
+    }
+  } else {
+    const active = new Map(live.filter(m => ids.includes(old[m.court - 1]))
+      .map(m => [m.id, ids.indexOf(old[m.court - 1])]));
+    const free = ids.map((_, i) => i).filter(i => ![...active.values()].includes(i));
+    for (const match of live) if (!active.has(match.id)) active.set(match.id, free.shift());
+    s.courts = ids.map(() => []);
+    for (const match of live) {
+      match.court = active.get(match.id) + 1;
+      s.courts[match.court - 1].push({ start: match.start, end: match.end });
+    }
+    s.lastEnd = {};
+    for (const match of s.matches) {
+      const people = match.teams.flatMap(id => team(s, id).players);
+      if (match.winner !== null) {
+        match.playedCourt ??= old[match.court - 1];
+        match.court = ids.length + match.id;
+      } else if (!active.has(match.id)) {
+        const duration = match.end - match.start;
+        const earliest = Math.max(match.start, ...people.map(i => s.lastEnd[i] === undefined ? 0 : s.lastEnd[i] + s.c.rest));
+        const starts = s.courts.map(windows => {
+          let start = earliest;
+          for (const window of windows) {
+            if (start + duration <= window.start) break;
+            start = Math.max(start, window.end);
+          }
+          return start;
+        });
+        match.start = Math.min(...starts);
+        match.end = match.start + duration;
+        match.court = starts.indexOf(match.start) + 1;
+        const windows = s.courts[match.court - 1];
+        windows.push({ start: match.start, end: match.end });
+        windows.sort((a, b) => a.start - b.start);
+      }
+      for (const i of people) s.lastEnd[i] = match.end;
+    }
+  }
+  s.c.courtIds = ids;
+  s.c.courts = ids.length;
+  s.courtAllocationLocked = true;
+  s.resultLog?.push({ courtAllocation: ids, liveFixtures });
+  verify(s);
+}
+
 export function verify(s) {
   ok(s.schema === 10 && s.players.length === 2 * s.c.n, 'Schema / roster');
   const totals = s.players.map(() => [0, 0]);
@@ -1141,7 +1198,7 @@ export function fixture(s, m) {
 
 function replayResults(source, log, edit) {
   const roster = source.players.map((p) => [p.name, p.gender, p.skillLevel]);
-  const next = create(source.c, roster, true, source.plan.rounds[0].kind === 'playin', source.requireCompetitionRules);
+  const next = create({ ...source.c, ...source.initialCourtAllocation }, roster, true, source.plan.rounds[0].kind === 'playin', source.requireCompetitionRules);
   source.players.forEach((player, index) => {
     if (player.athleteId) next.players[index].athleteId = player.athleteId;
   });
@@ -1151,6 +1208,10 @@ function replayResults(source, log, edit) {
   let removed = 0;
   let edited = false;
   for (const event of log) {
+    if (event.courtAllocation) {
+      changeCourtAllocation(next, event.courtAllocation, event.liveFixtures);
+      continue;
+    }
     if (event.roundScoring) {
       if (canConfigureRound(next, event.roundScoring)) setRoundScoring(next, event.roundScoring, event.scoring);
       else if (!edit || !edited) throw new Error('Không thể khôi phục luật của vòng đã lưu.');

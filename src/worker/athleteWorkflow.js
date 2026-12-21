@@ -1,5 +1,5 @@
 import { DEFAULT_CONFIG, EVENT_NAMES, SKILL_LEVELS, normalizeSkillLevel } from '../engine/constants.js';
-import { create, parse, TournamentGraph, verify } from '../engine/tournamentEngine.js';
+import { changeCourtAllocation, create, parse, TournamentGraph, verify } from '../engine/tournamentEngine.js';
 
 const pending = { status: 'PENDING', checkedInAt: null, note: '' };
 const emptyEvent = () => ({ roster: [], rosterVersion: 0, phase: 'NEW', snapshot: null, title: '', date: '' });
@@ -26,11 +26,13 @@ function validateCourtPlan(plan, tournament) {
       requireCondition(!occupied.has(court), `Sân ${court} đã được chọn cho nội dung khác.`);
       occupied.add(court);
     }
-    const active = existingReal(tournament, id)?.state?.c;
+    const active = existingReal(tournament, id)?.state;
     if (!active) return [id, selected];
-    const previous = physicalCourts(active);
-    requireCondition(selected.length === previous.length,
-      `${EVENT_NAMES[id]} đã xếp lịch. Hãy chọn đủ ${previous.length} sân để thay thế các sân cũ.`);
+    const previous = physicalCourts(active.c);
+    const liveCount = active.matches.filter(match => match.live && match.winner === null).length;
+    requireCondition(selected.length >= Math.max(1, liveCount),
+      `Chọn ít nhất ${Math.max(1, liveCount)} sân cho ${EVENT_NAMES[id]}.`);
+    if (selected.length !== previous.length) return [id, selected];
     const replacements = selected.filter(court => !previous.includes(court));
     return [id, previous.map(court => selected.includes(court) ? court : replacements.shift())];
   }));
@@ -44,20 +46,16 @@ function replaceTournamentCourts(tournament, plan) {
     if (!record?.state) continue;
     const old = physicalCourts(record.state.c);
     const ids = plan.allocations[eventId];
-    if (ids.every((court, index) => court === old[index])) continue;
-    const replace = state => {
-      const previous = physicalCourts(state.c);
-      for (const match of state.matches) {
-        if (match.winner !== null && previous[match.court - 1] !== ids[match.court - 1]) {
-          match.playedCourt ??= previous[match.court - 1];
-        }
+    if (ids.length === old.length && ids.every((court, index) => court === old[index])) continue;
+    changeCourtAllocation(record.state, ids);
+    if (record.undo) {
+      try {
+        changeCourtAllocation(record.undo, ids);
+      } catch {
+        // The old undo state can have more live matches than the new allocation supports.
+        record.undo = null;
       }
-      state.c.courtIds = ids;
-      state.courtAllocationLocked = true;
-      verify(state);
-    };
-    replace(record.state);
-    if (record.undo) replace(record.undo);
+    }
     changed = true;
   }
   return changed;
@@ -121,6 +119,7 @@ function view(doc, eventId, tournament) {
   return { ...event, eventId, hasReal,
     courtPlan: doc.courtPlan ?? null,
     activeCourts: physicalCourts(existingReal(tournament, eventId)?.state?.c),
+    liveCourtCount: existingReal(tournament, eventId)?.state?.matches.filter(match => match.live && match.winner === null).length ?? 0,
     otherCourts: Object.keys(EVENT_NAMES).filter(id => id !== eventId)
       .flatMap(id => physicalCourts(existingReal(tournament, id)?.state?.c)),
     roster: event.roster.map(player => ({
