@@ -24,7 +24,7 @@ export function RosterTable({ config, roster, onChangeCell }) {
               <th scope="col">STT</th>
               <th scope="col">Họ tên VĐV</th>
               <th scope="col">Giới tính</th>
-              <th scope="col">Trình độ</th>
+              <th scope="col">Hạng</th>
               {registered && <th scope="col">Cặp đăng ký</th>}
             </tr>
           </thead>
@@ -56,12 +56,12 @@ export function RosterTable({ config, roster, onChangeCell }) {
                   </td>
                   <td>
                     <select
-                      aria-label={`Trình độ VĐV ${index}`}
+                      aria-label={`Hạng VĐV ${index}`}
                       value={level}
                       onChange={(e) => onChangeCell(i, 2, e.target.value)}
                     >
-                      <option value="">Chọn trình độ</option>
-                      {SKILL_LEVELS.map((val) => (
+                      <option value="">Chọn hạng</option>
+                      {[...SKILL_LEVELS].reverse().map((val) => (
                         <option key={val} value={val}>
                           {val}
                         </option>

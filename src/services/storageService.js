@@ -1,4 +1,4 @@
-import { DEFAULT_CONFIG, EVENT_NAMES } from '../engine/constants.js';
+import { DEFAULT_CONFIG, EVENT_NAMES, normalizeSkillLevel } from '../engine/constants.js';
 import { cp, recoverRotations, verify } from '../engine/tournamentEngine.js';
 import { parseCourtIds } from '../utils/formatters.js';
 
@@ -24,6 +24,9 @@ export function normalizeRemoteState(raw) {
       const saved = bucket[m];
       if (!saved?.state) continue;
       try {
+        for (const state of [saved.state, saved.undo]) {
+          for (const player of state?.players ?? []) player.skillLevel = normalizeSkillLevel(player.skillLevel);
+        }
         verify(saved.state);
         if (m === 'real') {
           const recovered = cp(saved.state);
@@ -56,7 +59,8 @@ export function computeSetupForEvent(eventId, eventsMap, draftsMap, courtSetting
   const courts = courtSettingsMap?.[eventId] ?? null;
 
   const cfg = { ...DEFAULT_CONFIG, n: 0, ...state?.c, ...draft?.cfg, mode: eventId, contents: 1 };
-  const roster = draft?.roster ?? state?.players?.map((p) => [p.name, p.gender, p.skillLevel]) ?? [];
+  const roster = draft?.roster?.map(([name, gender, level]) => [name, gender, normalizeSkillLevel(level)])
+    ?? state?.players?.map((p) => [p.name, p.gender, p.skillLevel]) ?? [];
   const approved = draft?.approved ?? false;
   const courtInput = draft?.courtInput ?? courts?.input ?? cfg.courtIds?.join(', ') ?? '';
   if (courts?.courts) cfg.courts = courts.courts;

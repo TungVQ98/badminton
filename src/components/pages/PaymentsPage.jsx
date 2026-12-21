@@ -73,7 +73,7 @@ export function PaymentsPage({ workflow, onDirty, onPool }) {
     {visible.length ? <div className="payments-scroll" tabIndex={0} aria-label="Bảng đối soát lệ phí">
       <table className="payments-table">
         <thead><tr><th scope="col">Mã VĐV</th><th scope="col">Họ tên</th><th scope="col">Giới tính</th>
-          <th scope="col">Trình độ</th><th scope="col">Chuyển khoản</th></tr></thead>
+          <th scope="col">Hạng</th><th scope="col">Chuyển khoản</th></tr></thead>
         <tbody>{visible.map(player => {
           const checked = isPaid(player);
           return <tr key={player.id}>

@@ -1,11 +1,11 @@
 import Papa from 'papaparse';
-import { SKILL_LEVELS } from '../engine/constants.js';
+import { SKILL_LEVELS, normalizeSkillLevel } from '../engine/constants.js';
 
 const clean = value => String(value ?? '').trim().normalize('NFC');
 const key = value => clean(value).toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
 const gender = value => ({ nam: 'nam', nu: 'nữ', male: 'nam', female: 'nữ' })[key(value)] ?? '';
 const level = value => {
-  const code = clean(value).toUpperCase().replace(/\s+/g, '');
+  const code = normalizeSkillLevel(clean(value).toUpperCase().replace(/\s+/g, ''));
   return SKILL_LEVELS.includes(code) ? code : '';
 };
 

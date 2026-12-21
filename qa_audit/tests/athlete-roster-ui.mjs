@@ -23,7 +23,7 @@ try {
   const levels = ['Y', 'TB+', 'TBY', 'TB+'];
   const paste = Array.from({ length: 16 }, (_, index) =>
     `QA Roster ${index === 1 || index === 2 ? 'Hà Thị Ánh' : 'VĐV ' + index}\tnữ\t${index ? levels[index % 4] : ''}`).join('\n');
-  await page.getByLabel('Họ tên, giới tính, trình độ').fill(paste);
+  await page.getByLabel('Họ tên, giới tính, hạng').fill(paste);
   await page.getByRole('button', { name: 'Thêm các dòng đã dán' }).click();
   await page.getByLabel('Tìm VĐV', { exact: true }).fill('QA Roster');
   const sorted = page.getByLabel('Sắp xếp VĐV');
@@ -31,13 +31,13 @@ try {
   assert.equal(await rows.count(), 16);
   assert.equal(await page.getByText('Trùng tên', { exact: true }).count(), 2);
   const values = (label) => rows.getByLabel(label).evaluateAll(inputs => inputs.map(input => input.value));
-  assert.deepEqual((await values('Trình độ')).slice(0, 8), Array(8).fill('TB+'));
+  assert.deepEqual((await values('Hạng')).slice(0, 8), Array(8).fill('A'));
   await sorted.selectOption('original');
   const names = await values('Họ tên');
   assert.deepEqual(await values('Mã VĐV'), Array(16).fill(''));
   await sorted.selectOption('skill-asc');
-  assert.equal((await values('Trình độ'))[0], '');
-  await page.getByRole('button', { name: 'Tự động sắp xếp theo trình độ' }).click();
+  assert.equal((await values('Hạng'))[0], '');
+  await page.getByRole('button', { name: 'Tự động sắp xếp theo hạng' }).click();
   assert.deepEqual((await values('Họ tên')).slice(0, 2), [names[1], names[3]]);
   page.once('dialog', dialog => dialog.dismiss());
   await nav(/^Điểm danh VĐV/).click();
@@ -75,10 +75,10 @@ try {
   assert.equal(await rows.count(), 16);
   await sorted.selectOption('original');
   const sharedRow = rows.filter({ has: page.locator('input[value="QA Roster VĐV 0"]') });
-  assert.equal(await sharedRow.getByLabel('Trình độ').inputValue(), '');
+  assert.equal(await sharedRow.getByLabel('Hạng').inputValue(), '');
   assert.equal(await rows.filter({ has: page.locator(`input[value="${codes[1]}"]`) })
-    .getByLabel('Trình độ').inputValue(), 'TB+');
-  await sharedRow.getByLabel('Trình độ').selectOption('TB+');
+    .getByLabel('Hạng').inputValue(), 'A');
+  await sharedRow.getByLabel('Hạng').selectOption('A');
   await page.getByRole('button', { name: 'Lưu và chuyển sang điểm danh' }).click();
   await page.getByRole('button', { name: 'Mở điểm danh' }).click();
   await page.getByRole('button', { name: 'Xác nhận toàn bộ VĐV chưa điểm danh là vắng mặt' }).click();
@@ -95,7 +95,7 @@ try {
   await page.getByText('Đã lưu vào D1', { exact: true }).waitFor();
   await sorted.selectOption('original');
   assert.deepEqual((await values('Mã VĐV')).sort(), [...codes].sort());
-  assert.equal(await sharedRow.getByLabel('Trình độ').inputValue(), 'TB+');
+  assert.equal(await sharedRow.getByLabel('Hạng').inputValue(), 'A');
   const updatedCode = await sharedRow.getByLabel('Mã VĐV').inputValue();
   assert.notEqual(updatedCode, codes[0]);
   const downloaded = page.waitForEvent('download');
@@ -104,7 +104,7 @@ try {
   assert.match(file.suggestedFilename(), /Đôi nữ\.xlsx$/);
   const sheet = await readExcel(await file.path());
   assert.equal(sheet.length, 17);
-  assert.equal(sheet.find(row => row[1] === updatedCode)[4], 'TB+');
+  assert.equal(sheet.find(row => row[1] === updatedCode)[4], 'A');
   await page.evaluate(() => {
     const open = window.open;
     window.open = (...args) => {
@@ -119,19 +119,19 @@ try {
   await preview.locator('body[data-print-requested]').waitFor();
   assert.equal(await preview.locator('tbody tr').count(), 16);
   const printed = preview.locator('tbody tr').filter({ has: preview.getByRole('cell', { name: updatedCode, exact: true }) });
-  assert.match(await printed.innerText(), /VĐV 0.*TB\+/s);
+  assert.match(await printed.innerText(), /VĐV 0.*A/s);
   const pdf = await preview.pdf({ preferCSSPageSize: true });
   assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
   await preview.close();
   await page.getByRole('button', { name: 'Mở danh sách VĐV chung' }).click();
   await page.getByText('Đã lưu vào D1', { exact: true }).waitFor();
-  assert.equal(await sharedRow.getByLabel('Trình độ').inputValue(), 'TB+');
-  await sharedRow.getByLabel('Trình độ').selectOption('TBY');
+  assert.equal(await sharedRow.getByLabel('Hạng').inputValue(), 'A');
+  await sharedRow.getByLabel('Hạng').selectOption('D');
   await page.getByRole('button', { name: 'Lưu danh sách VĐV', exact: true }).click();
   await page.getByText('Đã lưu vào D1', { exact: true }).waitFor();
   await page.getByRole('button', { name: 'Quay lại danh sách nội dung' }).click();
   await page.getByText('Đã lưu vào D1', { exact: true }).waitFor();
-  assert.equal(await sharedRow.getByLabel('Trình độ').inputValue(), 'TBY');
+  assert.equal(await sharedRow.getByLabel('Hạng').inputValue(), 'D');
   console.log('PASS: Shared level retained on registration; blank level filled from event; edits sync both ways; XLSX, PDF and attendance passed.');
 } finally {
   await browser.close();

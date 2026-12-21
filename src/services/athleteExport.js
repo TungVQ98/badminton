@@ -1,6 +1,6 @@
 const columns = [
   ['STT', 7], ['Mã VĐV', 18], ['Họ tên', 34],
-  ['Giới tính', 12], ['Trình độ', 14], ['Ghi chú', 42],
+  ['Giới tính', 12], ['Hạng', 14], ['Ghi chú', 42],
 ];
 
 function rosterRows(players) {
@@ -87,7 +87,7 @@ export function printRosterPdf(event, players, { title, date } = {}) {
   }
   reportHead.append(brand, heading, eventName, metadata);
   const table = doc.createElement('table');
-  const pdfColumns = [['Mã VĐV', 12], ['Họ tên', 36], ['Giới tính', 12], ['Trình độ', 12], ['Ghi chú', 28]];
+  const pdfColumns = [['Mã VĐV', 12], ['Họ tên', 36], ['Giới tính', 12], ['Hạng', 12], ['Ghi chú', 28]];
   const colgroup = doc.createElement('colgroup');
   for (const [, width] of pdfColumns) {
     const col = doc.createElement('col');

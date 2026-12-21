@@ -1,4 +1,4 @@
-import { DEFAULT_CONFIG, EVENT_NAMES, SKILL_LEVELS } from '../engine/constants.js';
+import { DEFAULT_CONFIG, EVENT_NAMES, SKILL_LEVELS, normalizeSkillLevel } from '../engine/constants.js';
 import { create, parse, TournamentGraph, verify } from '../engine/tournamentEngine.js';
 
 const pending = { status: 'PENDING', checkedInAt: null, note: '' };
@@ -131,7 +131,13 @@ function view(doc, eventId, tournament) {
 }
 
 export function recoverSharedLevels(doc) {
+  const normalize = row => ({ ...row, level: normalizeSkillLevel(row.level) });
+  for (const event of Object.values(doc.events)) {
+    event.roster = event.roster.map(normalize);
+    if (event.snapshot) event.snapshot.present = event.snapshot.present.map(normalize);
+  }
   if (!doc.pool) return;
+  doc.pool.roster = doc.pool.roster.map(normalize);
   // Old registrations could store their own level. Only recover a value when they agree by ID.
   const registrations = new Map();
   for (const event of Object.values(doc.events)) {
@@ -182,7 +188,8 @@ function validatedRoster(raw, eventId, doc) {
   const ids = new Set();
   return raw.map(player => {
     requireCondition(player && typeof player === 'object', 'Dòng VĐV không hợp lệ.');
-    const { id, gender = '', level = '' } = player;
+    const { id, gender = '' } = player;
+    const level = normalizeSkillLevel(player.level ?? '');
     const name = typeof player.name === 'string' ? player.name.trim() : '';
     const note = typeof player.note === 'string' ? player.note.trim() : '';
     requireCondition(typeof id === 'string' && /^[0-9a-f-]{36}$/.test(id) && !ids.has(id), 'ID VĐV không hợp lệ hoặc bị trùng.');
@@ -227,10 +234,11 @@ function saveSharedLevels(body, roster, pool, audit) {
     'Danh sách VĐV chung đã thay đổi. Hủy bản sửa và tải lại danh sách.');
   const levels = new Map();
   for (const edit of body.levelEdits) {
+    const level = normalizeSkillLevel(edit?.level);
     requireCondition(edit && !levels.has(edit.id) && roster.some(player => player.id === edit.id)
-      && pool.roster.some(player => player.id === edit.id) && (edit.level === '' || SKILL_LEVELS.includes(edit.level)),
+      && pool.roster.some(player => player.id === edit.id) && (level === '' || SKILL_LEVELS.includes(level)),
     'Trình độ VĐV chung không hợp lệ.');
-    levels.set(edit.id, edit.level);
+    levels.set(edit.id, level);
   }
   audit.levelChanges = [];
   pool.roster = pool.roster.map(player => {

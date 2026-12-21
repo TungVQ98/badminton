@@ -1,4 +1,4 @@
-import { SKILL_LEVELS, DEFAULT_CONFIG } from './constants.js';
+import { SKILL_LEVELS, DEFAULT_CONFIG, normalizeSkillLevel } from './constants.js';
 
 export const L = SKILL_LEVELS;
 export const D = DEFAULT_CONFIG;
@@ -34,7 +34,7 @@ export function parse(raw, c) {
       g = c.mode;
     }
     g = g?.toLowerCase();
-    const skillLevel = l?.toUpperCase();
+    const skillLevel = normalizeSkillLevel(l?.toUpperCase());
     const skillPower = L.indexOf(skillLevel) + 1;
     ok(name && ['nam', 'nữ'].includes(g) && skillPower > 0, `VĐV số ${id + 1} cần đủ họ tên, giới tính và trình độ`);
     return {

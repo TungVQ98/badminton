@@ -56,7 +56,7 @@ const unknown = player(110, '');
 const legacyDoc = {
   attendance: {},
   pool: { roster: [{ ...roster[0], level: '' }, { ...roster[1], level: '', levelCleared: true }] },
-  events: { nam: { roster: roster.slice(0, 2), phase: 'CLOSED' } },
+  events: { nam: { roster: [{ ...roster[0], level: 'Y' }, roster[1]], phase: 'CLOSED' } },
 };
 const legacyApp = new Hono();
 registerAthleteWorkflow(legacyApp, async (_c, next) => next());
@@ -71,15 +71,15 @@ assert.deepEqual(recoveredPool.roster.map(row => row.level), [roster[0].level, '
 assert.deepEqual(recoveredPool.events.find(event => event.eventId === 'nam').roster.map(row => row.level),
   [roster[0].level, '']);
 console.log('PASS: Legacy level recovered by athlete ID; explicit blank stays blank even with a locked registration.');
-const numberFixture = { pool: { roster: [{ ...roster[0], level: '' }, { ...roster[1], level: 'TB+' }] },
+const numberFixture = { pool: { roster: [{ ...roster[0], level: '' }, { ...roster[1], level: 'A' }] },
   events: { nam: { roster: roster.slice(0, 2) } } };
 assignAthleteCodes(numberFixture);
 assert.deepEqual(numberFixture.pool.roster.map(row => row.code), ['V002', 'V001']);
 numberFixture.pool.roster.reverse();
 assignAthleteCodes(numberFixture);
 assert.deepEqual(numberFixture.pool.roster.map(row => row.code), ['V001', 'V002']);
-numberFixture.pool.roster[0].level = 'Y';
-numberFixture.pool.roster[1].level = 'TB';
+numberFixture.pool.roster[0].level = 'F';
+numberFixture.pool.roster[1].level = 'B';
 assignAthleteCodes(numberFixture);
 assert.deepEqual(numberFixture.events.nam.roster.map(row => row.code), ['V001', 'V002']);
 const fullRoster = Array.from({ length: 1024 }, (_, index) => player(index + 200));

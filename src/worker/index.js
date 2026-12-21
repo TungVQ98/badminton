@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { signJwt, verifyJwt, verifyPassword } from './crypto.js';
 import { assignAthleteCodes, existingReal, recoverSharedLevels, registerAthleteWorkflow } from './athleteWorkflow.js';
-import { EVENT_NAMES } from '../engine/constants.js';
+import { normalizeSkillLevel, EVENT_NAMES } from '../engine/constants.js';
 import { buildEventsSnapshot } from '../services/liveSyncService.js';
 
 const app = new Hono();
@@ -194,7 +194,7 @@ app.put('/api/btc/tournament', requireOrganizer, async (c) => {
     const first = state.draws?.[0];
     return [
       state.c?.mode, state.c?.n, state.c?.format, state.c?.pairing, state.c?.seed,
-      state.players?.map(player => [player.playerId, player.athleteId, player.name, player.gender, player.skillLevel]),
+      state.players?.map(player => [player.playerId, player.athleteId, player.name, player.gender, normalizeSkillLevel(player.skillLevel)]),
       first,
       first?.newIds?.map(id => state.teams?.find(team => team.id === id)?.players),
     ];

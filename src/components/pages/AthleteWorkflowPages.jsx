@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { User, UserCheck, UserX } from 'lucide-react';
-import { EVENT_NAMES, SKILL_LEVELS } from '../../engine/constants.js';
+import { EVENT_NAMES, SKILL_LEVELS, normalizeSkillLevel } from '../../engine/constants.js';
 import { drawEligibility } from '../../worker/athleteWorkflow.js';
 import { authFetch } from '../../services/authService.js';
 import { parseAthleteText, readAthleteFile } from '../../services/athleteImport.js';
@@ -55,8 +55,8 @@ const tier = (players, order) => players.map((player, index) => ({ ...player, in
 
 function Sort({ order, onChange, attendance = false }) {
   return <label>Sắp xếp VĐV <select value={order} onChange={e => onChange(e.target.value)}>
-    <option value="skill-desc">Trình độ cao đến thấp</option>
-    <option value="skill-asc">Trình độ thấp đến cao</option>
+    <option value="skill-desc">Hạng cao đến thấp</option>
+    <option value="skill-asc">Hạng thấp đến cao</option>
     <option value="given-name">Tên gọi A–Z</option>
     <option value="given-name-desc">Tên gọi Z–A</option>
     <option value="name">Họ tên A–Z</option>
@@ -218,7 +218,7 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
   return <section id="athlete-roster" className="athlete-workflow">
     <h2>{pool ? 'Danh sách VĐV chung' : 'Quản lý VĐV · ' + EVENT_NAMES[config.mode]}</h2>
     {pool ? <p>Quản lý hồ sơ dùng chung cho các nội dung thi đấu.</p>
-      : <p>Chỉ VĐV đã xác nhận chuyển khoản và có giới tính phù hợp mới được thêm. Khi lưu trình độ, hồ sơ chung cũng được cập nhật.</p>}
+      : <p>Chỉ VĐV đã xác nhận chuyển khoản và có giới tính phù hợp mới được thêm. Khi lưu hạng, hồ sơ chung cũng được cập nhật.</p>}
     <button type="button" onClick={onPool}>{pool ? 'Quay lại danh sách nội dung' : 'Mở danh sách VĐV chung'}</button>
     <button type="button" onClick={onPayments}>Mở tab Lệ phí</button>
     <Feedback workflow={workflow} />
@@ -232,7 +232,7 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
       <label>Tìm VĐV <input value={query} onChange={e => setQuery(e.target.value)} /></label>
       <Sort order={order} onChange={setOrder} />
       <button type="button" aria-pressed={order === 'given-name'} onClick={() => setOrder('given-name')}>Xếp theo tên A–Z</button>
-      <button onClick={() => setOrder('skill-desc')}>Tự động sắp xếp theo trình độ</button>
+      <button onClick={() => setOrder('skill-desc')}>Tự động sắp xếp theo hạng</button>
       {!pool && <>
         <button type="button" disabled={!savedRoster.length || exporting} onClick={() => downloadRoster('excel')}>Tải Excel</button>
         <button type="button" disabled={!savedRoster.length || exporting} onClick={() => downloadRoster('pdf')}>In / Lưu PDF</button>
@@ -274,7 +274,7 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
                   if (event.target.checked) next.add(player.id);
                   else next.delete(player.id);
                   return next;
-                })} /> {player.name} · {player.code} · {player.gender || 'Chưa rõ giới tính'} · {player.level || 'Chưa có trình độ'}
+                })} /> {player.name} · {player.code} · {player.gender || 'Chưa rõ giới tính'} · {player.level || 'Chưa có hạng'}
             </label>)}
         </div>
       </details>}
@@ -287,7 +287,7 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
         }}>Thêm VĐV thủ công</button>
         <button onClick={() => edit([...roster, ...Array.from({ length: 5 }, () => newPlayer())])}>Thêm 5 dòng</button>
         {legacyRoster.length > 0 && <button onClick={() =>
-          appendImported(legacyRoster.filter(row => row?.[0]?.trim()).map(([name, gender = '', level = '']) => [name, gender, level]))}>
+          appendImported(legacyRoster.filter(row => row?.[0]?.trim()).map(([name, gender = '', level = '']) => [name, gender, normalizeSkillLevel(level)]))}>
           Nhập bản nháp cũ · {EVENT_NAMES[sourceEventId]}
         </button>}
       </div>
@@ -321,7 +321,7 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
         <button onClick={() => setImportPreview('')}>Hủy nhập tệp</button>
       </div>}
       <details><summary>Dán danh sách từ Excel</summary>
-        <label>Họ tên, giới tính, trình độ (cột phân cách bằng tab)
+        <label>Họ tên, giới tính, hạng (cột phân cách bằng tab)
           <textarea value={paste} onChange={e => setPaste(e.target.value)} />
         </label>
         <button disabled={!paste.trim()} onClick={() => {
@@ -352,8 +352,8 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
               {player.gender && config.mode !== 'mixed' && player.gender !== config.mode
                 && <option value={player.gender}>Không phù hợp nội dung</option>}
             </select></label>
-            <label>Trình độ <select value={player.level} onChange={e => update(player.id, 'level', e.target.value)}>
-              <option value="">Để trống</option>{SKILL_LEVELS.map(level => <option key={level}>{level}</option>)}
+            <label>Hạng <select value={player.level} onChange={e => update(player.id, 'level', e.target.value)}>
+              <option value="">Để trống</option>{[...SKILL_LEVELS].reverse().map(level => <option key={level}>{level}</option>)}
             </select></label>
             <label>Ghi chú <input value={player.note} onChange={e => update(player.id, 'note', e.target.value)} /></label>
             <button aria-label={`Xóa VĐV ${player.name || index + 1}`} onClick={() => edit(roster.filter(row => row.id !== player.id))}>Xóa</button>
@@ -361,7 +361,7 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
         })}
       </div>
       {draft && invalid && <p>Kiểm tra họ tên, giới tính đã nhập và giới hạn 256 VĐV.</p>}
-      {!pool && <p>Có thể bổ sung trình độ cho VĐV có mặt trước khi bốc thăm.</p>}
+      {!pool && <p>Có thể bổ sung hạng cho VĐV có mặt trước khi bốc thăm.</p>}
       <div className="workflow-tools">
         <button disabled={!draft || !connected || invalid || outdated} onClick={() => save(false)}>Lưu danh sách VĐV</button>
         {!pool && <button className="btn-primary" disabled={!draft || !connected || invalid || outdated} onClick={() => save(true)}>Lưu và chuyển sang điểm danh</button>}
@@ -465,8 +465,8 @@ export function AttendancePage({ workflow, eventId, onSelectEvent, onDraw }) {
       <label>Trạng thái <select value={status} onChange={e => setStatus(e.target.value)}>
         <option value="">Tất cả</option>{Object.entries(statusLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
       </select></label>
-      <label>Trình độ <select value={skill} onChange={e => setSkill(e.target.value)}>
-        <option value="">Tất cả</option>{SKILL_LEVELS.map(level => <option key={level}>{level}</option>)}
+      <label>Hạng <select value={skill} onChange={e => setSkill(e.target.value)}>
+        <option value="">Tất cả</option>{[...SKILL_LEVELS].reverse().map(level => <option key={level}>{level}</option>)}
       </select></label>
       <Sort order={order} onChange={setOrder} attendance />
       <button aria-pressed={layout === 'cards'} onClick={() => setLayout('cards')}>Dạng thẻ</button>
@@ -526,7 +526,7 @@ export function DrawWorkflowPage({ workflow, config, onRoster, onAttendance, onS
   const result = data ? drawEligibility(data, config) : null;
   const labels = {
     saved: 'Danh sách VĐV đã lưu', resolved: 'Đã xử lý toàn bộ điểm danh', closed: 'Đã chốt điểm danh',
-    count: 'Số lượng VĐV hợp lệ', levels: 'Trình độ hợp lệ', gender: 'Điều kiện nội dung thi đấu hợp lệ',
+    count: 'Số lượng VĐV hợp lệ', levels: 'Hạng hợp lệ', gender: 'Điều kiện nội dung thi đấu hợp lệ',
     courts: 'Sân không trùng nội dung khác',
   };
   return <section className="athlete-workflow">

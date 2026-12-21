@@ -1,4 +1,6 @@
-export const SKILL_LEVELS = ['Y', 'Y+', 'TBY', 'TB-', 'TB', 'TB+'];
+export const SKILL_LEVELS = ['F', 'E', 'D', 'C', 'B', 'A'];
+const LEGACY_SKILL_LEVELS = { Y: 'F', 'Y+': 'E', TBY: 'D', 'TB-': 'C', TB: 'B', 'TB+': 'A' };
+export const normalizeSkillLevel = level => Object.hasOwn(LEGACY_SKILL_LEVELS, level) ? LEGACY_SKILL_LEVELS[level] : level;
 
 export const DEFAULT_CONFIG = {
   n: 16,
