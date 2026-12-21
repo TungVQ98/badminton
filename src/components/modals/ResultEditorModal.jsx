@@ -1,29 +1,31 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { resolveScoreAndWinner, team } from '../../engine/tournamentEngine.js';
 import { matchGroup } from '../../utils/formatters.js';
 import { TeamBadge } from '../common/TeamBadge.jsx';
 
 export function ResultEditorModal({ state, modal, onClose, onSubmit }) {
   const match = modal ? state?.matches?.[modal.matchId - 1] : null;
-  const isNew = match?.winner === null;
-  const [winner, setWinner] = useState(0);
-  const [score, setScore] = useState('');
+  if (!match) return null;
+  return <ResultEditor key={match.id} state={state} modal={modal} match={match} onClose={onClose} onSubmit={onSubmit} />;
+}
+
+function ResultEditor({ state, modal, match, onClose, onSubmit }) {
+  const isNew = match.winner === null;
+  const selectedWinner = isNew && !match.scoring ? modal.selectedWinner : undefined;
+  const winnerLocked = selectedWinner === 0 || selectedWinner === 1;
+  const scoreRequired = state.rounds[match.roundId - 1]?.plan.kind === 'round-robin';
+  const [winner, setWinner] = useState(isNew ? (modal.selectedWinner ?? 0) : match.winner);
+  const [score, setScore] = useState(match.score ?? '');
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    if (!modal || !match) return;
-    setWinner(isNew ? (modal.selectedWinner ?? 0) : match.winner);
-    setScore(match.score ?? '');
-    setError('');
-  }, [modal, match, isNew]);
-
-  if (!modal || !match) return null;
 
   const handleSubmit = (e) => {
     e.preventDefault();
     setError('');
     try {
-      onSubmit(match.id, Number(winner), score, modal.openedState);
+      if (winnerLocked && resolveScoreAndWinner(score, selectedWinner).winner !== selectedWinner) {
+        throw new Error('Tỷ số chưa khớp với đội thắng đã chọn. Nhập tỷ số theo thứ tự hai đội ở trên.');
+      }
+      onSubmit(match.id, winnerLocked ? selectedWinner : winner, score, modal.openedState);
     } catch (err) {
       setError(err.message);
     }
@@ -51,7 +53,11 @@ export function ResultEditorModal({ state, modal, onClose, onSubmit }) {
           </ol>
 
           <div className="fields" style={{ gridTemplateColumns: '1fr' }}>
-            {!match.scoring && <label>
+            {winnerLocked && <div>
+              <strong>Đội thắng đã chọn</strong>
+              <div><TeamBadge state={state} teamId={match.teams[selectedWinner]} /></div>
+            </div>}
+            {!match.scoring && !winnerLocked && <label>
               Đội thắng
               <select id="result-winner" value={winner} onChange={(e) => setWinner(Number(e.target.value))}>
                 {match.teams.map((tid, j) => (
@@ -65,15 +71,18 @@ export function ResultEditorModal({ state, modal, onClose, onSubmit }) {
             </label>}
 
             <label>
-              {match.scoring ? isNew ? 'Tỷ số séc đang đánh' : 'Tỷ số tất cả các séc' : 'Tỷ số theo thứ tự hai đội (tùy chọn)'}
+              {match.scoring ? isNew ? 'Tỷ số séc đang đánh' : 'Tỷ số tất cả các séc'
+                : scoreRequired ? 'Tỷ số theo thứ tự hai đội' : 'Tỷ số theo thứ tự hai đội (tùy chọn)'}
               <input
                 id="result-score"
+                autoFocus
+                required={scoreRequired && (!match.scoring || !isNew)}
                 value={score}
                 onChange={(e) => {
                   const val = e.target.value;
                   setScore(val);
                   try {
-                    if (val.trim()) {
+                    if (!winnerLocked && val.trim()) {
                       const resolved = resolveScoreAndWinner(val, winner);
                       setWinner(resolved.winner);
                     }
@@ -84,7 +93,9 @@ export function ResultEditorModal({ state, modal, onClose, onSubmit }) {
               />
               <small>{match.scoring
                 ? isNew ? 'Để trống để xác nhận điểm trực tiếp.' : 'Nhập các séc theo thứ tự, cách nhau bằng dấu phẩy.'
-                : 'Có thể để trống nếu chỉ chọn đội thắng. Khi nhập tỷ số, hệ thống xác định đội thắng.'}</small>
+                : scoreRequired ? 'Nhập tỷ số để tính hiệu số điểm cầu. Cách nhau bằng dấu phẩy nếu có nhiều séc.'
+                  : winnerLocked ? 'Có thể để trống tỷ số để lưu đội thắng đã chọn.'
+                    : 'Có thể để trống nếu chỉ chọn đội thắng. Khi nhập tỷ số, hệ thống xác định đội thắng.'}</small>
             </label>
           </div>
 

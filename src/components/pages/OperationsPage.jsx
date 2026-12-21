@@ -3,7 +3,7 @@ import { Calendar, Dices, RotateCcw, Search, Trash2 } from 'lucide-react';
 import { EVENT_NAMES } from '../../engine/constants.js';
 import { canConfigureRound, pending, stats, team, waitingRotations } from '../../engine/tournamentEngine.js';
 import { courtNumber, nodeTitle, roundDrawName } from '../../utils/formatters.js';
-import { LatestResult } from '../common/LatestResult.jsx';
+import { MatchHistory } from '../common/MatchHistory.jsx';
 import { MatchCard } from '../common/MatchCard.jsx';
 import { Podium } from '../common/Podium.jsx';
 import { LeagueStandings, RoundStandings } from '../common/RoundStandings.jsx';
@@ -71,7 +71,7 @@ export function OperationsPage({ state, mode, eventId, onGoSetup, onGoCourts, on
         <SummaryBar state={state} />
         <Podium state={state} />
         {league && <LeagueStandings state={state} />}
-        <LatestResult state={state} onEdit={onEdit} onViewCourts={onGoCourts} />
+        <MatchHistory state={state} onEdit={onEdit} onViewCourts={onGoCourts} />
         {dangerZone}
       </section>
     );
@@ -323,7 +323,7 @@ export function OperationsPage({ state, mode, eventId, onGoSetup, onGoCourts, on
         </div>
       )}
 
-      <LatestResult state={state} onEdit={onEdit} onViewCourts={onGoCourts} />
+      <MatchHistory state={state} onEdit={onEdit} onViewCourts={onGoCourts} />
       {league ? <LeagueStandings state={state} onConfirmRanking={onConfirmRanking} />
         : <RoundStandings state={state} round={activeRound} />}
       {dangerZone}
