@@ -55,8 +55,8 @@ export function MatchCard({ state, match, isViewer = false, hideEdit = false, hi
               )}
             </div>
             <small>
-              Lực {power(state, t.players)} · {state.c?.format === 'fixed' ? 'Cặp cố định' : `${match.cycle[sideIndex]}/2 trước trận`} · Tổng trận trước:{' '}
-              {t.players.map((i) => match.totals[i]).join(' / ')}
+              Lực {power(state, t.players)} · {['fixed', 'round-robin'].includes(state.c?.format) ? 'Cặp cố định' : `${match.cycle[sideIndex]}/2 trước trận`}
+              {state.c?.format !== 'round-robin' && <> · Tổng trận trước: {t.players.map((i) => match.totals[i]).join(' / ')}</>}
             </small>
             {match.winner === null ? (
               !isViewer && !match.scoring && !state.rounds[match.roundId - 1]?.scoring && onWin && (

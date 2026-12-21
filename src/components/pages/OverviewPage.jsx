@@ -5,6 +5,7 @@ import { courtNumber, nodeTitle, roundName } from '../../utils/formatters.js';
 import { PrintFixtures } from '../bracket/BracketHelpers.jsx';
 import { WholeBracket } from '../bracket/WholeBracket.jsx';
 import { Podium } from '../common/Podium.jsx';
+import { LeagueStandings } from '../common/RoundStandings.jsx';
 
 export function OverviewPage({
   state,
@@ -69,6 +70,18 @@ export function OverviewPage({
         )}
       </section>
     );
+  }
+
+  if (rounds[0]?.kind === 'round-robin') {
+    return <section>
+      <h2>Đôi nữ · Vòng tròn một lượt</h2>
+      <p>6 đội · 5 trận mỗi đội · 15 trận. Trao giải cho 4 đội đầu bảng.</p>
+      {state && <>
+        <LeagueStandings state={state} />
+        <Podium state={state} />
+        <PrintFixtures state={state} />
+      </>}
+    </section>;
   }
 
   const selection = state?.players?.[overviewPlayer];

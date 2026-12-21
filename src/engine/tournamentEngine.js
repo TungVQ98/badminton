@@ -1,4 +1,4 @@
-import { SKILL_LEVELS, DEFAULT_CONFIG, normalizeSkillLevel } from './constants.js';
+import { SKILL_LEVELS, DEFAULT_CONFIG, PODIUM_RANKS, normalizeSkillLevel } from './constants.js';
 
 export const L = SKILL_LEVELS;
 export const D = DEFAULT_CONFIG;
@@ -77,6 +77,8 @@ export function sample(c, distribution = 'even') {
 export class TournamentGraph {
   static plan(c, legacy32 = false) {
     const fixed = c.format === 'fixed';
+    const league = c.format === 'round-robin';
+    ok(!league || (c.mode === 'nữ' && c.n === 6), 'Vòng tròn Đôi nữ cần đúng 12 VĐV (6 đội).');
     ok(Number.isInteger(c.n) && c.n >= (fixed ? 2 : 4) && c.n <= 128, `Nhập số VĐV chẵn từ ${fixed ? 4 : 8} đến 256.`);
     if (c.courtIds !== undefined) {
       ok(
@@ -103,7 +105,9 @@ export class TournamentGraph {
     ok([1, 3, 5].includes(medalBestOf), 'Số trận vòng tranh giải phải là 1, 3 hoặc 5.');
     let n = c.n;
     const rounds = [];
-    if (fixed) {
+    if (league) {
+      rounds.push({ kind: 'round-robin', n, next: 0, matches: 15, max: 5 });
+    } else if (fixed) {
       while (n > 1) {
         const next = n & (n - 1) ? 2 ** Math.floor(Math.log2(n)) : n / 2;
         rounds.push({
@@ -194,7 +198,8 @@ export class TournamentGraph {
         }));
       });
     }
-    if (round.kind.startsWith('knockout')) {
+    if (round.kind === 'round-robin' || round.kind.startsWith('knockout')) {
+      const league = round.kind === 'round-robin';
       const final = round.kind === 'knockout-final';
       const label = final ? 'Chung kết' : round.automatic ? 'Sơ loại' : round.n === 4 ? 'Bán kết' : round.n === 8 ? 'Tứ kết' : `Vòng ${round.n} đội`;
       return [
@@ -203,13 +208,13 @@ export class TournamentGraph {
           roundId: index,
           layerIndex: 1,
           branchIndex: 1,
-          label,
+          label: league ? 'Vòng tròn một lượt' : label,
           inputSources: [],
-          expectedTeamCount: 2 * round.matches,
+          expectedTeamCount: league ? round.n : 2 * round.matches,
           actualTeamCount: 0,
-          winnerDestination: final ? 'CHAMPION' : 'Q',
-          loserDestination: final ? 'RUNNER_UP' : 'X',
-          drawRequired: !!round.opening,
+          winnerDestination: league ? null : final ? 'CHAMPION' : 'Q',
+          loserDestination: league ? null : final ? 'RUNNER_UP' : 'X',
+          drawRequired: league || !!round.opening,
           drawStatus: 'PENDING',
           matchIds: [],
           nodeStatus: 'PENDING',
@@ -357,7 +362,7 @@ function draw(s, ids, old, kind, node, avoid) {
       }
     };
     search(shuffle(ids, s), []);
-  } else if (s.c.format === 'fixed' && s.c.pairing === 'registered') {
+  } else if (['fixed', 'round-robin'].includes(s.c.format) && s.c.pairing === 'registered') {
     const pairs = Array.from({ length: ids.length / 2 }, (_, i) => ids.slice(2 * i, 2 * i + 2));
     ok(
       pairs.every(([a, b]) => valid(s, a, b)),
@@ -626,7 +631,16 @@ function openRound(s, ids, qualifiers = null) {
     s.players[i].roundMatches = 0;
     s.players[i].status = 'WAITING_DRAW';
   }
-  if (plan.kind === 'adaptive') openAdaptive(s, r, ids);
+  if (plan.kind === 'round-robin') {
+    const node = r.nodes[0];
+    const teams = draw(s, ids, null, 'INITIAL', node);
+    Object.assign(node, { teamIds: teams, actualTeamCount: teams.length, drawStatus: 'DONE', nodeStatus: 'OPEN' });
+    const order = [...teams];
+    for (let day = 0; day < teams.length - 1; day++) {
+      for (let i = 0; i < teams.length / 2; i++) schedule(s, node, order[i], order.at(-1 - i), r.start);
+      order.splice(1, 0, order.pop());
+    }
+  } else if (plan.kind === 'adaptive') openAdaptive(s, r, ids);
   else if (plan.kind === 'double-triangle') {
     const pools = [[], []];
     for (const gender of new Set(ids.map((id) => s.players[id].gender))) {
@@ -754,6 +768,11 @@ export function confirmMatchSet(s, id, raw) {
 export function start(s, id, scoring = null) {
   const m = s.matches[id - 1];
   ok(m && m.winner === null && !m.live, 'Trận không còn chờ');
+  if (s.c.format === 'round-robin') {
+    ok(!s.matches.some(other => other.id !== id && other.winner === null &&
+      (other.live || other.start < m.start) && other.teams.some(teamId => m.teams.includes(teamId))),
+    'Một đội vẫn còn trận trước hoặc đang thi đấu.');
+  }
   ok(
     !s.matches.some((x) => x.court === m.court && x.id !== m.id && (x.live || (x.winner === null && x.start < m.start))),
     'Sân còn trận trước'
@@ -885,16 +904,85 @@ export function recoverRotations(s) {
   return changed;
 }
 
+export function leagueStandings(s) {
+  const played = s.matches.filter(m => m.winner !== null);
+  const diff = (row, match) => {
+    const side = match.teams.indexOf(row.id);
+    return side === -1 ? 0 : sum((match.setScores ?? scorePairs(match.score)).map(pair => pair[side] - pair[1 - side]));
+  };
+  const rows = s.teams.map((_, index) => {
+    const id = index + 1;
+    const games = played.filter(m => m.teams.includes(id));
+    return { id, played: games.length, points: games.filter(m => m.teams[m.winner] === id).length, difference: sum(games.map(m => diff({ id }, m))) };
+  });
+  const groups = [];
+  for (const points of [...new Set(rows.map(row => row.points))].sort((a, b) => b - a)) {
+    const tied = rows.filter(row => row.points === points);
+    const mutual = played.filter(match => match.teams.every(id => tied.some(row => row.id === id)));
+    if (tied.length === 2 && mutual.length) {
+      const match = mutual[0];
+      const winner = match.teams[match.winner];
+      groups.push([tied.find(row => row.id === winner)], [tied.find(row => row.id !== winner)]);
+    } else if (tied.length >= 3) {
+      for (const row of tied) row.mutual = sum(mutual.map(match => diff(row, match)));
+      tied.sort((a, b) => b.mutual - a.mutual || b.difference - a.difference);
+      let group = [];
+      for (const row of tied) {
+        if (group.length && (group[0].mutual !== row.mutual || group[0].difference !== row.difference)) {
+          groups.push(group);
+          group = [];
+        }
+        group.push(row);
+      }
+      groups.push(group);
+    } else groups.push(tied);
+  }
+  let rank = 1;
+  return groups.map(rows => {
+    const group = { rank, rows };
+    rank += rows.length;
+    return group;
+  });
+}
+
+function finishLeague(s, choices) {
+  const round = s.rounds[0];
+  const slots = leagueStandings(s).flatMap(({ rank, rows }) =>
+    rows.slice(0, Math.max(0, 5 - rank)).map((_, index) => ({
+      rank: rank + index,
+      options: rows.map(row => row.id),
+    })));
+  const ids = slots.map(({ rank, options }) => options.length === 1 ? options[0] : Number(choices?.[rank]));
+  const resolved = new Set(ids).size === 4 && slots.every(({ options }, index) => options.includes(ids[index]));
+  if (choices) ok(resolved, 'Chọn đúng một đội khác nhau cho từng hạng còn hòa.');
+  s.podium = {};
+  for (const p of s.players) p.status = 'COMPLETED';
+  round.needsLeagueRanking = !resolved;
+  s.phase = resolved ? 'DONE' : 'ACTIVE';
+  if (resolved) PODIUM_RANKS.forEach(([key], index) => settle(s, round, round.nodes[0], ids[index], key));
+}
+
+export function confirmLeagueRanking(s, choices) {
+  ok(s.rounds[0]?.needsLeagueRanking, 'Bảng xếp hạng không có vị trí cần chốt.');
+  finishLeague(s, choices ?? {});
+  s.resultLog.push({ leagueRanking: choices });
+}
+
 export function result(s, id, w, scoreStr = '', simulated = false) {
   const m = s.matches[id - 1];
   ok(m && m.winner === null && [0, 1].includes(w), 'Trận không hợp lệ hoặc đã có kết quả');
+  const r = s.rounds[m.roundId - 1];
+  const league = r.plan.kind === 'round-robin';
+  if (league) {
+    ok(String(scoreStr).trim(), 'Nhập tỷ số để tính hiệu số điểm cầu.');
+    scoreStr = validateScore(scoreStr, w);
+  }
   if (m.scoring) {
     const scored = configuredResult(m, scoreStr);
     ok(scored.winner === w, 'Đội thắng chưa khớp tỷ số.');
     m.setScores = scored.pairs;
     m.liveScores = scored.pairs.at(-1);
   }
-  const r = s.rounds[m.roundId - 1];
   const n = r.nodes.find((n) => n.nodeId === m.nodeId);
   m.winner = w;
   m.score = scoreStr;
@@ -924,12 +1012,24 @@ export function result(s, id, w, scoreStr = '', simulated = false) {
       p.matchHistory.push(m.id);
       p.opponentHistory.push(...team(s, m.teams[1 - j]).players);
     }
-    if (r.plan.kind !== 'adaptive' || n.layerIndex === 3) {
+    if (!league && (r.plan.kind !== 'adaptive' || n.layerIndex === 3)) {
       if (!(m.bestOf > 1 && m.seriesId)) {
         const dest = j === w ? n.winnerDestination : n.loserDestination;
         settle(s, r, n, t.id, dest);
       }
     }
+  }
+  if (league) {
+    for (const id of m.teams) {
+      const waiting = s.matches.some(match => match.winner === null && match.teams.includes(id));
+      for (const i of team(s, id).players) s.players[i].status = waiting ? 'WAITING_MATCH' : 'COMPLETED';
+    }
+    if (n.matchIds.every(i => s.matches[i - 1].winner !== null)) {
+      n.nodeStatus = 'DONE';
+      r.done = true;
+      finishLeague(s);
+    }
+    return;
   }
   if (m.bestOf > 1 && m.seriesId) {
     const seriesMatches = n.matchIds.map((mid) => s.matches[mid - 1]).filter((x) => x.seriesId === m.seriesId);
@@ -996,7 +1096,7 @@ export function sim(s, policy = 'random', id = null) {
   const [a, b] = m.teams.map((t) => power(s, team(s, t).players));
   const prob = policy === 'weighted' ? 1 / (1 + Math.exp((b - a) * 0.35)) : 0.5;
   let winner = random(s) < prob ? 0 : 1;
-  let score = '';
+  let score = s.c.format === 'round-robin' ? (winner === 0 ? '21-15' : '15-21') : '';
   const roundScoring = s.rounds[m.roundId - 1].scoring;
   if (!m.scoring && roundScoring) {
     m.scoring = { ...roundScoring };
@@ -1088,7 +1188,7 @@ export function verify(s) {
     ok(node?.matchIds.includes(m.id) && m.teams.every((t) => node.teamIds.includes(t)), 'Sai nhánh');
     for (const [j, id] of m.teams.entries()) {
       const t = team(s, id);
-      ok(m.cycle[j] === (pGames[id] || 0), 'Sai chu kỳ');
+      ok(rr.plan.kind === 'round-robin' || m.cycle[j] === (pGames[id] || 0), 'Sai chu kỳ');
       for (const i of t.players) {
         const prev = last.get(i);
         ok(!prev || prev.end + s.c.rest <= m.start, 'Sai nghỉ');
@@ -1135,7 +1235,9 @@ export function verify(s) {
         const hasSeriesInNode = nodeMatches.some((m) => (m.bestOf ?? 1) > 1);
         ok(
           n.actualTeamCount === n.expectedTeamCount &&
-            (hasSeriesInNode ? n.matchIds.length >= n.teamIds.length / 2 : n.matchIds.length * 2 === n.teamIds.length) &&
+            (r.plan.kind === 'round-robin'
+              ? n.matchIds.length === r.plan.matches && new Set(nodeMatches.map(m => [...m.teams].sort().join())).size === r.plan.matches
+              : hasSeriesInNode ? n.matchIds.length >= n.teamIds.length / 2 : n.matchIds.length * 2 === n.teamIds.length) &&
             new Set(n.teamIds.flatMap((t) => team(s, t).players)).size === 2 * n.teamIds.length,
           'Sai quân số node'
         );
@@ -1171,7 +1273,7 @@ export function verify(s) {
     s.players.every((p, i) => p.totalMatches === totals[i][0] && p.totalWins === totals[i][1] && p.totalLosses === p.totalMatches - p.totalWins),
     'Sai thống kê'
   );
-  if (s.c.format === 'fixed') {
+  if (['fixed', 'round-robin'].includes(s.c.format)) {
     ok(
       s.teams.length === s.c.n && s.draws.length === 1 && new Set(s.teams.flatMap((t) => t.players)).size === s.players.length,
       'Sai danh sách cặp cố định'
@@ -1208,6 +1310,10 @@ function replayResults(source, log, edit) {
   let removed = 0;
   let edited = false;
   for (const event of log) {
+    if (event.leagueRanking) {
+      if (!edit) confirmLeagueRanking(next, event.leagueRanking);
+      continue;
+    }
     if (event.courtAllocation) {
       changeCourtAllocation(next, event.courtAllocation, event.liveFixtures);
       continue;
@@ -1306,6 +1412,14 @@ export function rebuildResult(source, id, winner, scoreStr, testMode, undo) {
       edited.liveScores = scored.pairs.at(-1);
     }
     edited.score = scoreStr;
+    if (next.c.format === 'round-robin') {
+      ok(String(scoreStr).trim(), 'Nhập tỷ số để tính hiệu số điểm cầu.');
+      edited.score = validateScore(scoreStr, winner);
+      if (next.rounds[0].done && edited.score !== matchObj.score) {
+        next.resultLog = next.resultLog.filter(event => !event.leagueRanking);
+        finishLeague(next);
+      }
+    }
     return { next, removed: 0, liveRemoved: 0 };
   }
   const completed = source.matches.filter((m) => m.winner !== null);

@@ -7,11 +7,12 @@ export function buildLiveSnapshot(state) {
   return {
     players: players.map(({ playerId, name }) => ({ playerId, name })),
     teams: teams.map(({ players: ps }) => ({ players: ps })),
-    rounds: rounds.map(({ index, plan: rPlan, nodes, Q, X, byes, entry, done, openingBranches, needsRule, resting, records, ruleReview }) => ({
+    rounds: rounds.map(({ index, plan: rPlan, nodes, Q, X, byes, entry, done, openingBranches, needsRule, needsLeagueRanking, resting, records, ruleReview }) => ({
       index,
       plan: rPlan,
       openingBranches,
       needsRule,
+      needsLeagueRanking,
       resting,
       records,
       ruleReview,

@@ -73,6 +73,7 @@ export function drawEligibility(event, settings = {}) {
     n: roster.length / 2,
     contents: 1,
   };
+  if (event.eventId === 'nữ') cfg.format = 'round-robin';
   if (assigned) cfg.courts = assigned.length;
   const checks = {
     saved: event.rosterVersion > 0,
@@ -90,7 +91,7 @@ export function drawEligibility(event, settings = {}) {
     try {
       requireCondition(checks.courts, 'Hãy phân sân cho nội dung này trong Thiết lập trước khi bốc thăm.');
       requireCondition(Number.isInteger(cfg.n), 'Số VĐV có mặt phải là số chẵn.');
-      requireCondition(['fixed', 'rotate'].includes(cfg.format) && ['draw', 'registered'].includes(cfg.pairing),
+      requireCondition(['fixed', 'rotate', 'round-robin'].includes(cfg.format) && ['draw', 'registered'].includes(cfg.pairing),
         'Thể thức hoặc cách ghép cặp không hợp lệ.');
       TournamentGraph.plan(cfg);
       checks.count = true;
@@ -99,7 +100,7 @@ export function drawEligibility(event, settings = {}) {
       requireCondition(checks.courts, `Sân ${overlap} đã được dùng cho nội dung khác. Hãy phân sân riêng trong Thiết lập.`);
       requireCondition(checks.levels && roster.every(player => player.gender), 'Cần bổ sung giới tính và trình độ cho VĐV có mặt trước khi bốc thăm.');
       parse(entries(roster), cfg);
-      if (cfg.format === 'fixed' && cfg.pairing === 'registered') {
+      if (['fixed', 'round-robin'].includes(cfg.format) && cfg.pairing === 'registered') {
         const eligible = new Set(roster.map(player => player.id));
         requireCondition(event.roster.length % 2 === 0 && event.roster.every((player, index) =>
           eligible.has(player.id) === eligible.has(event.roster[index ^ 1].id)),

@@ -8,6 +8,7 @@ import { WholeBracket } from '../bracket/WholeBracket.jsx';
 import { LiveTimer } from '../common/LiveTimer.jsx';
 import { MatchScoringSummary } from '../common/MatchScoringSummary.jsx';
 import { Podium } from '../common/Podium.jsx';
+import { LeagueStandings } from '../common/RoundStandings.jsx';
 import { Header } from '../layout/Header.jsx';
 import { StatusBanner } from '../layout/StatusBanner.jsx';
 import { NodeDetailModal } from '../modals/NodeDetailModal.jsx';
@@ -194,6 +195,7 @@ export function LiveViewer() {
                 </div>
               </section>
 
+              {rounds[0]?.kind === 'round-robin' && <LeagueStandings state={state} />}
               {/* Podium */}
               {Object.keys(state.podium || {}).length > 0 && (
                 <section className="viewer-section" aria-labelledby="viewer-podium-heading">

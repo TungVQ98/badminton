@@ -128,6 +128,7 @@ function AllTournamentTree({ rounds, state, player, onOpenDetail }) {
           ['win', n.winnerDestination],
           ['loss', n.loserDestination],
         ]) {
+          if (!dest) continue;
           const matches = (n.matchIds ?? []).map((id) => state?.matches?.[id - 1]).filter(Boolean);
           const picked = matches.some((m) => m.winner !== null && contains(m.teams[kind === 'win' ? m.winner : 1 - m.winner]));
           computedEdges.push([n.nodeId, terminalNames[dest] ? end(dest) : dest, kind, picked]);

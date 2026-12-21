@@ -84,6 +84,7 @@ export const PODIUM_RANKS = [
 ];
 
 export const ROUND_KIND_LABELS = {
+  'round-robin': 'Vòng tròn một lượt',
   adaptive: 'Vòng phân nhánh',
   'double-triangle': 'Hai cụm 16 đội',
   playin: 'Sơ loại',

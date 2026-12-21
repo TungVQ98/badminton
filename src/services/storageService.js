@@ -59,6 +59,7 @@ export function computeSetupForEvent(eventId, eventsMap, draftsMap, courtSetting
   const courts = courtSettingsMap?.[eventId] ?? null;
 
   const cfg = { ...DEFAULT_CONFIG, n: 0, ...state?.c, ...draft?.cfg, mode: eventId, contents: 1 };
+  if (eventId === 'nữ') Object.assign(cfg, { format: 'round-robin', n: 6 });
   const roster = draft?.roster?.map(([name, gender, level]) => [name, gender, normalizeSkillLevel(level)])
     ?? state?.players?.map((p) => [p.name, p.gender, p.skillLevel]) ?? [];
   const approved = draft?.approved ?? false;

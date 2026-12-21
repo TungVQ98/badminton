@@ -336,7 +336,7 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
           const duplicate = roster.some(row => row.id !== player.id && row.name.trim() &&
             row.name.trim().toLocaleLowerCase('vi') === player.name.trim().toLocaleLowerCase('vi'));
           return <div className="workflow-row" key={player.id}>
-            <span>{index + 1}{!pool && config.format === 'fixed' && config.pairing === 'registered'
+            <span>{index + 1}{!pool && ['fixed', 'round-robin'].includes(config.format) && config.pairing === 'registered'
               && <small> · Cặp {Math.floor(player.index / 2) + 1}</small>}</span>
             <label>Mã VĐV <input value={player.code} placeholder="Cấp khi lưu" readOnly /></label>
             <div className="workflow-name">
@@ -543,7 +543,7 @@ export function DrawWorkflowPage({ workflow, config, onRoster, onAttendance, onS
       <ol>{data.snapshot.present.map(player => <li key={player.id}>{player.name} · {player.level}</li>)}</ol>
     </details>}
     {result?.ready && <>
-      <p>{result.cfg.n} đội · {result.cfg.format === 'fixed' ? 'Cặp cố định' : 'Đảo cặp'} · {result.cfg.courtIds
+      <p>{result.cfg.n} đội · {result.cfg.format === 'round-robin' ? 'Vòng tròn một lượt' : result.cfg.format === 'fixed' ? 'Cặp cố định' : 'Đảo cặp'} · {result.cfg.courtIds
         ? `Sân ${result.cfg.courtIds.join(', ')}` : `${result.cfg.courts} sân`}</p>
       <label><input type="checkbox" checked={approved} onChange={e => setApproved(e.target.checked)} />
         Xác nhận cấu hình, danh sách và phương án sơ loại hoặc suất miễn nếu có.</label>

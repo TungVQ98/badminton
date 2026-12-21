@@ -5,6 +5,7 @@ import {
   adjustMatchLiveScore,
   configuredResult,
   confirmMatchSet,
+  confirmLeagueRanking,
   cp,
   create,
   drawRound as engineDrawRound,
@@ -738,6 +739,15 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     setNotice(`Đã lưu luật thi đấu vòng ${roundId}.`);
   }, [modifyState]);
 
+  const saveLeagueRanking = useCallback((choices) => {
+    try {
+      modifyState(state => confirmLeagueRanking(state, choices));
+      setNotice('Đã chốt hạng trao giải Đôi nữ.');
+    } catch (error) {
+      setNotice(error.message);
+    }
+  }, [modifyState]);
+
   const resolveRule = useCallback(
     (roundIndex) => {
       try {
@@ -1005,6 +1015,7 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     deleteRealTournament,
     confirmRoundDraw,
     saveRoundScoring,
+    saveLeagueRanking,
     resolveRule,
     previewRotation,
     confirmRotation,

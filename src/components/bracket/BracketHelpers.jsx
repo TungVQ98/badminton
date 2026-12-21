@@ -174,8 +174,8 @@ export function FullMatch({
             <DisplayTeam state={state} teamId={tid} isViewer={isViewer} pickedPlayer={pickedPlayer} />
             {!isViewer && (
               <small>
-                {state.c?.format === 'fixed' ? 'Cặp cố định' : `Cùng đội ${match.cycle[j] + Number(done)}/2`} · Tổng trận{' '}
-                {t.players.map((i) => match.totals[i] + Number(done)).join(' / ')}
+                {['fixed', 'round-robin'].includes(state.c?.format) ? 'Cặp cố định' : `Cùng đội ${match.cycle[j] + Number(done)}/2`}
+                {state.c?.format !== 'round-robin' && <> · Tổng trận {t.players.map((i) => match.totals[i] + Number(done)).join(' / ')}</>}
               </small>
             )}
             {done ? (

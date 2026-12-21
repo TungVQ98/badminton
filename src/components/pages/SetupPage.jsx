@@ -10,7 +10,7 @@ export function RosterTable({ config, roster, onChangeCell }) {
   }
 
   const count = 2 * config.n;
-  const registered = config.format === 'fixed' && config.pairing === 'registered';
+  const registered = ['fixed', 'round-robin'].includes(config.format) && config.pairing === 'registered';
 
   return (
     <>
@@ -109,7 +109,8 @@ export function SetupPage({
       <div className="fields">
         <label>
           Thể thức
-          <select id="format" value={cfg.format} onChange={(e) => onUpdateConfig('format', e.target.value)}>
+          <select id="format" value={cfg.format} disabled={cfg.mode === 'nữ'} onChange={(e) => onUpdateConfig('format', e.target.value)}>
+            {cfg.mode === 'nữ' && <option value="round-robin">Giữ cặp · Vòng tròn một lượt</option>}
             <option value="rotate">Đảo cặp</option>
             <option value="fixed">Giữ cặp · Loại trực tiếp</option>
           </select>
@@ -124,11 +125,12 @@ export function SetupPage({
             max={256}
             step={2}
             value={2 * cfg.n || ''}
+            readOnly={cfg.format === 'round-robin'}
             onChange={(e) => onUpdateConfig('n', Number(e.target.value) / 2)}
           />
         </label>
 
-        {cfg.format === 'fixed' && (
+        {['fixed', 'round-robin'].includes(cfg.format) && (
           <label id="pairing-field">
             Cặp ban đầu
             <select id="pairing" value={cfg.pairing} onChange={(e) => onUpdateConfig('pairing', e.target.value)}>
@@ -173,7 +175,7 @@ export function SetupPage({
           <small>Để trống để đánh số từ 1.</small>
         </label>}
 
-        {cfg.format !== 'fixed' && (
+        {cfg.format === 'rotate' && (
           <label>
             Số trận vòng tranh giải (4 đội)
             <select

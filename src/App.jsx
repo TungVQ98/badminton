@@ -310,6 +310,7 @@ function OrganizerConsole({ user, onLogout }) {
               onWin={openResultEditor}
               onEdit={(id) => openResultEditor(id)}
               onConfigureRound={openRoundScoring}
+              onConfirmRanking={store.saveLeagueRanking}
               onAdjustScore={store.adjustLiveScore}
               onResolveRule={store.resolveRule}
               onRoundRoster={(idx) => store.setRoundRosterIndex(idx)}

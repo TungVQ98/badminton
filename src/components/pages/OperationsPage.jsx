@@ -6,7 +6,7 @@ import { courtNumber, nodeTitle, roundDrawName } from '../../utils/formatters.js
 import { LatestResult } from '../common/LatestResult.jsx';
 import { MatchCard } from '../common/MatchCard.jsx';
 import { Podium } from '../common/Podium.jsx';
-import { RoundStandings } from '../common/RoundStandings.jsx';
+import { LeagueStandings, RoundStandings } from '../common/RoundStandings.jsx';
 import { TeamBadge } from '../common/TeamBadge.jsx';
 
 export function SummaryBar({ state }) {
@@ -29,7 +29,7 @@ export function SummaryBar({ state }) {
   );
 }
 
-export function OperationsPage({ state, mode, eventId, onGoSetup, onGoCourts, onStart, onWin, onEdit, onConfigureRound, onAdjustScore, onResolveRule, onRoundRoster, onOpenRotate, onRequestDelete }) {
+export function OperationsPage({ state, mode, eventId, onGoSetup, onGoCourts, onStart, onWin, onEdit, onConfigureRound, onConfirmRanking, onAdjustScore, onResolveRule, onRoundRoster, onOpenRotate, onRequestDelete }) {
   const [searchText, setSearchText] = useState('');
   const [courtFilter, setCourtFilter] = useState('all');
   const [selectedCourt, setSelectedCourt] = useState(null);
@@ -63,12 +63,14 @@ export function OperationsPage({ state, mode, eventId, onGoSetup, onGoCourts, on
       </div>
     ) : null;
 
+  const league = state.c.format === 'round-robin';
   if (state.phase === 'DONE') {
     return (
       <section>
         <h2>Kết quả chung cuộc</h2>
         <SummaryBar state={state} />
         <Podium state={state} />
+        {league && <LeagueStandings state={state} />}
         <LatestResult state={state} onEdit={onEdit} onViewCourts={onGoCourts} />
         {dangerZone}
       </section>
@@ -322,7 +324,8 @@ export function OperationsPage({ state, mode, eventId, onGoSetup, onGoCourts, on
       )}
 
       <LatestResult state={state} onEdit={onEdit} onViewCourts={onGoCourts} />
-      <RoundStandings state={state} round={activeRound} />
+      {league ? <LeagueStandings state={state} onConfirmRanking={onConfirmRanking} />
+        : <RoundStandings state={state} round={activeRound} />}
       {dangerZone}
     </section>
   );
