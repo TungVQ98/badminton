@@ -117,17 +117,22 @@ function view(doc, eventId, tournament) {
   if (eventId === 'pool') return { ...emptyEvent(), ...doc.pool, eventId, hasReal: false, courtPlan: doc.courtPlan ?? null };
   const event = doc.events[eventId] ?? emptyEvent();
   const hasReal = Boolean(existingReal(tournament, eventId));
+  const profiles = new Map((doc.pool?.roster ?? []).map(player => [player.id, player]));
   return { ...event, eventId, hasReal,
     courtPlan: doc.courtPlan ?? null,
     activeCourts: physicalCourts(existingReal(tournament, eventId)?.state?.c),
     liveCourtCount: existingReal(tournament, eventId)?.state?.matches.filter(match => match.live && match.winner === null).length ?? 0,
     otherCourts: Object.keys(EVENT_NAMES).filter(id => id !== eventId)
       .flatMap(id => physicalCourts(existingReal(tournament, id)?.state?.c)),
-    roster: event.roster.map(player => ({
-      ...player,
-      level: doc.pool?.roster.find(row => row.id === player.id)?.level ?? player.level,
-      attendance: doc.attendance[player.id] ?? pending,
-    })) };
+    roster: event.roster.map(player => {
+      const profile = profiles.get(player.id);
+      return {
+        ...player,
+        name: profile?.name ?? player.name,
+        level: profile?.level ?? player.level,
+        attendance: doc.attendance[player.id] ?? pending,
+      };
+    }) };
 }
 
 export function recoverSharedLevels(doc) {

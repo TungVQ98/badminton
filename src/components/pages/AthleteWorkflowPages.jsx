@@ -225,6 +225,7 @@ export function AthleteRosterPage({ workflow, config, onDirty, onAttendance, onP
     {!connected && <p>{pool ? 'Có thể nhập trước. ' : ''}Cần kết nối D1 để lưu danh sách.</p>}
     <p>{draft ? 'Có thay đổi chưa lưu' : data?.rosterVersion ? 'Đã lưu vào D1' : 'Chưa có danh sách chính thức'}</p>
     {locked && data && <p>Danh sách đã khóa. {data.phase === 'CLOSED' && 'Mở lại điểm danh để chỉnh sửa.'}</p>}
+    {!pool && <p>Sửa họ tên của VĐV đã liên kết trong danh sách VĐV chung.</p>}
     {outdated && <p role="alert">Danh sách chính thức đã thay đổi trên thiết bị khác. Hủy bản sửa này để tải danh sách mới.</p>}
     <p>{roster.length} VĐV {SKILL_LEVELS.map(level => `· ${level}: ${roster.filter(player => player.level === level).length}`).join(' ')}</p>
     {levels.length > 0 && <p>Cao nhất {levels.at(-1)} · Thấp nhất {levels[0]}</p>}
