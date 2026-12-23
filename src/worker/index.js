@@ -341,32 +341,24 @@ app.put('/api/live', requireOrganizer, async (c) => {
 // ---------- PUBLIC VIEWER ROUTE (NO AUTH REQUIRED) ----------
 
 app.get('/api/live', async (c) => {
-  const [body, etag] = await Promise.all([
-    c.env.AUTH_KV.get(LIVE_KV_KEY),
-    c.env.AUTH_KV.get(LIVE_ETAG_KEY),
-  ]);
-
-  if (!body) {
-    return new Response('null', {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'no-store',
-      },
-    });
-  }
-
-  const ifNoneMatch = c.req.header('If-None-Match');
-  if (etag && ifNoneMatch === etag) {
+  const ifNoneMatch = c.req.header('If-None-Match') ?? '';
+  const row = await c.env.DB.prepare(`
+    SELECT updated_at, CASE WHEN ('"d1-' || updated_at || '"') <> ? THEN payload END AS payload
+    FROM tournaments WHERE id = 'default'
+  `).bind(ifNoneMatch).first();
+  const etag = row ? `"d1-${row.updated_at}"` : '"d1-empty"';
+  if (ifNoneMatch === etag) {
     return new Response(null, { status: 304, headers: { ETag: etag, 'Cache-Control': 'no-store' } });
   }
 
+  const document = JSON.parse(row?.payload ?? 'null');
+  const body = JSON.stringify(buildEventsSnapshot(document?.events ?? document ?? {}, 'real'));
   return new Response(body, {
     status: 200,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
-      ...(etag ? { ETag: etag } : {}),
+      ETag: etag,
     },
   });
 });

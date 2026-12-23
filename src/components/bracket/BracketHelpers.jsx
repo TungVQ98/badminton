@@ -158,12 +158,13 @@ export function FullMatch({
         const d = won ? node.winnerDestination : node.loserDestination;
         let destText = 'Chờ kết quả';
         if (done) {
-          if (round.X?.some((row) => row.id === tid)) destText = 'Bị loại';
+          if (round.plan.kind === 'round-robin') destText = won ? '1 điểm' : '0 điểm';
+          else if (round.X?.some((row) => row.id === tid)) destText = 'Bị loại';
           else if (round.needsRule) destText = 'Chờ BTC chốt lượt sau';
           else if (round.plan.kind === 'adaptive' && node.layerIndex < 3) destText = 'Tính thành tích hai trận đầu';
           else if (d === 'Q') destText = 'Khóa vé';
           else if (d === 'X') destText = 'Bị loại';
-          else if (d.startsWith('V')) {
+          else if (d?.startsWith('V')) {
             const target = round.nodes.find((x) => x.nodeId === d);
             destText = `Đến ${target ? nodeTitle(target, round.nodes) : d}`;
           } else destText = destLabel(d);

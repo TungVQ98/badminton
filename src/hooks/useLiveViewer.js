@@ -47,7 +47,7 @@ export function useLiveViewer(enabled) {
       } catch {
         if (active) setStatusText('Mất kết nối · Đang thử kết nối lại');
       } finally {
-        if (active) timerId = setTimeout(poll, 3000);
+        if (active) timerId = setTimeout(poll, 800);
       }
     };
 

@@ -58,12 +58,13 @@ function QuickMatchCard({ state, match, round, node, isViewer, onStart, onQuickS
         const d = won ? node.winnerDestination : node.loserDestination;
         let destText = 'Chờ kết quả';
         if (done) {
-          if (round.X?.some((row) => row.id === tid)) destText = 'Bị loại';
+          if (round.plan.kind === 'round-robin') destText = won ? '1 điểm' : '0 điểm';
+          else if (round.X?.some((row) => row.id === tid)) destText = 'Bị loại';
           else if (round.needsRule) destText = 'Chờ BTC chốt lượt sau';
           else if (round.plan.kind === 'adaptive' && node.layerIndex < 3) destText = 'Tính thành tích 2 trận đầu';
           else if (d === 'Q') destText = 'Khóa vé';
           else if (d === 'X') destText = 'Bị loại';
-          else if (d.startsWith('V')) {
+          else if (d?.startsWith('V')) {
             const target = round.nodes.find((x) => x.nodeId === d);
             destText = `Đến ${target ? nodeTitle(target, round.nodes) : d}`;
           } else destText = destLabel(d);
@@ -187,7 +188,7 @@ export function NodeDetailModal({
 
   const statusText = output
     ? `${ids.length}/${node.expectedTeamCount / 2} đội đã xác định${target ? ` · Đến ${nodeTitle(target, round.nodes)}` : ''}`
-    : `${matches.filter((m) => m.winner !== null).length}/${node.expectedTeamCount / 2} trận đã xác nhận · ${
+    : `${matches.filter((m) => m.winner !== null).length}/${plan.kind === 'round-robin' ? plan.matches : node.expectedTeamCount / 2} trận đã xác nhận · ${
         node.drawRequired ? (node.layerIndex === 1 ? 'Bốc thăm' : 'Đảo người') : 'Giữ cặp'
       }`;
 
@@ -212,7 +213,7 @@ export function NodeDetailModal({
 
         {(!output || matches.length > 0) && (
           <section style={{ marginBottom: 16 }}>
-            <h3>{output ? 'Trận đã phân nhánh' : 'Các trận trong bảng (chọn đội thắng trực tiếp)'}</h3>
+            <h3>{output ? 'Trận đã phân nhánh' : isViewer ? 'Các trận trong bảng' : 'Các trận trong bảng (chọn đội thắng trực tiếp)'}</h3>
             {matches.length > 0 ? (
               <div className="ref-dialog-matches">
                 {matches.map((m) => (

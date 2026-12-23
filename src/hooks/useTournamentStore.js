@@ -637,7 +637,7 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
             void pushD1Document(eventDataRef.current, draftsRef.current, courtSettingsRef.current).then(saved => {
               if (saved) queueLive(eventDataRef.current, targetMode);
             });
-          }, 3000);
+          }, 200);
         }
       } catch (error) {
         setNotice(error.message);

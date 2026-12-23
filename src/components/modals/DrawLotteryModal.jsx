@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { team } from '../../engine/tournamentEngine.js';
 
-export function DrawLotteryModal({ state, draws, eventName, onClose, onFinished }) {
+export function DrawLotteryModal({ state, draws, eventName, announcedAt, onClose, onFinished }) {
   const [groupIdx, setGroupIdx] = useState(0);
   const [revealedCount, setRevealedCount] = useState(0);
   const [ballText, setBallText] = useState('–');
@@ -32,6 +32,32 @@ export function DrawLotteryModal({ state, draws, eventName, onClose, onFinished 
 
   useEffect(() => {
     if (!draws?.length) return;
+    if (announcedAt) {
+      const entries = draws.flatMap((draw, group) => draw.newIds.map((id, index) => ({
+        id, group, index, names: team(state, id).players.map(pid => state.players[pid].name),
+      })));
+      if (!entries.length) return;
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const display = () => {
+        const elapsed = Date.now() - announcedAt - 3000;
+        const position = Math.min(Math.floor(Math.max(0, elapsed) / 4700), entries.length - 1);
+        const { id, group, index, names } = entries[position];
+        const phase = elapsed - position * 4700;
+        setGroupIdx(group);
+        setRevealedCount(index + Number(phase >= 2800));
+        setSpinning(phase >= 0 && phase < 2800);
+        setBallText(phase < 0 ? '–' : phase < 1100
+          ? (reduceMotion ? '–' : String(10 + Math.floor(phase / 90) * 13 % 90))
+          : String(id).padStart(2, '0'));
+        setLeftText(phase < 0 ? 'Chờ quay' : phase < 1100 ? 'Đang quay…' : names[0]);
+        setRightText(phase < 1100 ? 'Chờ quay' : phase < 2800 ? 'Đang quay…' : names[1]);
+        setCaption(phase < 0 ? 'Chuẩn bị quay trực tiếp' : phase < 2800 ? `Đang công bố đội ${id}` : `Đội ${id} · ${names.join(' + ')}`);
+        return position === entries.length - 1 && phase >= 2800;
+      };
+      if (display()) return;
+      const clock = setInterval(() => { if (display()) clearInterval(clock); }, 90);
+      return () => clearInterval(clock);
+    }
     autoplayRef.current = true;
     setGroupIdx(0);
     setRevealedCount(0);
@@ -88,7 +114,7 @@ export function DrawLotteryModal({ state, draws, eventName, onClose, onFinished 
 
     timerRef.current = setTimeout(() => runStep(0, 0), 450);
     return () => stopTimer();
-  }, [draws, state]);
+  }, [announcedAt, draws, state]);
 
   if (!draws?.length || !activeDraw) return null;
 
@@ -150,11 +176,10 @@ export function DrawLotteryModal({ state, draws, eventName, onClose, onFinished 
         <div className="modal-head">
           <div>
             <small>
-              {eventName && `${eventName} · `}
               Vòng {activeDraw.roundId}
               {draws.length > 1 ? ` · Lượt bốc ${groupIdx + 1}/${draws.length}` : ''}
             </small>
-            <h2 id="lottery-title">{title}</h2>
+            <h2 id="lottery-title">{eventName ? `${eventName} · ${title}` : title}</h2>
           </div>
           <button type="button" className="btn-sm" onClick={onClose}>
             Đóng
@@ -189,14 +214,14 @@ export function DrawLotteryModal({ state, draws, eventName, onClose, onFinished 
           ))}
         </ol>
 
-        <div className="btn-row" style={{ justifyContent: 'flex-end' }}>
+        {!announcedAt && <div className="btn-row" style={{ justifyContent: 'flex-end' }}>
           <button type="button" disabled={spinning || isFinished} onClick={handleNext}>
             {revealedCount === entries.length && groupIdx + 1 < draws.length ? 'Sang nhóm bốc tiếp theo' : 'Công bố cặp tiếp'}
           </button>
           <button type="button" className="btn-primary" onClick={handleShowAll}>
             Hiện toàn bộ
           </button>
-        </div>
+        </div>}
       </div>
     </div>
   );

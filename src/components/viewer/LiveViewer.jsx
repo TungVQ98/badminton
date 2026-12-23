@@ -3,7 +3,7 @@ import { Maximize2, Minimize2, Radio, Search, Trophy, Users } from 'lucide-react
 import { DEFAULT_CONFIG, EVENT_NAMES } from '../../engine/constants.js';
 import { TournamentGraph, team } from '../../engine/tournamentEngine.js';
 import { useLiveViewer } from '../../hooks/useLiveViewer.js';
-import { matchGroup, roundName } from '../../utils/formatters.js';
+import { matchGroup, padTeamId, roundName } from '../../utils/formatters.js';
 import { WholeBracket } from '../bracket/WholeBracket.jsx';
 import { LiveTimer } from '../common/LiveTimer.jsx';
 import { MatchScoringSummary } from '../common/MatchScoringSummary.jsx';
@@ -36,14 +36,19 @@ export function LiveViewer() {
       const draws = event.draws?.filter(draw => ids.includes(draw.drawId));
       if (!draws?.length) continue;
       seenAnnouncements.current.add(key);
-      setLiveLottery({ key, state: event, draws, eventId });
+      setLiveLottery({ key, state: event, draws, eventId, at });
       setLiveLotteryFinished(false);
       setLiveLotteryOpen(true);
       break;
     }
   }, [lottery, liveLotteryOpen, viewer.liveEvents]);
   const liveMatches = state ? state.matches.filter((m) => m.live && m.winner === null) : [];
-  const waitingMatches = state ? state.matches.filter((m) => !m.live && m.winner === null) : [];
+  const waitingMatches = state ? state.matches.filter((m) => !m.live && m.winner === null)
+    .sort((a, b) => a.start - b.start || a.court - b.court || a.id - b.id) : [];
+  const nextMatchByCourt = new Map();
+  for (const match of waitingMatches) {
+    if (!nextMatchByCourt.has(match.court)) nextMatchByCourt.set(match.court, match.id);
+  }
   const doneMatches = state ? state.matches.filter((m) => m.winner !== null) : [];
 
   const teamPlayersText = (tid) => {
@@ -178,6 +183,27 @@ export function LiveViewer() {
                 )}
               </section>
 
+              {waitingMatches.length > 0 && <section className="viewer-section" aria-labelledby="viewer-next-heading">
+                <h2 id="viewer-next-heading">Các cặp chuẩn bị thi đấu</h2>
+                <div className="viewer-live-grid">
+                  {waitingMatches.map(match => <article key={match.id} className="viewer-live-card">
+                    <header className="viewer-live-card-head">
+                      <strong>Trận {match.id}</strong>
+                      <span className="viewer-court-pill">Sân {match.court}</span>
+                    </header>
+                    <p className="viewer-live-meta">
+                      {nextMatchByCourt.get(match.court) === match.id ? 'Tiếp theo ở sân' : 'Chờ đánh'}
+                      {' · '}Phút {match.start}–{match.end}
+                    </p>
+                    <div className="viewer-live-teams">
+                      {match.teams.map(id => <div key={id} className="viewer-team-names">
+                        <strong>{padTeamId(id)}</strong> {teamPlayersText(id)}
+                      </div>)}
+                    </div>
+                  </article>)}
+                </div>
+              </section>}
+
               {/* Bracket Section */}
               <section className="viewer-section" aria-labelledby="viewer-bracket-heading">
                 <div className="viewer-section-head">
@@ -297,7 +323,7 @@ export function LiveViewer() {
         onClose={() => setLottery(null)} />}
       {liveLottery && <div hidden={!liveLotteryOpen}>
         <DrawLotteryModal key={liveLottery.key} state={liveLottery.state} draws={liveLottery.draws}
-          eventName={EVENT_NAMES[liveLottery.eventId]} onFinished={setLiveLotteryFinished}
+          eventName={EVENT_NAMES[liveLottery.eventId]} announcedAt={liveLottery.at} onFinished={setLiveLotteryFinished}
           onClose={() => setLiveLotteryOpen(false)} />
       </div>}
     </>

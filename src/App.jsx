@@ -22,6 +22,7 @@ import { DeleteTournamentModal } from './components/modals/DeleteTournamentModal
 import { LiveViewer } from './components/viewer/LiveViewer.jsx';
 import { RoundScoringModal } from './components/modals/RoundScoringModal.jsx';
 import { canConfigureRound } from './engine/tournamentEngine.js';
+import { EVENT_NAMES } from './engine/constants.js';
 
 export default function App() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
@@ -368,6 +369,9 @@ function OrganizerConsole({ user, onLogout }) {
       <DrawLotteryModal
         state={x}
         draws={store.lotteryDraws}
+        eventName={EVENT_NAMES[store.eventId]}
+        announcedAt={x?.drawAnnouncement && x.drawAnnouncement.ids.join(',') === store.lotteryDraws?.map(draw => draw.drawId).join(',')
+          && Date.now() - x.drawAnnouncement.at < 120_000 ? x.drawAnnouncement.at : undefined}
         onClose={() => store.setLotteryDraws(null)}
       />
 

@@ -202,7 +202,7 @@ function AllTournamentTree({ rounds, state, player, onOpenDetail }) {
                         >
                           <strong>{nodeTitle(n, nodes)}</strong>
                           <small>
-                            {n.actualTeamCount || n.expectedTeamCount} đội · {n.expectedTeamCount / 2} trận · Lượt {layer}
+                            {n.actualTeamCount || n.expectedTeamCount} đội · {plan.kind === 'round-robin' ? plan.matches : n.expectedTeamCount / 2} trận · Lượt {layer}
                           </small>
                           {pendingCount > 0 && (
                             <span className="action-pointer is-blue" style={{ marginTop: 4 }}>
