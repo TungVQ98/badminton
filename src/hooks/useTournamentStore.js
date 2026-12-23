@@ -316,6 +316,11 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
       next.manualRoundDraw = true;
       next.manualMedalDraw = true;
       ok(next.c.mode === targetEventId, 'Tệp dữ liệu thuộc nội dung thi đấu khác.');
+      if (undo && next.draws.length > undo.draws.length) {
+        const draws = next.draws.slice(undo.draws.length);
+        next.drawAnnouncement = { at: Date.now(), ids: draws.map(draw => draw.drawId) };
+        if (targetEventId === eventIdRef.current) setLotteryDraws(draws);
+      }
       verify(next);
       const record = { state: next, undo };
       const updatedEvents = {
@@ -724,9 +729,8 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     (roundIndex, bestOf = null) => {
       try {
         setNotice('');
-        const next = modifyState((x) => engineDrawRound(x, roundIndex, bestOf));
+        modifyState((x) => engineDrawRound(x, roundIndex, bestOf));
         setRoundRosterIndex(null);
-        setLotteryDraws(next.draws.filter((d) => d.nodeId === `V${roundIndex}-L1-N1`));
       } catch (error) {
         setNotice(error.message);
       }

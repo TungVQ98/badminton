@@ -55,8 +55,8 @@ npx wrangler deploy
 ```
 
 ## 5. Phân quyền đường dẫn sau khi deploy
-- `https://<domain>/viewer`: **Công khai (không cần đăng nhập)** — Ai cũng có thể xem giải đấu trực tiếp (`GET /api/live`).
-- `https://<domain>/`: **Trang BTC (yêu cầu đăng nhập)** — Sử dụng tài khoản `btcvqbadminton` / `btcvqbadminton123` để lấy Access Token (JWT 15 phút) + Refresh Token (KV 7 ngày). Mọi API CRUD (`/api/me`, `/api/btc/tournament`, `PUT /api/live`) đều xác thực JWT + kiểm tra blacklist trên KV.
+- `https://<domain>/` và `https://<domain>/viewer` mở bảng giải công khai, dùng dữ liệu từ `GET /api/live`.
+- `https://<domain>/login` mở trang BTC. Người dùng vào đây qua nút **Đăng nhập BTC** trên bảng giải. Các API điều hành tiếp tục yêu cầu xác thực.
 
 ## 6. Triển khai tự động từ GitHub
 

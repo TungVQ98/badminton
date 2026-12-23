@@ -7,6 +7,9 @@ export function buildLiveSnapshot(state) {
   return {
     players: players.map(({ playerId, name }) => ({ playerId, name })),
     teams: teams.map(({ players: ps }) => ({ players: ps })),
+    draws: (state.draws ?? []).filter(draw => draw.newIds?.length)
+      .map(({ drawId, kind, roundId, nodeId, old, newIds }) => ({ drawId, kind, roundId, nodeId, old, newIds })),
+    drawAnnouncement: state.drawAnnouncement,
     rounds: rounds.map(({ index, plan: rPlan, nodes, Q, X, byes, entry, done, openingBranches, needsRule, needsLeagueRanking, resting, records, ruleReview }) => ({
       index,
       plan: rPlan,

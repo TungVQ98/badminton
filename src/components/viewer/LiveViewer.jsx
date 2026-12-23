@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Maximize2, Minimize2, Radio, Search, Trophy, Users } from 'lucide-react';
 import { DEFAULT_CONFIG, EVENT_NAMES } from '../../engine/constants.js';
 import { TournamentGraph, team } from '../../engine/tournamentEngine.js';
@@ -12,12 +12,36 @@ import { LeagueStandings } from '../common/RoundStandings.jsx';
 import { Header } from '../layout/Header.jsx';
 import { StatusBanner } from '../layout/StatusBanner.jsx';
 import { NodeDetailModal } from '../modals/NodeDetailModal.jsx';
+import { DrawLotteryModal } from '../modals/DrawLotteryModal.jsx';
 
 export function LiveViewer() {
   const viewer = useLiveViewer(true);
   const [fullBracket, setFullBracket] = useState(false);
+  const [lottery, setLottery] = useState(null);
+  const [liveLottery, setLiveLottery] = useState(null);
+  const [liveLotteryOpen, setLiveLotteryOpen] = useState(false);
+  const [liveLotteryFinished, setLiveLotteryFinished] = useState(false);
+  const seenAnnouncements = useRef(new Set());
 
   const state = viewer.currentState;
+  useEffect(() => {
+    if (lottery || liveLotteryOpen) return;
+    const recent = Object.entries(viewer.liveEvents)
+      .filter(([, event]) => event.drawAnnouncement && Date.now() - event.drawAnnouncement.at <= 120_000)
+      .sort(([, a], [, b]) => a.drawAnnouncement.at - b.drawAnnouncement.at);
+    for (const [eventId, event] of recent) {
+      const { at, ids } = event.drawAnnouncement;
+      const key = `${eventId}:${at}:${ids.join(',')}`;
+      if (seenAnnouncements.current.has(key)) continue;
+      const draws = event.draws?.filter(draw => ids.includes(draw.drawId));
+      if (!draws?.length) continue;
+      seenAnnouncements.current.add(key);
+      setLiveLottery({ key, state: event, draws, eventId });
+      setLiveLotteryFinished(false);
+      setLiveLotteryOpen(true);
+      break;
+    }
+  }, [lottery, liveLotteryOpen, viewer.liveEvents]);
   const liveMatches = state ? state.matches.filter((m) => m.live && m.winner === null) : [];
   const waitingMatches = state ? state.matches.filter((m) => !m.live && m.winner === null) : [];
   const doneMatches = state ? state.matches.filter((m) => m.winner !== null) : [];
@@ -51,7 +75,7 @@ export function LiveViewer() {
                     type="button"
                     className={`viewer-event-btn ${id === viewer.liveEvent ? 'is-active' : ''}`}
                     aria-pressed={id === viewer.liveEvent}
-                    onClick={() => viewer.selectLiveEvent(id)}
+                    onClick={() => { setLottery(null); viewer.selectLiveEvent(id); }}
                   >
                     <span>{name}</span>
                     {evLiveCount > 0 && <span className="viewer-live-count">{evLiveCount} đang đấu</span>}
@@ -72,6 +96,15 @@ export function LiveViewer() {
             )}
           </div>
 
+          {liveLottery && <div className="btn-row">
+            <button type="button" className="btn-primary" onClick={() => {
+              setLottery(null);
+              setLiveLotteryOpen(true);
+            }}>
+              {liveLotteryFinished ? 'Xem bảng quay số' : 'Xem bốc thăm trực tiếp'} · {EVENT_NAMES[liveLottery.eventId]}
+            </button>
+          </div>}
+
           {!state ? (
             <div className="viewer-empty">
               <h2>Đang chờ ban tổ chức</h2>
@@ -79,6 +112,15 @@ export function LiveViewer() {
             </div>
           ) : (
             <>
+              {!!state.draws?.length && <details className="panel-details">
+                <summary>Lịch sử bốc thăm ({state.draws.length})</summary>
+                <div className="btn-row">
+                  {state.draws.map(draw => <button key={draw.drawId} type="button"
+                    onClick={() => setLottery({ state, draws: [draw], eventId: viewer.liveEvent })}>
+                    Xem lại {draw.kind === 'ROTATE' ? 'đảo cặp' : 'bốc thăm'} {draw.drawId} · Vòng {draw.roundId}
+                  </button>)}
+                </div>
+              </details>}
               {/* Live Matches Hero Section */}
               <section className="viewer-section" aria-labelledby="viewer-live-heading">
                 <div className="viewer-section-head">
@@ -247,9 +289,17 @@ export function LiveViewer() {
           cfg={DEFAULT_CONFIG}
           modal={viewer.nodeDetailModal}
           isViewer
+          onOpenLottery={id => setLottery({ state, draws: (state.draws ?? []).filter(draw => draw.drawId === id), eventId: viewer.liveEvent })}
           onClose={() => viewer.setNodeDetailModal(null)}
         />
       )}
+      {lottery && <DrawLotteryModal state={lottery.state} draws={lottery.draws} eventName={EVENT_NAMES[lottery.eventId]}
+        onClose={() => setLottery(null)} />}
+      {liveLottery && <div hidden={!liveLotteryOpen}>
+        <DrawLotteryModal key={liveLottery.key} state={liveLottery.state} draws={liveLottery.draws}
+          eventName={EVENT_NAMES[liveLottery.eventId]} onFinished={setLiveLotteryFinished}
+          onClose={() => setLiveLotteryOpen(false)} />
+      </div>}
     </>
   );
 }

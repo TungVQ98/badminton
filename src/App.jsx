@@ -24,9 +24,12 @@ import { RoundScoringModal } from './components/modals/RoundScoringModal.jsx';
 import { canConfigureRound } from './engine/tournamentEngine.js';
 
 export default function App() {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  const localConsole = document.documentElement.hasAttribute('data-local-publisher');
   const isViewer =
     document.documentElement.hasAttribute('data-live-viewer') ||
-    window.location.pathname === '/viewer';
+    path === '/viewer' ||
+    (path === '/' && !localConsole);
 
   if (isViewer) {
     return <LiveViewer />;
@@ -60,6 +63,7 @@ function ProtectedBtcApp() {
   const handleLogout = async () => {
     await logout();
     setUser(null);
+    if (!document.documentElement.hasAttribute('data-local-publisher')) window.location.assign('/');
   };
 
   if (!authChecked) {

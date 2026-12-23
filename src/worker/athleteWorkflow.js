@@ -393,6 +393,7 @@ export function registerAthleteWorkflow(app, authenticate) {
             requireCondition(result.ready, result.error || 'Chưa đủ điều kiện bốc thăm.');
             requireCondition(body.approved === true, 'BTC cần xác nhận cấu hình và danh sách bốc thăm.');
             const state = create(result.cfg, entries(current.snapshot.present), body.approved === true, false, true);
+            state.drawAnnouncement = { at: now, ids: state.draws.map(draw => draw.drawId) };
             state.manualRotation = state.manualRoundDraw = state.manualMedalDraw = true;
             state.courtAllocationLocked = true;
             state.players.forEach((player, index) => { player.athleteId = current.snapshot.present[index].id; });

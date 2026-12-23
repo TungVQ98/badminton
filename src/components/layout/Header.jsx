@@ -1,5 +1,5 @@
 import React from 'react';
-import { Dices, LogOut, RotateCcw, ShieldCheck } from 'lucide-react';
+import { Dices, LogIn, LogOut, RotateCcw, ShieldCheck } from 'lucide-react';
 import { waitingRotations } from '../../engine/tournamentEngine.js';
 import { nodeTitle, roundDrawName } from '../../utils/formatters.js';
 
@@ -28,8 +28,10 @@ export function Header({
         </div>
       </div>
 
+      {isViewer && <a className="viewer-login-link" href="/login"><LogIn size={16} /> Đăng nhập BTC</a>}
       {!isViewer && (
         <div id="toolbar" className="toolbar">
+          <a href="/viewer" target="_blank" rel="noopener">Link xem trực tiếp</a>
           {waitingDraw && (
             <button type="button" className="btn-mint" onClick={() => onRoundRoster(waitingDraw.index)}>
               <Dices size={15} /> Bốc thăm {roundDrawName(waitingDraw)}

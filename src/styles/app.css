@@ -1342,6 +1342,19 @@ details.panel-details summary {
   margin-top: 8px;
 }
 
+.viewer-login-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-inline-start: auto;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
 .lottery-stage {
   display: grid;
   gap: 12px;
@@ -1364,6 +1377,17 @@ details.panel-details summary {
   place-items: center;
   font-size: 26px;
   font-weight: 800;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lottery-ball[data-spinning="true"] {
+    animation: lottery-roll 420ms ease-in-out infinite alternate;
+  }
+}
+
+@keyframes lottery-roll {
+  from { transform: translateX(-30px) rotate(-32deg); }
+  to { transform: translateX(30px) rotate(32deg); }
 }
 
 .lottery-pair {

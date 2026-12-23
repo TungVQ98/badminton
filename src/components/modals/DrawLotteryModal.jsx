@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { team } from '../../engine/tournamentEngine.js';
 
-export function DrawLotteryModal({ state, draws, onClose }) {
+export function DrawLotteryModal({ state, draws, eventName, onClose, onFinished }) {
   const [groupIdx, setGroupIdx] = useState(0);
   const [revealedCount, setRevealedCount] = useState(0);
   const [ballText, setBallText] = useState('–');
@@ -11,15 +11,22 @@ export function DrawLotteryModal({ state, draws, onClose }) {
   const [spinning, setSpinning] = useState(false);
 
   const timerRef = useRef(0);
+  const drumRef = useRef(null);
   const autoplayRef = useRef(true);
 
   const activeDraw = draws?.[groupIdx];
   const entries = activeDraw
     ? activeDraw.newIds.map((id) => [id, team(state, id).players.map((pid) => state.players[pid].name)])
     : [];
+  const isFinished = !!draws?.length && groupIdx + 1 === draws.length && revealedCount === entries.length;
+
+  useEffect(() => {
+    if (isFinished) onFinished?.(true);
+  }, [isFinished, onFinished]);
 
   const stopTimer = () => {
     clearTimeout(timerRef.current);
+    clearInterval(drumRef.current);
     timerRef.current = 0;
   };
 
@@ -52,11 +59,13 @@ export function DrawLotteryModal({ state, draws, onClose }) {
       setLeftText('Đang quay…');
       setRightText('Chờ quay');
       setCaption(`Chuẩn bị công bố đội ${id}`);
-      setBallText(
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches ? '–' : String(10 + Math.floor(Math.random() * 90))
-      );
+      setBallText('–');
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        drumRef.current = setInterval(() => setBallText(String(10 + Math.floor(Math.random() * 90))), 85);
+      }
 
       timerRef.current = setTimeout(() => {
+        clearInterval(drumRef.current);
         setBallText(String(id).padStart(2, '0'));
         setLeftText(names[0]);
         setRightText('Đang quay…');
@@ -92,8 +101,11 @@ export function DrawLotteryModal({ state, draws, onClose }) {
           ? 'Cặp đăng ký · Xếp nhánh'
           : `Bốc thăm ${entries.length} đội`;
 
-  const revealedItems = entries.slice(0, revealedCount).reverse();
-  const isFinished = groupIdx + 1 === draws.length && revealedCount === entries.length;
+  const revealedItems = [
+    ...draws.slice(0, groupIdx).flatMap(draw => draw.newIds
+      .map(id => [id, team(state, id).players.map(pid => state.players[pid].name)])),
+    ...entries.slice(0, revealedCount),
+  ].reverse();
 
   const handleNext = () => {
     autoplayRef.current = false;
@@ -138,6 +150,7 @@ export function DrawLotteryModal({ state, draws, onClose }) {
         <div className="modal-head">
           <div>
             <small>
+              {eventName && `${eventName} · `}
               Vòng {activeDraw.roundId}
               {draws.length > 1 ? ` · Lượt bốc ${groupIdx + 1}/${draws.length}` : ''}
             </small>
@@ -149,7 +162,7 @@ export function DrawLotteryModal({ state, draws, onClose }) {
         </div>
 
         <div className="lottery-stage">
-          <div className="lottery-ball" aria-hidden="true">
+          <div className="lottery-ball" data-spinning={spinning} aria-hidden="true">
             {ballText}
           </div>
           <div className="lottery-pair">
