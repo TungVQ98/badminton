@@ -655,7 +655,7 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
         'Hãy bắt đầu trận để áp dụng luật điểm của vòng.');
       if (matchObj.scoring && matchObj.winner === null) {
         const next = cp(current);
-        const winner = confirmMatchSet(next, matchId, rawScore);
+        const winner = confirmMatchSet(next, matchId, rawScore, selectedWinner);
         verify(next);
         saveState(next, current);
         setNotice(winner === null ? `Đã lưu séc. Tiếp tục séc ${next.matches[matchId - 1].setScores.length + 1}.`

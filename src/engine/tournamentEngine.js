@@ -750,13 +750,16 @@ export function configuredResult(match, raw) {
   return { winner, score: pairs.map(pair => pair.join('-')).join(', '), pairs };
 }
 
-export function confirmMatchSet(s, id, raw) {
+export function confirmMatchSet(s, id, raw, selectedWinner) {
   const match = s.matches[id - 1];
   ok(match?.scoring && match.live && match.winner === null, 'Trận chưa bắt đầu hoặc đã kết thúc.');
   const currentSet = String(raw ?? '').trim() ? scorePairs(raw) : [match.liveScores];
   ok(currentSet.length === 1, 'Chỉ nhập tỷ số của séc đang đánh.');
   const scores = [...match.setScores, currentSet[0]];
   const winner = checkSetScores(match.scoring, scores);
+  if ([0, 1].includes(selectedWinner)) {
+    ok(setWinner(currentSet[0], match.scoring) === selectedWinner, 'Tỷ số séc chưa khớp với đội thắng đã chọn.');
+  }
   if (winner !== null) result(s, id, winner, scores.map(pair => pair.join('-')).join(', '));
   else {
     match.setScores = scores;

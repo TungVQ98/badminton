@@ -59,7 +59,7 @@ export function MatchCard({ state, match, isViewer = false, hideEdit = false, hi
               {state.c?.format !== 'round-robin' && <> · Tổng trận trước: {t.players.map((i) => match.totals[i]).join(' / ')}</>}
             </small>
             {match.winner === null ? (
-              !isViewer && !match.scoring && !state.rounds[match.roundId - 1]?.scoring && onWin && (
+              !isViewer && (isLive || (!match.scoring && !state.rounds[match.roundId - 1]?.scoring)) && onWin && (
                 <div>
                   <button type="button" className="btn-primary btn-sm" onClick={() => onWin(match.id, sideIndex)}>
                     Chọn đội này thắng
@@ -81,9 +81,6 @@ export function MatchCard({ state, match, isViewer = false, hideEdit = false, hi
 
       {!isViewer && (
         <div className="btn-row" style={{ margin: '2px 0 0' }}>
-          {isLive && match.scoring && onWin && (
-            <button type="button" className="btn-primary btn-sm" onClick={() => onWin(match.id)}>Xác nhận séc</button>
-          )}
           {match.winner === null && !match.live && onStart && (
             <button type="button" className="btn-sm" onClick={() => onStart(match.id)}>
               <Play size={13} /> Đánh dấu bắt đầu

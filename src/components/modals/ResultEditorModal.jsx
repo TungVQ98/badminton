@@ -11,7 +11,7 @@ export function ResultEditorModal({ state, modal, onClose, onSubmit }) {
 
 function ResultEditor({ state, modal, match, onClose, onSubmit }) {
   const isNew = match.winner === null;
-  const selectedWinner = isNew && !match.scoring ? modal.selectedWinner : undefined;
+  const selectedWinner = isNew ? modal.selectedWinner : undefined;
   const winnerLocked = selectedWinner === 0 || selectedWinner === 1;
   const scoreRequired = state.rounds[match.roundId - 1]?.plan.kind === 'round-robin';
   const [winner, setWinner] = useState(isNew ? (modal.selectedWinner ?? 0) : match.winner);
@@ -22,7 +22,7 @@ function ResultEditor({ state, modal, match, onClose, onSubmit }) {
     e.preventDefault();
     setError('');
     try {
-      if (winnerLocked && resolveScoreAndWinner(score, selectedWinner).winner !== selectedWinner) {
+      if (winnerLocked && !match.scoring && resolveScoreAndWinner(score, selectedWinner).winner !== selectedWinner) {
         throw new Error('Tỷ số chưa khớp với đội thắng đã chọn. Nhập tỷ số theo thứ tự hai đội ở trên.');
       }
       onSubmit(match.id, winnerLocked ? selectedWinner : winner, score, modal.openedState);
@@ -110,7 +110,7 @@ function ResultEditor({ state, modal, match, onClose, onSubmit }) {
               Hủy
             </button>
             <button type="submit" className="btn-primary">
-              {isNew && match.scoring ? 'Xác nhận séc' : 'Lưu kết quả'}
+              {isNew && match.scoring ? (match.scoring.sets === 1 ? 'Lưu kết quả' : 'Lưu tỷ số séc') : 'Lưu kết quả'}
             </button>
           </div>
         </form>

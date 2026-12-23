@@ -16,6 +16,7 @@ function QuickMatchCard({ state, match, round, node, isViewer, onStart, onQuickS
     setError('');
     try {
       onQuickSave(match.id, sideIndex, scoreText);
+      setScoreText('');
     } catch (err) {
       setError(err.message);
     }
@@ -23,6 +24,7 @@ function QuickMatchCard({ state, match, round, node, isViewer, onStart, onQuickS
 
   const handleSaveScoreOnly = (e) => {
     e.preventDefault();
+    if (match.scoring) return;
     setError('');
     try {
       onQuickSave(match.id, match.winner ?? 0, scoreText);
@@ -95,10 +97,10 @@ function QuickMatchCard({ state, match, round, node, isViewer, onStart, onQuickS
                 {won ? '✓ THẮNG' : '↘ THUA'} · {destText}
               </b>
             ) : (
-              !isViewer && !match.scoring && !round.scoring &&
+              !isViewer && (isLive || (!match.scoring && !round.scoring)) &&
               onQuickSave && (
                 <button type="button" className="btn-primary btn-sm" style={{ marginTop: 6 }} onClick={() => handlePickTeam(j)}>
-                  <Check size={13} /> Chọn Team {j + 1} thắng
+                  <Check size={13} /> Chọn đội này thắng
                 </button>
               )
             )}
@@ -115,9 +117,9 @@ function QuickMatchCard({ state, match, round, node, isViewer, onStart, onQuickS
             placeholder={match.scoring ? match.liveScores?.join('-') : 'Tỷ số (tùy chọn): 21-9 hoặc 9-21'}
             aria-label={`Tỷ số trận ${match.id}`}
           />
-          {(match.scoring || (!round.scoring && scoreText.trim())) && (
+          {!match.scoring && !round.scoring && scoreText.trim() && (
             <button type="submit" className="btn-primary btn-sm">
-              {match.scoring ? 'Xác nhận séc' : 'Lưu tỷ số'}
+              Lưu tỷ số
             </button>
           )}
           {!match.live && onStart && (

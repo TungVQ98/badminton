@@ -12,6 +12,17 @@ function fixture() {
   return { state, match: pending(state)[0] };
 }
 
+test('selecting the set winner rejects conflicting scores without saving', () => {
+  const { state, match } = fixture();
+  start(state, match.id, { sets: 3, target: 21, cap: 21 });
+  assert.throws(() => confirmMatchSet(state, match.id, '7-21', 0), /đội thắng đã chọn/);
+  assert.deepEqual(match.setScores, []);
+  assert.equal(confirmMatchSet(state, match.id, '7-21', 1), null);
+  assert.equal(confirmMatchSet(state, match.id, '18-21', 1), 1);
+  assert.equal(match.score, '7-21, 18-21');
+  assert.equal(verify(state), true);
+});
+
 test('single set enforces deuce, cap and manual confirmation', () => {
   const { state, match } = fixture();
   assert.throws(() => start(state, match.id, { sets: 1, target: 21, cap: 20 }), /Điểm chạm/);
