@@ -1703,6 +1703,34 @@ input[type="file"]::file-selector-button {
   gap: 6px;
 }
 
+.viewer-upcoming-card {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  box-shadow: none;
+}
+
+.viewer-upcoming-card .viewer-court-pill {
+  background: #1e40af;
+  color: #fff;
+}
+
+.viewer-upcoming-card .viewer-live-meta {
+  color: #1e3a8a;
+}
+
+.viewer-upcoming-card .viewer-live-teams {
+  border-color: #bfdbfe;
+}
+
+.viewer-upcoming-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1e3a8a;
+  font-weight: 750;
+}
+
 .viewer-team-row {
   display: flex;
   align-items: baseline;

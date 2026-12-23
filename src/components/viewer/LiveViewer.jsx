@@ -186,13 +186,15 @@ export function LiveViewer() {
               {waitingMatches.length > 0 && <section className="viewer-section" aria-labelledby="viewer-next-heading">
                 <h2 id="viewer-next-heading">Các cặp chuẩn bị thi đấu</h2>
                 <div className="viewer-live-grid">
-                  {waitingMatches.map(match => <article key={match.id} className="viewer-live-card">
+                  {waitingMatches.map(match => <article key={match.id} className="viewer-live-card viewer-upcoming-card">
                     <header className="viewer-live-card-head">
                       <strong>Trận {match.id}</strong>
                       <span className="viewer-court-pill">Sân {match.court}</span>
                     </header>
                     <p className="viewer-live-meta">
-                      {nextMatchByCourt.get(match.court) === match.id ? 'Tiếp theo ở sân' : 'Chờ đánh'}
+                      <span className="viewer-upcoming-pill">
+                        {nextMatchByCourt.get(match.court) === match.id ? 'Tiếp theo ở sân' : 'Chờ đánh'}
+                      </span>
                       {' · '}Phút {match.start}–{match.end}
                     </p>
                     <div className="viewer-live-teams">
