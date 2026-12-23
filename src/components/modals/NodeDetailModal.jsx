@@ -175,7 +175,7 @@ export function NodeDetailModal({
   const output = branch === undefined ? null : referenceOutcome(state, node, branch);
   const matches = output?.matches ?? node.matchIds.map((id) => state?.matches?.[id - 1]).filter(Boolean);
   const ids = output?.teams ?? (node.teamIds?.length ? node.teamIds : node.incoming ?? []);
-  const draw = state?.draws?.find((d) => d.nodeId === nodeId);
+  const draw = state?.draws?.find((d) => d.nodeId === nodeId && d.drawId !== state.rotationPending?.drawId);
   const waiting = !isViewer && !output && waitingRotations(state).some((n) => n.nodeId === nodeId);
   const target = output && round.nodes.find((n) => n.nodeId === output.dest);
   const outcomeLabel = rankLabel(output?.dest) ?? (output?.dest === 'Q' ? 'Đi tiếp' : output?.dest === 'X' ? 'Bị loại' : branch === 0 ? 'Nhánh thắng' : 'Nhánh thua');

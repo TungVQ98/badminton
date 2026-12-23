@@ -9,17 +9,18 @@ import {
   cp,
   create,
   drawRound as engineDrawRound,
+  finishRotationDraw,
   ok,
   pending,
   prepareResult,
   recoverRotations,
   resolveAdaptiveRule,
   resolveScoreAndWinner,
-  rotate,
   sample,
   setRoundScoring,
   sim,
   start,
+  startRotationDraw,
   stats,
   validateScore,
   verify,
@@ -308,12 +309,12 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
   }, [localPublisher, qaLocal, sendLive]);
 
   const saveState = useCallback(
-    (next, undo = null, targetMode = modeRef.current, targetEventId = eventIdRef.current) => {
+    (next, undo = null, targetMode = modeRef.current, targetEventId = eventIdRef.current, waitForCommit = false) => {
       next.manualRotation = true;
       next.manualRoundDraw = true;
       next.manualMedalDraw = true;
       ok(next.c.mode === targetEventId, 'Tệp dữ liệu thuộc nội dung thi đấu khác.');
-      if (undo && next.draws.length > undo.draws.length) {
+      if (!waitForCommit && undo && next.draws.length > undo.draws.length) {
         const draws = next.draws.slice(undo.draws.length);
         next.drawAnnouncement = { at: Date.now(), ids: draws.map(draw => draw.drawId) };
         if (targetEventId === eventIdRef.current) setLotteryDraws(draws);
@@ -327,12 +328,17 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
           [targetMode]: record,
         },
       };
-      eventDataRef.current = updatedEvents;
-      setEventData(updatedEvents);
+      const showSavedState = () => {
+        eventDataRef.current = updatedEvents;
+        setEventData(updatedEvents);
+      };
+      if (!waitForCommit) showSavedState();
 
       // Persist 100% to D1 SQL immediately
-      void pushD1Document(updatedEvents, draftsRef.current, courtSettingsRef.current).then(saved => {
+      return pushD1Document(updatedEvents, draftsRef.current, courtSettingsRef.current).then(saved => {
+        if (saved && waitForCommit) showSavedState();
         if (saved) queueLive(updatedEvents, targetMode);
+        return saved;
       });
     },
     [pushD1Document, queueLive]
@@ -685,6 +691,10 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
   );
 
   const undoLast = useCallback(() => {
+    if (currentState?.rotationPending) {
+      setNotice('Hãy chốt lượt đảo đồng đội trước khi hoàn tác.');
+      return;
+    }
     const undo = currentBucket[mode]?.undo;
     if (!undo) return;
     if (!window.confirm('Quay lại trước thao tác cuối? Các nhánh và trận phát sinh từ thao tác đó sẽ được hoàn tác cùng kết quả.')) return;
@@ -696,7 +706,7 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     } catch (error) {
       setNotice(error.message);
     }
-  }, [currentBucket, mode, saveState]);
+  }, [currentBucket, currentState, mode, saveState]);
 
   const deleteRealTournament = useCallback(async (password) => {
     const targetEventId = eventIdRef.current;
@@ -772,14 +782,25 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
         if (remoteState) {
           ok(JSON.stringify(remoteState) === JSON.stringify(currentState), 'Giải đã thay đổi ở máy khác. Đang tải lại dữ liệu mới nhất.');
         }
-        modifyState((x) => rotate(x, nodeId));
+        const next = cp(currentState);
+        startRotationDraw(next, nodeId);
+        ok(await saveState(next, null, mode, eventId, true), 'Chưa lưu được lượt quay. Hãy thử lại.');
+        setLotteryDraws(null);
         setNodeDetailModal(null);
       } catch (error) {
         setNotice(error.message);
       }
     },
-    [currentState, eventId, mode, modifyState]
+    [currentState, eventId, mode, saveState]
   );
+
+  const finishRotation = useCallback(async drawId => {
+    const next = cp(eventDataRef.current[eventIdRef.current]?.[modeRef.current]?.state);
+    finishRotationDraw(next, drawId);
+    ok(await saveState(next, null, modeRef.current, eventIdRef.current, true), 'Chưa lưu được xác nhận. Hãy thử lại.');
+    setLotteryDraws(null);
+    setNotice('Đã chốt kết quả đảo đồng đội.');
+  }, [saveState]);
 
   const runSimStep = useCallback(
     (stepKind) => {
@@ -997,6 +1018,7 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     saveLeagueRanking,
     resolveRule,
     confirmRotation,
+    finishRotation,
     runSimStep,
     runBatch,
     stopBatch,

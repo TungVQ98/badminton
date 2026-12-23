@@ -3,6 +3,7 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { signJwt, verifyJwt, verifyPassword } from './crypto.js';
 import { assignAthleteCodes, existingReal, recoverSharedLevels, registerAthleteWorkflow } from './athleteWorkflow.js';
 import { normalizeSkillLevel, EVENT_NAMES } from '../engine/constants.js';
+import { finishRotationDraw } from '../engine/tournamentEngine.js';
 import { buildEventsSnapshot } from '../services/liveSyncService.js';
 
 const app = new Hono();
@@ -202,6 +203,32 @@ app.put('/api/btc/tournament', requireOrganizer, async (c) => {
   for (const id of Object.keys(EVENT_NAMES)) {
     const before = existingReal(previousData, id);
     const after = existingReal(data, id);
+    const previousRotation = before?.state?.rotationPending;
+    const nextRotation = after?.state?.rotationPending;
+    if (previousRotation) {
+      const { nodeId, drawId } = previousRotation;
+      const lineup = state => state?.draws?.find(draw => draw.drawId === drawId && draw.nodeId === nodeId)
+        ?.newIds.map(teamId => state.teams[teamId - 1]?.players);
+      if (JSON.stringify(lineup(before.state)) !== JSON.stringify(lineup(after?.state)) ||
+          (nextRotation && JSON.stringify(nextRotation) !== JSON.stringify(previousRotation))) {
+        return c.json({ error: 'Lượt đảo đồng đội đã quay. Hãy chốt các cặp đã công bố.' }, 409);
+      }
+      if (nextRotation && (after.state.drawAnnouncement?.ids[0] !== drawId ||
+          after.state.matches.some(match => match.nodeId === nodeId && (match.live || match.winner !== null)))) {
+        return c.json({ error: 'Chờ chốt lượt đảo đồng đội trước khi bắt đầu trận.' }, 409);
+      }
+      if (!nextRotation) {
+        try {
+          finishRotationDraw(before.state, drawId);
+        } catch (error) {
+          return c.json({ error: error.message }, 409);
+        }
+      }
+    } else if (after?.state?.draws?.some(draw => draw.kind === 'ROTATE' &&
+        !before?.state?.draws?.some(old => old.nodeId === draw.nodeId) &&
+        (nextRotation?.drawId !== draw.drawId || nextRotation.nodeId !== draw.nodeId))) {
+      return c.json({ error: 'Hãy mở bảng chờ và xác nhận quay trước khi đảo đồng đội.' }, 409);
+    }
     if (before?.state?.courtAllocationLocked && (!after?.state?.courtAllocationLocked ||
       JSON.stringify([before.state.c.courts, before.state.c.courtIds]) !==
       JSON.stringify([after.state.c?.courts, after.state.c?.courtIds]))) {

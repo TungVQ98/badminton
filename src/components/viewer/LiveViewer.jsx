@@ -54,13 +54,14 @@ export function LiveViewer() {
     }
   }, [drawReady, lottery, liveLotteryOpen, viewer.liveEvents]);
   const liveMatches = state ? state.matches.filter((m) => m.live && m.winner === null) : [];
-  const waitingMatches = state ? state.matches.filter((m) => !m.live && m.winner === null)
+  const waitingMatches = state ? state.matches.filter((m) => !m.live && m.winner === null && !m.awaitingRotation)
     .sort((a, b) => a.start - b.start || a.court - b.court || a.id - b.id) : [];
   const nextMatchByCourt = new Map();
   for (const match of waitingMatches) {
     if (!nextMatchByCourt.has(match.court)) nextMatchByCourt.set(match.court, match.id);
   }
   const doneMatches = state ? state.matches.filter((m) => m.winner !== null) : [];
+  const announcedDraws = state?.draws?.filter(draw => draw.drawId !== state.rotationPending?.drawId) ?? [];
   const matchByCourt = new Map();
   for (const match of [...doneMatches].sort((a, b) => (a.endedAt ?? 0) - (b.endedAt ?? 0) || a.start - b.start || a.id - b.id)) {
     matchByCourt.set(match.court, match);
@@ -143,10 +144,10 @@ export function LiveViewer() {
             </div>
           ) : (
             <>
-              {!!state.draws?.length && <details className="panel-details">
-                <summary>Lịch sử bốc thăm ({state.draws.length})</summary>
+              {!!announcedDraws.length && <details className="panel-details">
+                <summary>Lịch sử bốc thăm ({announcedDraws.length})</summary>
                 <div className="btn-row">
-                  {state.draws.map(draw => <button key={draw.drawId} type="button"
+                  {announcedDraws.map(draw => <button key={draw.drawId} type="button"
                     onClick={() => setLottery({ state, draws: [draw], eventId: viewer.liveEvent })}>
                     Xem lại {draw.kind === 'ROTATE' ? 'đảo cặp' : 'bốc thăm'} {draw.drawId} · Vòng {draw.roundId}
                   </button>)}

@@ -10,6 +10,7 @@ export function buildLiveSnapshot(state) {
     draws: (state.draws ?? []).filter(draw => draw.newIds?.length)
       .map(({ drawId, kind, roundId, nodeId, old, newIds }) => ({ drawId, kind, roundId, nodeId, old, newIds })),
     drawAnnouncement: state.drawAnnouncement,
+    rotationPending: state.rotationPending,
     rounds: rounds.map(({ index, plan: rPlan, nodes, Q, X, byes, entry, done, openingBranches, needsRule, needsLeagueRanking, resting, records, ruleReview }) => ({
       index,
       plan: rPlan,
@@ -19,7 +20,9 @@ export function buildLiveSnapshot(state) {
       resting,
       records,
       ruleReview,
-      nodes: nodes.map((n) => (n.drawRequired && n.nodeStatus === 'PENDING' ? { ...n, incoming: [] } : n)),
+      nodes: nodes.map(n => n.nodeId === state.rotationPending?.nodeId
+        ? { ...n, incoming: [], teamIds: [], matchIds: [], nodeStatus: 'PENDING' }
+        : n.drawRequired && n.nodeStatus === 'PENDING' ? { ...n, incoming: [] } : n),
       Q,
       X,
       byes,
@@ -36,6 +39,7 @@ export function buildLiveSnapshot(state) {
       winner,
       live,
       score,
+      ...(nodeId === state.rotationPending?.nodeId ? { awaitingRotation: true } : {}),
       ...(seriesId ? { seriesId, seriesGame, bestOf } : {}),
       ...(startedAt ? { startedAt } : {}),
       ...(endedAt ? { endedAt, durationSec } : {}),

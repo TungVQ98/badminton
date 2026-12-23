@@ -45,8 +45,13 @@ export function DrawStartButtons({ eventId, kind, disabled, announce = true, onD
   }
 
   return <div className="btn-row">
-    <button type="button" disabled={disabled || busy} onClick={prepare}>Xác nhận tiến hành bốc thăm</button>
-    <button type="button" className="btn-primary" disabled={disabled || busy || !ready} onClick={draw}>Bốc thăm</button>
+    <button type="button" disabled={disabled || busy || (kind === 'rotation' && ready)} onClick={prepare}>
+      {kind === 'rotation' ? 'Bốc thăm đảo đồng đội' : 'Xác nhận tiến hành bốc thăm'}
+    </button>
+    <button type="button" className="btn-primary" disabled={disabled || busy || !ready} onClick={draw}>
+      {kind === 'rotation' ? 'Xác nhận quay' : 'Bốc thăm'}
+    </button>
+    {kind === 'rotation' && ready && <span role="status">Bảng chờ đã mở. Chưa công bố cặp đấu.</span>}
     {error && <p role="alert">{error}</p>}
   </div>;
 }

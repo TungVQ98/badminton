@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { team } from '../../engine/tournamentEngine.js';
+import { DRAW_LEAD_MS, DRAW_TEAM_MS, DRAW_REVEAL_MS, team } from '../../engine/tournamentEngine.js';
 
-export function DrawLotteryModal({ state, draws, eventName, announcedAt, onClose, onFinished }) {
+export function DrawLotteryModal({ state, draws, eventName, announcedAt, onClose, onFinished, onConfirm }) {
   const [groupIdx, setGroupIdx] = useState(0);
   const [revealedCount, setRevealedCount] = useState(0);
   const [ballText, setBallText] = useState('–');
@@ -9,6 +9,8 @@ export function DrawLotteryModal({ state, draws, eventName, announcedAt, onClose
   const [rightText, setRightText] = useState('Chờ quay');
   const [caption, setCaption] = useState('Chuẩn bị công bố');
   const [spinning, setSpinning] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [confirmError, setConfirmError] = useState('');
 
   const timerRef = useRef(0);
   const drumRef = useRef(null);
@@ -39,20 +41,20 @@ export function DrawLotteryModal({ state, draws, eventName, announcedAt, onClose
       if (!entries.length) return;
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const display = () => {
-        const elapsed = Date.now() - announcedAt - 3000;
-        const position = Math.min(Math.floor(Math.max(0, elapsed) / 4700), entries.length - 1);
+        const elapsed = Date.now() - announcedAt - DRAW_LEAD_MS;
+        const position = Math.min(Math.floor(Math.max(0, elapsed) / DRAW_TEAM_MS), entries.length - 1);
         const { id, group, index, names } = entries[position];
-        const phase = elapsed - position * 4700;
+        const phase = elapsed - position * DRAW_TEAM_MS;
         setGroupIdx(group);
-        setRevealedCount(index + Number(phase >= 2800));
-        setSpinning(phase >= 0 && phase < 2800);
+        setRevealedCount(index + Number(phase >= DRAW_REVEAL_MS));
+        setSpinning(phase >= 0 && phase < DRAW_REVEAL_MS);
         setBallText(phase < 0 ? '–' : phase < 1100
           ? (reduceMotion ? '–' : String(10 + Math.floor(phase / 90) * 13 % 90))
           : String(id).padStart(2, '0'));
         setLeftText(phase < 0 ? 'Chờ quay' : phase < 1100 ? 'Đang quay…' : names[0]);
-        setRightText(phase < 1100 ? 'Chờ quay' : phase < 2800 ? 'Đang quay…' : names[1]);
-        setCaption(phase < 0 ? 'Chuẩn bị quay trực tiếp' : phase < 2800 ? `Đang công bố đội ${id}` : `Đội ${id} · ${names.join(' + ')}`);
-        return position === entries.length - 1 && phase >= 2800;
+        setRightText(phase < 1100 ? 'Chờ quay' : phase < DRAW_REVEAL_MS ? 'Đang quay…' : names[1]);
+        setCaption(phase < 0 ? 'Chuẩn bị quay trực tiếp' : phase < DRAW_REVEAL_MS ? `Đang công bố đội ${id}` : `Đội ${id} · ${names.join(' + ')}`);
+        return position === entries.length - 1 && phase >= DRAW_REVEAL_MS;
       };
       if (display()) return;
       const clock = setInterval(() => { if (display()) clearInterval(clock); }, 90);
@@ -171,7 +173,7 @@ export function DrawLotteryModal({ state, draws, eventName, announcedAt, onClose
   };
 
   return (
-    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose?.()}>
       <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="lottery-title">
         <div className="modal-head">
           <div>
@@ -181,9 +183,9 @@ export function DrawLotteryModal({ state, draws, eventName, announcedAt, onClose
             </small>
             <h2 id="lottery-title">{eventName ? `${eventName} · ${title}` : title}</h2>
           </div>
-          <button type="button" className="btn-sm" onClick={onClose}>
+          {onClose && <button type="button" className="btn-sm" onClick={onClose}>
             Đóng
-          </button>
+          </button>}
         </div>
 
         <div className="lottery-stage">
@@ -213,6 +215,21 @@ export function DrawLotteryModal({ state, draws, eventName, announcedAt, onClose
             </li>
           ))}
         </ol>
+
+        {onConfirm && <div className="btn-row">
+          <button type="button" className="btn-primary" disabled={!isFinished || confirming} onClick={async () => {
+            setConfirming(true);
+            setConfirmError('');
+            try {
+              await onConfirm(activeDraw.drawId);
+            } catch (error) {
+              setConfirmError(error.message);
+            } finally {
+              setConfirming(false);
+            }
+          }}>Chốt kết quả</button>
+          {confirmError && <p role="alert">{confirmError}</p>}
+        </div>}
 
         {!announcedAt && <div className="btn-row" style={{ justifyContent: 'flex-end' }}>
           <button type="button" disabled={spinning || isFinished} onClick={handleNext}>

@@ -771,6 +771,7 @@ export function confirmMatchSet(s, id, raw, selectedWinner) {
 export function start(s, id, scoring = null) {
   const m = s.matches[id - 1];
   ok(m && m.winner === null && !m.live, 'Trận không còn chờ');
+  ok(s.rotationPending?.nodeId !== m.nodeId, 'Hãy chốt kết quả đảo đồng đội trước khi bắt đầu trận.');
   if (s.c.format === 'round-robin') {
     ok(!s.matches.some(other => other.id !== id && other.winner === null &&
       (other.live || other.start < m.start) && other.teams.some(teamId => m.teams.includes(teamId))),
@@ -836,6 +837,27 @@ export function rotate(s, nodeId, attempt = 0, avoid) {
   for (let i = 0; i < attempt; i++) random(s);
   activate(s, s.rounds[node.roundId - 1], node, null, avoid);
   s.resultLog?.push(attempt ? { rotation: nodeId, rotationAttempt: attempt, avoid } : { rotation: nodeId });
+}
+
+export const DRAW_LEAD_MS = 3000;
+export const DRAW_TEAM_MS = 4700;
+export const DRAW_REVEAL_MS = 2800;
+
+export function startRotationDraw(s, nodeId, at = Date.now()) {
+  ok(!s.rotationPending, 'Hãy chốt lượt đảo đồng đội đang quay trước.');
+  rotate(s, nodeId);
+  const draw = s.draws.at(-1);
+  s.drawAnnouncement = { at, ids: [draw.drawId] };
+  s.rotationPending = { nodeId, drawId: draw.drawId, at };
+}
+
+export function finishRotationDraw(s, drawId, now = Date.now()) {
+  const pending = s.rotationPending;
+  ok(pending?.drawId === drawId, 'Lượt đảo đồng đội này đã chốt hoặc không tồn tại.');
+  const count = s.draws.find(draw => draw.drawId === drawId).newIds.length;
+  const finishedAt = pending.at + DRAW_LEAD_MS + (count - 1) * DRAW_TEAM_MS + DRAW_REVEAL_MS;
+  ok(now >= finishedAt, 'Chờ quay xong tất cả các cặp trước khi chốt.');
+  delete s.rotationPending;
 }
 
 export function setSeriesBestOf(s, matchId, bestOf) {
@@ -974,6 +996,7 @@ export function confirmLeagueRanking(s, choices) {
 export function result(s, id, w, scoreStr = '', simulated = false) {
   const m = s.matches[id - 1];
   ok(m && m.winner === null && [0, 1].includes(w), 'Trận không hợp lệ hoặc đã có kết quả');
+  ok(s.rotationPending?.nodeId !== m.nodeId, 'Hãy chốt kết quả đảo đồng đội trước khi ghi tỷ số.');
   const r = s.rounds[m.roundId - 1];
   const league = r.plan.kind === 'round-robin';
   if (league) {

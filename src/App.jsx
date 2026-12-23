@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTournamentStore } from './hooks/useTournamentStore.js';
 import { useAthleteWorkflow } from './hooks/useAthleteWorkflow.js';
 import { getMe, logout } from './services/authService.js';
@@ -93,6 +93,9 @@ function OrganizerConsole({ user, onLogout }) {
   const dirty = useRef(false);
   const courtDirty = useRef(false);
   const x = store.currentState;
+  const pendingRotation = x?.rotationPending;
+  const rotationDraws = useMemo(() => pendingRotation
+    ? x.draws.filter(draw => draw.drawId === pendingRotation.drawId) : null, [pendingRotation, x?.draws]);
   const openRoundScoring = roundId => setRoundScoringModal({ roundId, state: x });
   const openStartMatch = id => {
     const roundId = x.matches[id - 1].roundId;
@@ -362,11 +365,12 @@ function OrganizerConsole({ user, onLogout }) {
 
       <DrawLotteryModal
         state={x}
-        draws={store.lotteryDraws}
+        draws={rotationDraws ?? store.lotteryDraws}
         eventName={EVENT_NAMES[store.eventId]}
-        announcedAt={x?.drawAnnouncement && x.drawAnnouncement.ids.join(',') === store.lotteryDraws?.map(draw => draw.drawId).join(',')
-          && Date.now() - x.drawAnnouncement.at < 120_000 ? x.drawAnnouncement.at : undefined}
-        onClose={() => store.setLotteryDraws(null)}
+        announcedAt={pendingRotation?.at ?? (x?.drawAnnouncement && x.drawAnnouncement.ids.join(',') === store.lotteryDraws?.map(draw => draw.drawId).join(',')
+          && Date.now() - x.drawAnnouncement.at < 120_000 ? x.drawAnnouncement.at : undefined)}
+        onClose={pendingRotation ? undefined : () => store.setLotteryDraws(null)}
+        onConfirm={pendingRotation ? store.finishRotation : undefined}
       />
 
       <RoundRosterModal
