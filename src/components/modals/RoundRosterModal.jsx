@@ -1,6 +1,7 @@
 import React from 'react';
+import { DrawStartButtons } from '../common/DrawStartButtons.jsx';
 
-export function RoundRosterModal({ state, roundIndex, onClose, onConfirmDraw }) {
+export function RoundRosterModal({ state, roundIndex, onClose, onConfirmDraw, announceDraw }) {
   const round = roundIndex && state ? state.rounds[roundIndex - 1] : null;
   const isMedal = round?.plan?.kind === 'medal';
   if (!round?.awaitingDraw) return null;
@@ -29,11 +30,8 @@ export function RoundRosterModal({ state, roundIndex, onClose, onConfirmDraw }) 
           ))}
         </ol>
 
-        <div className="btn-row" style={{ justifyContent: 'flex-end' }}>
-          <button type="button" className="btn-primary" onClick={() => onConfirmDraw(roundIndex)}>
-            Bắt đầu bốc thăm
-          </button>
-        </div>
+        <DrawStartButtons key={roundIndex} eventId={state.c.mode} kind="round" announce={announceDraw}
+          onDraw={() => onConfirmDraw(roundIndex)} />
       </div>
     </div>
   );

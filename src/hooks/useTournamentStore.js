@@ -10,7 +10,6 @@ import {
   create,
   drawRound as engineDrawRound,
   ok,
-  pairingKey,
   pending,
   prepareResult,
   recoverRotations,
@@ -22,7 +21,6 @@ import {
   sim,
   start,
   stats,
-  team,
   validateScore,
   verify,
 } from '../engine/tournamentEngine.js';
@@ -81,7 +79,6 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
   const batchJobRef = useRef(0);
 
   // Modals
-  const [rotationDraft, setRotationDraft] = useState(null);
   const [resultModal, setResultModal] = useState(null);
   const [nodeDetailModal, setNodeDetailModal] = useState(null);
   const [lotteryDraws, setLotteryDraws] = useState(null);
@@ -765,43 +762,23 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     [modifyState]
   );
 
-  const previewRotation = useCallback(
-    (nodeId) => {
-      try {
-        setNotice('');
-        const source = currentState;
-        const prior = rotationDraft?.source === source && rotationDraft.nodeId === nodeId ? rotationDraft : null;
-        const attempt = (prior?.attempt ?? -1) + 1;
-        const avoid = prior ? pairingKey(prior.teams) : undefined;
-        const copy = cp(source);
-        rotate(copy, nodeId, attempt, avoid);
-        const teams = copy.draws.at(-1).newIds.map((id) => team(copy, id).players);
-        setRotationDraft({ source, nodeId, attempt, avoid, teams });
-      } catch (error) {
-        setNotice(error.message);
-      }
-    },
-    [currentState, rotationDraft]
-  );
-
   const confirmRotation = useCallback(
     async (nodeId) => {
       try {
         setNotice('');
-        ok(rotationDraft?.source === currentState && rotationDraft.nodeId === nodeId, 'Bản bốc thăm đã hết hiệu lực. Vui lòng bốc thăm lại.');
         const remote = await loadBtcTournamentRemote();
         const remoteEvents = remote?.data?.events ?? remote?.data ?? {};
         const remoteState = remoteEvents?.[eventId]?.[mode]?.state;
         if (remoteState) {
           ok(JSON.stringify(remoteState) === JSON.stringify(currentState), 'Giải đã thay đổi ở máy khác. Đang tải lại dữ liệu mới nhất.');
         }
-        modifyState((x) => rotate(x, nodeId, rotationDraft.attempt, rotationDraft.avoid));
-        setRotationDraft(null);
+        modifyState((x) => rotate(x, nodeId));
+        setNodeDetailModal(null);
       } catch (error) {
         setNotice(error.message);
       }
     },
-    [currentState, eventId, mode, modifyState, rotationDraft]
+    [currentState, eventId, mode, modifyState]
   );
 
   const runSimStep = useCallback(
@@ -978,7 +955,6 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     report,
     demoDraft,
     liveMessage,
-    rotationDraft,
     resultModal,
     nodeDetailModal,
     lotteryDraws,
@@ -998,7 +974,6 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     setLotteryDraws,
     setRoundRosterIndex,
     setDeleteModalOpen,
-    setRotationDraft,
     selectEvent,
     updateConfigField,
     updateCourtsSettings,
@@ -1021,7 +996,6 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     saveRoundScoring,
     saveLeagueRanking,
     resolveRule,
-    previewRotation,
     confirmRotation,
     runSimStep,
     runBatch,

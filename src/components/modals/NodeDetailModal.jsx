@@ -5,6 +5,7 @@ import { courtNumber, destLabel, nodeTitle, rankLabel } from '../../utils/format
 import { DisplayTeam, DrawBlock, referenceOutcome } from '../bracket/BracketHelpers.jsx';
 import { LiveTimer, formatElapsedSeconds } from '../common/LiveTimer.jsx';
 import { MatchScoringSummary } from '../common/MatchScoringSummary.jsx';
+import { DrawStartButtons } from '../common/DrawStartButtons.jsx';
 
 function QuickMatchCard({ state, match, round, node, isViewer, onStart, onQuickSave, onEdit, onAdjustScore }) {
   const [scoreText, setScoreText] = useState(match.score ?? '');
@@ -154,9 +155,8 @@ export function NodeDetailModal({
   cfg,
   modal,
   isViewer = false,
-  rotationDraft,
+  announceDraw = true,
   onClose,
-  onPreviewRotate,
   onConfirmRotate,
   onOpenLottery,
   onStart,
@@ -179,7 +179,6 @@ export function NodeDetailModal({
   const waiting = !isViewer && !output && waitingRotations(state).some((n) => n.nodeId === nodeId);
   const target = output && round.nodes.find((n) => n.nodeId === output.dest);
   const outcomeLabel = rankLabel(output?.dest) ?? (output?.dest === 'Q' ? 'Đi tiếp' : output?.dest === 'X' ? 'Bị loại' : branch === 0 ? 'Nhánh thắng' : 'Nhánh thua');
-  const draft = waiting && rotationDraft?.source === state && rotationDraft.nodeId === nodeId ? rotationDraft : null;
   const points = waiting ? roundLedger(state, round.index) : [];
 
   const incomplete =
@@ -254,33 +253,8 @@ export function NodeDetailModal({
                   );
                 })}
             </ul>
-            <p>Đủ điều kiện đảo người. Chỉ tạo lịch khi BTC xác nhận.</p>
-            {draft ? (
-              <div className="callout callout-info">
-                <h4 style={{ marginTop: 0 }}>Kết quả bốc thăm đề xuất</h4>
-                <ol>
-                  {draft.teams.map((players, idx) => (
-                    <li key={idx}>
-                      {players.map((pid) => `${state.players[pid].name} (${state.players[pid].skillLevel})`).join(' + ')}
-                    </li>
-                  ))}
-                </ol>
-                <div className="btn-row">
-                  {draft.attempt < 128 && (
-                    <button type="button" onClick={() => onPreviewRotate(nodeId)}>
-                      Bốc thăm lại
-                    </button>
-                  )}
-                  <button type="button" className="btn-primary" onClick={() => onConfirmRotate(nodeId)}>
-                    Xác nhận bốc thăm
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <button type="button" className="btn-primary" onClick={() => onPreviewRotate(nodeId)}>
-                Bốc thăm &amp; đảo người
-              </button>
-            )}
+            <DrawStartButtons key={nodeId} eventId={state.c.mode} kind="rotation" announce={announceDraw}
+              onDraw={() => onConfirmRotate(nodeId)} />
           </section>
         )}
 

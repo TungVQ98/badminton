@@ -151,7 +151,6 @@ function OrganizerConsole({ user, onLogout }) {
           state={x}
           onRoundRoster={(idx) => store.setRoundRosterIndex(idx)}
           onOpenRotate={(nodeId) => {
-            store.setRotationDraft(null);
             openNodeDetail(nodeId);
           }}
           onOpenLottery={openLottery}
@@ -195,7 +194,6 @@ function OrganizerConsole({ user, onLogout }) {
               onResolveRule={store.resolveRule}
               onRoundRoster={(idx) => store.setRoundRosterIndex(idx)}
               onOpenRotate={(nodeId) => {
-                store.setRotationDraft(null);
                 openNodeDetail(nodeId);
               }}
             />
@@ -279,7 +277,6 @@ function OrganizerConsole({ user, onLogout }) {
                 onEdit={(id) => openResultEditor(id)}
                 onResolveRule={store.resolveRule}
                 onOpenRotate={(nodeId) => {
-                  store.setRotationDraft(null);
                   openNodeDetail(nodeId);
                 }}
               />
@@ -298,7 +295,6 @@ function OrganizerConsole({ user, onLogout }) {
               onResolveRule={store.resolveRule}
               onRoundRoster={(idx) => store.setRoundRosterIndex(idx)}
               onOpenRotate={(nodeId) => {
-                store.setRotationDraft(null);
                 openNodeDetail(nodeId);
               }}
             />
@@ -320,7 +316,6 @@ function OrganizerConsole({ user, onLogout }) {
               onResolveRule={store.resolveRule}
               onRoundRoster={(idx) => store.setRoundRosterIndex(idx)}
               onOpenRotate={(nodeId) => {
-                store.setRotationDraft(null);
                 openNodeDetail(nodeId);
               }}
               onRequestDelete={() => store.setDeleteModalOpen(true)}
@@ -340,10 +335,9 @@ function OrganizerConsole({ user, onLogout }) {
         state={x}
         cfg={store.cfg}
         modal={store.nodeDetailModal}
-        rotationDraft={store.rotationDraft}
         onClose={() => store.setNodeDetailModal(null)}
-        onPreviewRotate={store.previewRotation}
         onConfirmRotate={store.confirmRotation}
+        announceDraw={store.mode === 'real'}
         onOpenLottery={openLottery}
         onStart={openStartMatch}
         onQuickSave={(matchId, sideIndex, scoreText) =>
@@ -377,6 +371,7 @@ function OrganizerConsole({ user, onLogout }) {
 
       <RoundRosterModal
         state={x}
+        announceDraw={store.mode === 'real'}
         roundIndex={store.roundRosterIndex}
         onClose={() => store.setRoundRosterIndex(null)}
         onConfirmDraw={(idx, bestOf) => store.confirmRoundDraw(idx, bestOf)}

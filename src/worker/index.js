@@ -340,19 +340,43 @@ app.put('/api/live', requireOrganizer, async (c) => {
 
 // ---------- PUBLIC VIEWER ROUTE (NO AUTH REQUIRED) ----------
 
+app.post('/api/btc/draw-ready', requireOrganizer, async (c) => {
+  const body = await c.req.json().catch(() => null);
+  if (!body || !Object.hasOwn(EVENT_NAMES, body.eventId) || !['initial', 'round', 'rotation'].includes(body.kind)) {
+    return c.json({ error: 'Lượt bốc thăm không hợp lệ.' }, 400);
+  }
+  const ready = { id: crypto.randomUUID(), eventId: body.eventId, kind: body.kind, at: Date.now() };
+  await c.env.DB.prepare(`
+    INSERT INTO tournaments (id, payload, updated_at, updated_by) VALUES ('draw-ready', ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at, updated_by = excluded.updated_by
+  `).bind(JSON.stringify(ready), ready.at, c.get('user').username).run();
+  return c.json(ready);
+});
+
 app.get('/api/live', async (c) => {
   const ifNoneMatch = c.req.header('If-None-Match') ?? '';
   const row = await c.env.DB.prepare(`
-    SELECT updated_at, CASE WHEN ('"d1-' || updated_at || '"') <> ? THEN payload END AS payload
-    FROM tournaments WHERE id = 'default'
-  `).bind(ifNoneMatch).first();
-  const etag = row ? `"d1-${row.updated_at}"` : '"d1-empty"';
+    WITH live AS (
+      SELECT saved.payload, ready.payload AS draw_ready,
+        '"d1-' || COALESCE(saved.updated_at, 'empty') || '-' || COALESCE(json_extract(ready.payload, '$.id'), 'idle') || '"' AS etag
+      FROM (SELECT 1)
+      LEFT JOIN tournaments saved ON saved.id = 'default'
+      LEFT JOIN tournaments ready ON ready.id = 'draw-ready' AND ready.updated_at >= ?
+    )
+    SELECT etag, draw_ready, CASE WHEN etag <> ? THEN payload END AS payload FROM live
+  `).bind(Date.now() - 120_000, ifNoneMatch).first();
+  const etag = row.etag;
   if (ifNoneMatch === etag) {
     return new Response(null, { status: 304, headers: { ETag: etag, 'Cache-Control': 'no-store' } });
   }
 
   const document = JSON.parse(row?.payload ?? 'null');
-  const body = JSON.stringify(buildEventsSnapshot(document?.events ?? document ?? {}, 'real'));
+  const snapshot = buildEventsSnapshot(document?.events ?? document ?? {}, 'real');
+  const ready = JSON.parse(row.draw_ready ?? 'null');
+  const drawnAt = ready && snapshot?.events[ready.eventId]?.drawAnnouncement?.at;
+  const body = JSON.stringify(ready && !(drawnAt >= ready.at)
+    ? { events: snapshot?.events ?? {}, drawReady: ready }
+    : snapshot);
   return new Response(body, {
     status: 200,
     headers: {

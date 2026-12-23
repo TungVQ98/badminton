@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { DrawStartButtons } from '../common/DrawStartButtons.jsx';
 import { User, UserCheck, UserX } from 'lucide-react';
 import { EVENT_NAMES, SKILL_LEVELS, normalizeSkillLevel } from '../../engine/constants.js';
 import { drawEligibility } from '../../worker/athleteWorkflow.js';
@@ -553,11 +554,11 @@ export function DrawWorkflowPage({ workflow, config, onRoster, onAttendance, onS
       <button onClick={onRoster}>Quản lý VĐV</button>
       <button onClick={onAttendance}>Điểm danh VĐV</button>
       <button onClick={onSetup}>Thiết lập sân</button>
-      <button className="btn-primary" disabled={!result?.ready || !approved || !connected || !!action}
-        onClick={async () => {
-          const response = await mutate('draw', { settings: config, approved });
-          if (response?.drawRecord) await onDraw(response.drawRecord);
-        }}>Bốc thăm và công bố</button>
     </div>
+    <DrawStartButtons eventId={config.mode} kind="initial" disabled={!result?.ready || !approved || !connected || !!action}
+      onDraw={async () => {
+        const response = await mutate('draw', { settings: config, approved });
+        if (response?.drawRecord) await onDraw(response.drawRecord);
+      }} />
   </section>;
 }

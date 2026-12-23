@@ -173,11 +173,12 @@ try {
   await nav(/^Bốc thăm/).click();
   await page.getByText('Xem 28 VĐV đủ điều kiện theo điểm danh').waitFor();
   await page.getByRole('checkbox', { name: /Xác nhận cấu hình/ }).check();
-  assert.equal(await page.getByRole('button', { name: 'Bốc thăm và công bố' }).isEnabled(), true);
+  assert.equal(await page.getByRole('button', { name: 'Xác nhận tiến hành bốc thăm', exact: true }).isEnabled(), true);
+  assert.equal(await page.getByRole('button', { name: 'Bốc thăm', exact: true }).isDisabled(), true);
   await page.screenshot({ path: screenshot('draw-ready') });
   await nav('Đôi nam nữ').click();
   await page.getByText('Bốc thăm · Đôi nam nữ').waitFor();
-  const drawButton = page.getByRole('button', { name: 'Bốc thăm và công bố' });
+  const drawButton = page.getByRole('button', { name: 'Bốc thăm', exact: true });
   assert.equal(await drawButton.isDisabled(), true);
   await page.screenshot({ path: screenshot('draw-locked') });
   await nav(/^Quản lý VĐV/).click();

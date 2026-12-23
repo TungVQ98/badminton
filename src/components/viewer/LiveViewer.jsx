@@ -21,11 +21,22 @@ export function LiveViewer() {
   const [liveLottery, setLiveLottery] = useState(null);
   const [liveLotteryOpen, setLiveLotteryOpen] = useState(false);
   const [liveLotteryFinished, setLiveLotteryFinished] = useState(false);
+  const [dismissedReadyId, setDismissedReadyId] = useState(null);
   const seenAnnouncements = useRef(new Set());
+  const drawReady = viewer.drawReady;
+  const showDrawReady = drawReady && drawReady.id !== dismissedReadyId;
+
+  useEffect(() => {
+    if (!drawReady?.id) return;
+    setLottery(null);
+    setLiveLotteryOpen(false);
+    setFullBracket(false);
+    viewer.setNodeDetailModal(null);
+  }, [drawReady?.id, viewer.setNodeDetailModal]);
 
   const state = viewer.currentState;
   useEffect(() => {
-    if (lottery || liveLotteryOpen) return;
+    if (drawReady || lottery || liveLotteryOpen) return;
     const recent = Object.entries(viewer.liveEvents)
       .filter(([, event]) => event.drawAnnouncement && Date.now() - event.drawAnnouncement.at <= 120_000)
       .sort(([, a], [, b]) => a.drawAnnouncement.at - b.drawAnnouncement.at);
@@ -41,7 +52,7 @@ export function LiveViewer() {
       setLiveLotteryOpen(true);
       break;
     }
-  }, [lottery, liveLotteryOpen, viewer.liveEvents]);
+  }, [drawReady, lottery, liveLotteryOpen, viewer.liveEvents]);
   const liveMatches = state ? state.matches.filter((m) => m.live && m.winner === null) : [];
   const waitingMatches = state ? state.matches.filter((m) => !m.live && m.winner === null)
     .sort((a, b) => a.start - b.start || a.court - b.court || a.id - b.id) : [];
@@ -50,6 +61,12 @@ export function LiveViewer() {
     if (!nextMatchByCourt.has(match.court)) nextMatchByCourt.set(match.court, match.id);
   }
   const doneMatches = state ? state.matches.filter((m) => m.winner !== null) : [];
+  const matchByCourt = new Map();
+  for (const match of [...doneMatches].sort((a, b) => (a.endedAt ?? 0) - (b.endedAt ?? 0) || a.start - b.start || a.id - b.id)) {
+    matchByCourt.set(match.court, match);
+  }
+  for (const match of liveMatches) matchByCourt.set(match.court, match);
+  const courtMatches = [...matchByCourt.values()].sort((a, b) => a.court - b.court);
 
   const teamPlayersText = (tid) => {
     if (!state) return '';
@@ -101,7 +118,16 @@ export function LiveViewer() {
             )}
           </div>
 
-          {liveLottery && <div className="btn-row">
+          {drawReady && <div className="btn-row">
+            <button type="button" className="btn-primary" onClick={() => {
+              setLottery(null);
+              setLiveLotteryOpen(false);
+              setDismissedReadyId(null);
+            }}>
+              Xem bốc thăm trực tiếp · {EVENT_NAMES[drawReady.eventId]}
+            </button>
+          </div>}
+          {liveLottery && !drawReady && <div className="btn-row">
             <button type="button" className="btn-primary" onClick={() => {
               setLottery(null);
               setLiveLotteryOpen(true);
@@ -130,23 +156,26 @@ export function LiveViewer() {
               <section className="viewer-section" aria-labelledby="viewer-live-heading">
                 <div className="viewer-section-head">
                   <h2 id="viewer-live-heading">
-                    <Radio size={20} style={{ color: '#d97706', verticalAlign: 'text-bottom' }} /> Trận đang diễn ra
+                    <Radio size={20} style={{ color: '#d97706', verticalAlign: 'text-bottom' }} /> Theo dõi các sân
                   </h2>
                   {waitingMatches.length > 0 && (
                     <small>{waitingMatches.length} trận tiếp theo đang chờ lên sân</small>
                   )}
                 </div>
 
-                {liveMatches.length > 0 ? (
+                {courtMatches.length > 0 ? (
                   <div className="viewer-live-grid">
-                    {liveMatches.map((m) => (
-                      <article key={m.id} className="viewer-live-card">
+                    {courtMatches.map((m) => {
+                      const done = m.winner !== null;
+                      const sets = (m.score ?? '').split(/[,;\n]+/).map(set => set.trim().match(/^(\d+)\s*[-–—:]\s*(\d+)$/));
+                      const hasSetScores = sets.every(Boolean);
+                      return <article key={m.court} className={`viewer-live-card${done ? ' viewer-finished-card' : ''}`}>
                         <header className="viewer-live-card-head">
                           <span className="viewer-live-pill">
-                            <span className="pulse-dot" /> ĐANG DIỄN RA
+                            {done ? 'ĐÃ KẾT THÚC' : <><span className="pulse-dot" /> ĐANG DIỄN RA</>}
                           </span>
                           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                            {m.startedAt && <LiveTimer startedAt={m.startedAt} />}
+                            {!done && m.startedAt && <LiveTimer startedAt={m.startedAt} />}
                             <span className="viewer-court-pill">Sân {m.court}</span>
                           </div>
                         </header>
@@ -156,24 +185,25 @@ export function LiveViewer() {
                         </div>
                         <MatchScoringSummary match={m} />
                         <div className="viewer-live-teams">
-                          <div className="viewer-team-row" style={{ justifyContent: 'space-between' }}>
-                            <div>
-                              <span className="viewer-team-tag">Team 1</span>
-                              <span className="viewer-team-names">{teamPlayersText(m.teams[0])}</span>
-                            </div>
-                            <span className="live-score-num">{m.liveScores?.[0] ?? 0}</span>
-                          </div>
-                          <div className="viewer-team-vs">VS</div>
-                          <div className="viewer-team-row" style={{ justifyContent: 'space-between' }}>
-                            <div>
-                              <span className="viewer-team-tag">Team 2</span>
-                              <span className="viewer-team-names">{teamPlayersText(m.teams[1])}</span>
-                            </div>
-                            <span className="live-score-num">{m.liveScores?.[1] ?? 0}</span>
-                          </div>
+                          {m.teams.map((id, side) => {
+                            const won = m.winner === side;
+                            return <React.Fragment key={id}>
+                              {side === 1 && !done && <div className="viewer-team-vs">VS</div>}
+                              <div className={`viewer-team-row${done ? won ? ' viewer-team-won' : ' viewer-team-lost' : ''}`}>
+                                <div>
+                                  <span className="viewer-team-tag">{done ? won ? 'Thắng' : 'Thua' : `Đội ${side + 1}`}</span>
+                                  <span className="viewer-team-names">{teamPlayersText(id)}</span>
+                                </div>
+                                <span className="live-score-num">{done
+                                  ? (hasSetScores ? sets.map(set => set[side + 1]).join(' / ') : '—')
+                                  : (m.liveScores?.[side] ?? 0)}</span>
+                              </div>
+                            </React.Fragment>;
+                          })}
+                          {done && m.score && !hasSetScores && <small>Tỷ số {m.score}</small>}
                         </div>
-                      </article>
-                    ))}
+                      </article>;
+                    })}
                   </div>
                 ) : (
                   <div className="viewer-idle-box">
@@ -327,6 +357,15 @@ export function LiveViewer() {
         <DrawLotteryModal key={liveLottery.key} state={liveLottery.state} draws={liveLottery.draws}
           eventName={EVENT_NAMES[liveLottery.eventId]} announcedAt={liveLottery.at} onFinished={setLiveLotteryFinished}
           onClose={() => setLiveLotteryOpen(false)} />
+      </div>}
+      {showDrawReady && <div className="modal-backdrop">
+        <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="draw-ready-title">
+          <div className="modal-head">
+            <h2 id="draw-ready-title">{EVENT_NAMES[drawReady.eventId]} · {drawReady.kind === 'rotation' ? 'Bốc thăm đảo đồng đội' : 'Bốc thăm'}</h2>
+            <button type="button" className="btn-sm" onClick={() => setDismissedReadyId(drawReady.id)}>Đóng</button>
+          </div>
+          <div className="lottery-stage" role="status">Đang chờ BTC bắt đầu quay.</div>
+        </div>
       </div>}
     </>
   );

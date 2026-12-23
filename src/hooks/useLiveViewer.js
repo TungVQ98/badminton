@@ -4,6 +4,7 @@ import { fetchLiveViewerPayload } from '../services/liveSyncService.js';
 
 export function useLiveViewer(enabled) {
   const [liveEvents, setLiveEvents] = useState({});
+  const [drawReady, setDrawReady] = useState(null);
   const [liveEvent, setLiveEvent] = useState(null);
   const [overviewPlayer, setOverviewPlayer] = useState(null);
   const [statusText, setStatusText] = useState('● Trực tuyến · Đang tải…');
@@ -30,6 +31,7 @@ export function useLiveViewer(enabled) {
           etagRef.current = res.etag;
           if (res.payload !== payloadRef.current) {
             const parsed = JSON.parse(res.payload);
+            setDrawReady(parsed?.drawReady ?? null);
             payloadRef.current = res.payload;
             nextEvents = parsed?.events ?? (parsed ? { nam: parsed } : {});
             setLiveEvents(nextEvents);
@@ -69,6 +71,7 @@ export function useLiveViewer(enabled) {
 
   return {
     liveEvents,
+    drawReady,
     liveEvent: currentEventKey,
     currentState,
     overviewPlayer,
