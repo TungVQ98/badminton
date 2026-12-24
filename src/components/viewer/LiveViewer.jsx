@@ -3,6 +3,7 @@ import { Maximize2, Minimize2, Radio, Search, Trophy, Users } from 'lucide-react
 import { DEFAULT_CONFIG, EVENT_NAMES } from '../../engine/constants.js';
 import { TournamentGraph, team } from '../../engine/tournamentEngine.js';
 import { useLiveViewer } from '../../hooks/useLiveViewer.js';
+import { currentDrawRevealEnd, useDrawRevealPending } from '../../hooks/useDrawRevealPending.js';
 import { matchGroup, padTeamId, roundName } from '../../utils/formatters.js';
 import { WholeBracket } from '../bracket/WholeBracket.jsx';
 import { LiveTimer } from '../common/LiveTimer.jsx';
@@ -34,11 +35,13 @@ export function LiveViewer() {
     viewer.setNodeDetailModal(null);
   }, [drawReady?.id, viewer.setNodeDetailModal]);
 
-  const state = viewer.currentState;
+  const drawRevealPending = useDrawRevealPending(viewer.currentState);
+  const state = drawRevealPending ? null : viewer.currentState;
   useEffect(() => {
     if (drawReady || lottery || liveLotteryOpen) return;
     const recent = Object.entries(viewer.liveEvents)
-      .filter(([, event]) => event.drawAnnouncement && Date.now() - event.drawAnnouncement.at <= 120_000)
+      .filter(([, event]) => event.drawAnnouncement &&
+        (event.rotationPending || Date.now() - event.drawAnnouncement.at <= 120_000 || currentDrawRevealEnd(event) > Date.now()))
       .sort(([, a], [, b]) => a.drawAnnouncement.at - b.drawAnnouncement.at);
     for (const [eventId, event] of recent) {
       const { at, ids } = event.drawAnnouncement;
@@ -137,7 +140,12 @@ export function LiveViewer() {
             </button>
           </div>}
 
-          {!state ? (
+          {drawRevealPending ? (
+            <div className="viewer-empty" role="status">
+              <h2>Đang công bố bốc thăm · {EVENT_NAMES[viewer.liveEvent]}</h2>
+              <p>Lịch thi đấu sẽ hiển thị khi lượt bốc thăm hoàn tất.</p>
+            </div>
+          ) : !state ? (
             <div className="viewer-empty">
               <h2>Đang chờ ban tổ chức</h2>
               <p>Chưa có lịch thi đấu và kết quả được công bố cho nội dung {EVENT_NAMES[viewer.liveEvent]}.</p>
@@ -359,7 +367,7 @@ export function LiveViewer() {
           eventName={EVENT_NAMES[liveLottery.eventId]} announcedAt={liveLottery.at} onFinished={setLiveLotteryFinished}
           onClose={() => setLiveLotteryOpen(false)} />
       </div>}
-      {showDrawReady && <div className="modal-backdrop">
+      {showDrawReady && <div className="modal-backdrop lottery-live-backdrop">
         <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="draw-ready-title">
           <div className="modal-head">
             <h2 id="draw-ready-title">{EVENT_NAMES[drawReady.eventId]} · {drawReady.kind === 'rotation' ? 'Bốc thăm đảo đồng đội' : 'Bốc thăm'}</h2>

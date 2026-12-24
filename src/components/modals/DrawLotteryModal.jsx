@@ -173,7 +173,7 @@ export function DrawLotteryModal({ state, draws, eventName, announcedAt, onClose
   };
 
   return (
-    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose?.()}>
+    <div className={`modal-backdrop${announcedAt ? ' lottery-live-backdrop' : ''}`} onClick={(e) => e.target === e.currentTarget && onClose?.()}>
       <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="lottery-title">
         <div className="modal-head">
           <div>

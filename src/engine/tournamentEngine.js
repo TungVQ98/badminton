@@ -842,6 +842,7 @@ export function rotate(s, nodeId, attempt = 0, avoid) {
 export const DRAW_LEAD_MS = 3000;
 export const DRAW_TEAM_MS = 4700;
 export const DRAW_REVEAL_MS = 2800;
+export const drawRevealEndsAt = (at, count) => at + DRAW_LEAD_MS + (count - 1) * DRAW_TEAM_MS + DRAW_REVEAL_MS;
 
 export function startRotationDraw(s, nodeId, at = Date.now()) {
   ok(!s.rotationPending, 'Hãy chốt lượt đảo đồng đội đang quay trước.');
@@ -855,7 +856,7 @@ export function finishRotationDraw(s, drawId, now = Date.now()) {
   const pending = s.rotationPending;
   ok(pending?.drawId === drawId, 'Lượt đảo đồng đội này đã chốt hoặc không tồn tại.');
   const count = s.draws.find(draw => draw.drawId === drawId).newIds.length;
-  const finishedAt = pending.at + DRAW_LEAD_MS + (count - 1) * DRAW_TEAM_MS + DRAW_REVEAL_MS;
+  const finishedAt = drawRevealEndsAt(pending.at, count);
   ok(now >= finishedAt, 'Chờ quay xong tất cả các cặp trước khi chốt.');
   delete s.rotationPending;
 }

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTournamentStore } from './hooks/useTournamentStore.js';
 import { useAthleteWorkflow } from './hooks/useAthleteWorkflow.js';
+import { useDrawRevealPending } from './hooks/useDrawRevealPending.js';
 import { getMe, logout } from './services/authService.js';
 import { LoginPage } from './components/auth/LoginPage.jsx';
 import { Header } from './components/layout/Header.jsx';
@@ -93,6 +94,7 @@ function OrganizerConsole({ user, onLogout }) {
   const dirty = useRef(false);
   const courtDirty = useRef(false);
   const x = store.currentState;
+  const drawRevealPending = useDrawRevealPending(x);
   const pendingRotation = x?.rotationPending;
   const rotationDraws = useMemo(() => pendingRotation
     ? x.draws.filter(draw => draw.drawId === pendingRotation.drawId) : null, [pendingRotation, x?.draws]);
@@ -179,7 +181,11 @@ function OrganizerConsole({ user, onLogout }) {
       />
 
       <main className="app-main">
-        <div id="main" className="workspace">
+        {drawRevealPending ? <div id="main" className="workspace">
+          <p role="status">Đang công bố bốc thăm · {EVENT_NAMES[store.eventId]}</p>
+          <button type="button" onClick={() => store.setLotteryDraws(x.draws.filter(draw =>
+            x.drawAnnouncement.ids.includes(draw.drawId)))}>Xem bốc thăm trực tiếp</button>
+        </div> : <div id="main" className="workspace">
           {store.page === 'overview' && (
             <OverviewPage
               state={x}
@@ -324,12 +330,12 @@ function OrganizerConsole({ user, onLogout }) {
               onRequestDelete={() => store.setDeleteModalOpen(true)}
             />
           )}
-        </div>
+        </div>}
       </main>
 
       <ResultEditorModal
         state={x}
-        modal={store.resultModal}
+        modal={drawRevealPending ? null : store.resultModal}
         onClose={() => store.setResultModal(null)}
         onSubmit={store.submitResult}
       />
@@ -337,7 +343,7 @@ function OrganizerConsole({ user, onLogout }) {
       <NodeDetailModal
         state={x}
         cfg={store.cfg}
-        modal={store.nodeDetailModal}
+        modal={drawRevealPending ? null : store.nodeDetailModal}
         onClose={() => store.setNodeDetailModal(null)}
         onConfirmRotate={store.confirmRotation}
         announceDraw={store.mode === 'real'}
@@ -368,7 +374,7 @@ function OrganizerConsole({ user, onLogout }) {
         draws={rotationDraws ?? store.lotteryDraws}
         eventName={EVENT_NAMES[store.eventId]}
         announcedAt={pendingRotation?.at ?? (x?.drawAnnouncement && x.drawAnnouncement.ids.join(',') === store.lotteryDraws?.map(draw => draw.drawId).join(',')
-          && Date.now() - x.drawAnnouncement.at < 120_000 ? x.drawAnnouncement.at : undefined)}
+          && (drawRevealPending || Date.now() - x.drawAnnouncement.at < 120_000) ? x.drawAnnouncement.at : undefined)}
         onClose={pendingRotation ? undefined : () => store.setLotteryDraws(null)}
         onConfirm={pendingRotation ? store.finishRotation : undefined}
       />
@@ -376,7 +382,7 @@ function OrganizerConsole({ user, onLogout }) {
       <RoundRosterModal
         state={x}
         announceDraw={store.mode === 'real'}
-        roundIndex={store.roundRosterIndex}
+        roundIndex={drawRevealPending ? null : store.roundRosterIndex}
         onClose={() => store.setRoundRosterIndex(null)}
         onConfirmDraw={(idx, bestOf) => store.confirmRoundDraw(idx, bestOf)}
       />
