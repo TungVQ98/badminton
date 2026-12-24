@@ -392,7 +392,9 @@ export function registerAthleteWorkflow(app, authenticate) {
             const result = drawEligibility(current, body.settings ?? {});
             requireCondition(result.ready, result.error || 'Chưa đủ điều kiện bốc thăm.');
             requireCondition(body.approved === true, 'BTC cần xác nhận cấu hình và danh sách bốc thăm.');
-            const state = create(result.cfg, entries(current.snapshot.present), body.approved === true, false, true);
+            // Official draws start with server randomness; the stored seed keeps replays reproducible.
+            const seed = crypto.getRandomValues(new Uint32Array(1))[0];
+            const state = create({ ...result.cfg, seed }, entries(current.snapshot.present), body.approved === true, false, true);
             state.drawAnnouncement = { at: now, ids: state.draws.map(draw => draw.drawId) };
             state.manualRotation = state.manualRoundDraw = state.manualMedalDraw = true;
             state.courtAllocationLocked = true;
