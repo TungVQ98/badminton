@@ -830,13 +830,15 @@ export function waitingRotations(s) {
     : [];
 }
 
-export function rotate(s, nodeId, attempt = 0, avoid) {
+export function rotate(s, nodeId, attempt = 0, avoid, drawSeed) {
   const node = waitingRotations(s).find((n) => n.nodeId === nodeId);
   ok(node, 'Nhánh này chưa sẵn sàng hoặc đã đảo cặp.');
   ok(Number.isInteger(attempt) && attempt >= 0 && attempt <= 128, 'Lượt bốc thăm không hợp lệ');
+  if (drawSeed !== undefined) s.seed = drawSeed;
   for (let i = 0; i < attempt; i++) random(s);
   activate(s, s.rounds[node.roundId - 1], node, null, avoid);
-  s.resultLog?.push(attempt ? { rotation: nodeId, rotationAttempt: attempt, avoid } : { rotation: nodeId });
+  s.resultLog?.push({ rotation: nodeId, ...(attempt ? { rotationAttempt: attempt, avoid } : {}),
+    ...(drawSeed !== undefined ? { drawSeed } : {}) });
 }
 
 export const DRAW_LEAD_MS = 3000;
@@ -844,9 +846,9 @@ export const DRAW_TEAM_MS = 4700;
 export const DRAW_REVEAL_MS = 2800;
 export const drawRevealEndsAt = (at, count) => at + DRAW_LEAD_MS + (count - 1) * DRAW_TEAM_MS + DRAW_REVEAL_MS;
 
-export function startRotationDraw(s, nodeId, at = Date.now()) {
+export function startRotationDraw(s, nodeId, at = Date.now(), drawSeed) {
   ok(!s.rotationPending, 'Hãy chốt lượt đảo đồng đội đang quay trước.');
-  rotate(s, nodeId);
+  rotate(s, nodeId, 0, undefined, drawSeed);
   const draw = s.draws.at(-1);
   s.drawAnnouncement = { at, ids: [draw.drawId] };
   s.rotationPending = { nodeId, drawId: draw.drawId, at };
@@ -882,7 +884,7 @@ export function setSeriesBestOf(s, matchId, bestOf) {
   s.resultLog?.push({ setBestOf: { matchId: m.id, bestOf } });
 }
 
-export function drawRound(s, index, bestOf = null) {
+export function drawRound(s, index, bestOf = null, drawSeed) {
   const round = s.rounds[index - 1];
   ok(round?.awaitingDraw && round.nodes[0].nodeStatus === 'PENDING', 'Vòng này chưa sẵn sàng hoặc đã bốc thăm.');
   if (round.plan.kind === 'medal' && bestOf !== null) {
@@ -890,9 +892,11 @@ export function drawRound(s, index, bestOf = null) {
     round.bestOf = bestOf;
     s.c.medalBestOf = bestOf;
   }
+  if (drawSeed !== undefined) s.seed = drawSeed;
   activate(s, round, round.nodes[0], round.entry);
   round.awaitingDraw = false;
-  s.resultLog?.push(bestOf !== null ? { roundDraw: index, bestOf } : { roundDraw: index });
+  s.resultLog?.push({ roundDraw: index, ...(bestOf !== null ? { bestOf } : {}),
+    ...(drawSeed !== undefined ? { drawSeed } : {}) });
 }
 
 export function recoverRotations(s) {
@@ -1361,12 +1365,12 @@ function replayResults(source, log, edit) {
       continue;
     }
     if (event.roundDraw) {
-      if (next.rounds[event.roundDraw - 1]?.awaitingDraw) drawRound(next, event.roundDraw, event.bestOf ?? null);
+      if (next.rounds[event.roundDraw - 1]?.awaitingDraw) drawRound(next, event.roundDraw, event.bestOf ?? null, event.drawSeed);
       else if (!edit || !edited) throw new Error('Không thể khôi phục lượt bốc thăm vòng đã lưu.');
       continue;
     }
     if (event.rotation) {
-      if (waitingRotations(next).some((n) => n.nodeId === event.rotation)) rotate(next, event.rotation, event.rotationAttempt ?? 0, event.avoid);
+      if (waitingRotations(next).some((n) => n.nodeId === event.rotation)) rotate(next, event.rotation, event.rotationAttempt ?? 0, event.avoid, event.drawSeed);
       else if (!edit || !edited) throw new Error('Không thể khôi phục lượt đảo cặp đã lưu.');
       continue;
     }

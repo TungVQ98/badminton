@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEFAULT_CONFIG } from '../../src/engine/constants.js';
 import {
-  create, finishRotationDraw, pending, sample, sim, start, startRotationDraw, verify, waitingRotations,
+  cp, create, drawRound, finishRotationDraw, pending, rotate, sample, sim, start, startRotationDraw, verify, waitingRotations,
 } from '../../src/engine/tournamentEngine.js';
 import { buildLiveSnapshot } from '../../src/services/liveSyncService.js';
 
@@ -15,8 +15,13 @@ test('rotation is locked after one draw and its matches wait for confirmation', 
   assert.ok(node);
 
   const at = 1000;
-  startRotationDraw(state, node.nodeId, at);
+  const replay = cp(state);
+  startRotationDraw(state, node.nodeId, at, 12345);
   const draw = state.draws.at(-1);
+  const saved = state.resultLog.at(-1);
+  assert.equal(saved.drawSeed, 12345);
+  rotate(replay, saved.rotation, 0, undefined, saved.drawSeed);
+  assert.deepEqual(replay.teams, state.teams);
   const pairings = draw.newIds.map(id => state.teams[id - 1].players);
   assert.equal(draw.kind, 'ROTATE');
   assert.throws(() => startRotationDraw(state, node.nodeId, at + 1), /đang quay/);
@@ -34,5 +39,21 @@ test('rotation is locked after one draw and its matches wait for confirmation', 
   assert.deepEqual(draw.newIds.map(id => state.teams[id - 1].players), pairings);
   assert.equal(buildLiveSnapshot(state).matches[match.id - 1].awaitingRotation, undefined);
   assert.throws(() => startRotationDraw(state, node.nodeId), /chưa sẵn sàng|đã đảo/);
+  assert.equal(verify(state), true);
+});
+
+test('a later round records its seed and reproduces its pairings from the log', () => {
+  const cfg = { ...DEFAULT_CONFIG, mode: 'nam', n: 8 };
+  const state = create(cfg, sample(cfg));
+  state.manualMedalDraw = true;
+  while (sim(state));
+  const round = state.rounds.find(round => round.awaitingDraw);
+  assert.ok(round);
+  const replay = cp(state);
+  drawRound(state, round.index, null, 54321);
+  const saved = state.resultLog.at(-1);
+  assert.equal(saved.drawSeed, 54321);
+  drawRound(replay, saved.roundDraw, saved.bestOf ?? null, saved.drawSeed);
+  assert.deepEqual(replay.teams, state.teams);
   assert.equal(verify(state), true);
 });

@@ -44,6 +44,8 @@ import {
   saveBtcTournamentRemote,
 } from '../services/authService.js';
 
+const freshDrawSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
+
 export function useTournamentStore({ localPublisher, qaLocal }) {
   const initialEmpty = useRef(createEmptyRemoteState()).current;
   const initialSetup = useRef(computeSetupForEvent('nam', initialEmpty.events, initialEmpty.drafts, initialEmpty.courtSettings)).current;
@@ -736,7 +738,7 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
     (roundIndex, bestOf = null) => {
       try {
         setNotice('');
-        modifyState((x) => engineDrawRound(x, roundIndex, bestOf));
+        modifyState((x) => engineDrawRound(x, roundIndex, bestOf, modeRef.current === 'real' ? freshDrawSeed() : undefined));
         setRoundRosterIndex(null);
       } catch (error) {
         setNotice(error.message);
@@ -783,7 +785,7 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
           ok(JSON.stringify(remoteState) === JSON.stringify(currentState), 'Giải đã thay đổi ở máy khác. Đang tải lại dữ liệu mới nhất.');
         }
         const next = cp(currentState);
-        startRotationDraw(next, nodeId);
+        startRotationDraw(next, nodeId, Date.now(), mode === 'real' ? freshDrawSeed() : undefined);
         ok(await saveState(next, null, mode, eventId, true), 'Chưa lưu được lượt quay. Hãy thử lại.');
         setLotteryDraws(null);
         setNodeDetailModal(null);
