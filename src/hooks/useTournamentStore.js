@@ -206,12 +206,16 @@ export function useTournamentStore({ localPublisher, qaLocal }) {
       if (!document.hidden) void pullFromD1(false);
     };
     window.addEventListener('focus', onFocus);
+    window.addEventListener('online', onVisibility);
+    window.addEventListener('pageshow', onVisibility);
     document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
       active = false;
       clearInterval(intervalId);
       window.removeEventListener('focus', onFocus);
+      window.removeEventListener('online', onVisibility);
+      window.removeEventListener('pageshow', onVisibility);
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [applyRemoteSnapshot]);

@@ -21,8 +21,12 @@ export function useLiveViewer(enabled) {
     if (!enabled) return;
     let active = true;
     let timerId;
+    let polling = false;
 
     const poll = async () => {
+      if (!active || polling) return;
+      clearTimeout(timerId);
+      polling = true;
       try {
         const res = await fetchLiveViewerPayload(etagRef.current);
         if (!active) return;
@@ -49,14 +53,24 @@ export function useLiveViewer(enabled) {
       } catch {
         if (active) setStatusText('Mất kết nối · Đang thử kết nối lại');
       } finally {
+        polling = false;
         if (active) timerId = setTimeout(poll, 800);
       }
     };
 
     void poll();
+    const resume = () => { if (!document.hidden) void poll(); };
+    window.addEventListener('focus', resume);
+    window.addEventListener('online', resume);
+    window.addEventListener('pageshow', resume);
+    document.addEventListener('visibilitychange', resume);
     return () => {
       active = false;
       clearTimeout(timerId);
+      window.removeEventListener('focus', resume);
+      window.removeEventListener('online', resume);
+      window.removeEventListener('pageshow', resume);
+      document.removeEventListener('visibilitychange', resume);
     };
   }, [enabled]);
 

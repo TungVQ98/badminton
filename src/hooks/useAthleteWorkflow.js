@@ -37,12 +37,19 @@ export function useAthleteWorkflow(eventId) {
     setError('');
     void refresh(controller.signal);
     const synchronize = () => { if (!busy.current) void refresh(controller.signal); };
+    const resume = () => { if (!document.hidden) synchronize(); };
     const timer = setInterval(synchronize, 4000);
-    window.addEventListener('online', synchronize);
+    window.addEventListener('online', resume);
+    window.addEventListener('focus', resume);
+    window.addEventListener('pageshow', resume);
+    document.addEventListener('visibilitychange', resume);
     return () => {
       controller.abort();
       clearInterval(timer);
-      window.removeEventListener('online', synchronize);
+      window.removeEventListener('online', resume);
+      window.removeEventListener('focus', resume);
+      window.removeEventListener('pageshow', resume);
+      document.removeEventListener('visibilitychange', resume);
     };
   }, [refresh]);
 
